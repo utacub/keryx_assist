@@ -97,7 +97,7 @@ async function eines() {
 
 /* Mides: tot hi cap, res no se sobreposa i els botons són prou grans. */
 const MIDES = [[1180, 820], [1366, 1024], [1024, 768], [1280, 800], [1180, 700], [1024, 650], [820, 1180], [768, 1024], [800, 1280], [720, 900], [390, 844], [360, 740], [844, 390]];
-const CASOS = [['plafo-aeiou', 'Teclat'], ['plafo-qwerty', 'Encercament'], ['plafo-blocs-codi-color', 'Mirada'], ['etran-per-passos', 'Encercament']];
+const CASOS = [['plafo-aeiou', 'Teclat'], ['plafo-aeiou-numeros', 'Encercament'], ['plafo-blocs-codi-color', 'Mirada'], ['etran-per-passos', 'Encercament']];
 async function mida([w, h], [id, mode]) {
   const p = await obre({ viewport: { width: w, height: h } }, id, mode), q = `${id} ${mode} ${w}×${h}`;
   if (mode === 'Mirada') { await tecla(p, 'C').click({ force: true }); await p.locator('[aria-label="Cercle taronja"]').click({ force: true }); }

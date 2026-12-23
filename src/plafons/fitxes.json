@@ -463,39 +463,6 @@
    "Aguanta’l sota els teus ulls, amb bona llum a la cara de la persona. La seva esquerra és la teva dreta."
   ]
  },
- "plafo-qwerty": {
-  "etiqueta": "INDICACIÓ DIRECTA",
-  "nom": "Plafó QWERTY",
-  "resum": "Per a persones que assenyalen amb el dit, la mà o un punter i coneixen el teclat de l’ordinador.",
-  "usos": [
-   "Indicació directa",
-   "Encercament assistit"
-  ],
-  "passos": [
-   {
-    "titol": "La persona assenyala",
-    "text": "Indica les lletres d’una en una, amb el dit, la mà, un punter o un llum."
-   },
-   {
-    "titol": "Digues cada lletra en veu alta",
-    "text": "Així la persona sap que l’has entès i pot corregir a temps."
-   },
-   {
-    "titol": "Apunta el missatge",
-    "text": "Escriu les lletres. ESPAI separa paraules i ERROR anul·la l’última lletra."
-   },
-   {
-    "titol": "Confirma la paraula",
-    "text": "Pots proposar com acaba, però espera sempre el «sí» abans de continuar."
-   }
-  ],
-  "exemple": "Exemple. La persona assenyala la G i tu dius «ge».",
-  "altres": "Encercament assistit: assenyala o digues les files («números, Q, A, Z, espai») i, quan la persona faci el senyal de «sí», recorre les lletres d’aquella fila.",
-  "abans": [
-   "Imprimeix al 100 % en A4 horitzontal i plastifica, millor en mat per evitar reflexos.",
-   "Col·loca’l on la persona arribi sense esforç i mantén-lo sempre en la mateixa posició."
-  ]
- },
  "speakbook-catala": {
   "etiqueta": "LLIBRE DE COMUNICACIÓ AMB LA MIRADA",
   "nom": "Speakbook en català",

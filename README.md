@@ -4,7 +4,8 @@ Els plafons alfabètics per imprimir de la [UTAC](https://www.utac.cat/descarreg
 l'**interlocutor**. La persona mira el plafó, igual que en paper; l'interlocutor hi toca les lletres que indica i el missatge
 s'escriu a dalt, en lloc d'apuntar-lo en una pissarra.
 
-Prototip 0.1: 12 plafons de lletres. Els quatre de frases i el Speakbook es veuen a l'inici però encara no escriuen.
+Prototip 0.1: 11 plafons de lletres. Els tres de frases i el Speakbook es veuen a l'inici però encara no escriuen. El plafó
+QWERTY no hi és perquè és d'indicació directa.
 
 ## Modes
 

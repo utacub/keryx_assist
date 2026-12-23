@@ -158,7 +158,6 @@ def pagina(fitxer, n, mecanica):
 PLAFONS = [
     ('plafo-aeiou', [(2, 'files')], None),
     ('plafo-aeiou-numeros', [(2, 'files')], None),
-    ('plafo-qwerty', [(2, 'files')], None),
     ('plafo-blocs', [(2, 'blocs')], None),
     ('plafo-blocs-numeros', [(2, 'blocs')], None),
     ('plafo-blocs-codi-color', [(2, 'blocs-color')], None),

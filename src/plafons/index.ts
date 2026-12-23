@@ -42,7 +42,6 @@ const T: Mode = 'teclat', E: Mode = 'encercament', M: Mode = 'mirada';
 export const PLAFONS: Plafo[] = [
   def('plafo-aeiou', 'fila', [T, E]),
   def('plafo-aeiou-numeros', 'fila', [T, E]),
-  def('plafo-qwerty', 'fila', [T, E]),
   def('plafo-blocs', 'bloc', [T, E]),
   def('plafo-blocs-numeros', 'bloc', [T, E]),
   def('etran-per-passos', 'bloc', [T, E, M]),
@@ -55,7 +54,7 @@ export const PLAFONS: Plafo[] = [
 ];
 
 export const SECCIONS: { titol: string; ids: string[] }[] = [
-  { titol: 'Encercament i indicació directa', ids: ['plafo-aeiou', 'plafo-aeiou-numeros', 'plafo-qwerty'] },
+  { titol: 'Encercament', ids: ['plafo-aeiou', 'plafo-aeiou-numeros'] },
   { titol: 'Mirada i encercament', ids: ['plafo-blocs', 'plafo-blocs-numeros', 'etran-per-passos', 'etran-per-passos-color'] },
   { titol: 'Mirada amb codi', ids: ['plafo-blocs-codi-color', 'plafo-blocs-codi-numeric', 'plafo-codificat-dos-digits', 'etran-codi-color', 'etran-codi-numeric'] },
 ];

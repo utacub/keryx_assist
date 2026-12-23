@@ -10,8 +10,11 @@ import xml.etree.ElementTree as ET
 A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
 P = '{http://schemas.openxmlformats.org/presentationml/2006/main}'
 origen, arrel = Path(sys.argv[1]), Path(__file__).resolve().parent.parent
+FORA = {'plafo-qwerty'}            # és d'indicació directa: no forma part de l'app
 fitxes = {}
 for f in sorted(origen.glob('*.pptx')):
+    if f.stem in FORA:
+        continue
     slide = ET.fromstring(zipfile.ZipFile(f).read('ppt/slides/slide1.xml'))
     blocs = []
     for sp in slide.iter(P + 'sp'):

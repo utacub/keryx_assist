@@ -15,7 +15,7 @@ function tecleja(e: S.Estat, p: Plafo, t: string): S.Estat {
 const esperat = (t: string): string => (t === 'ESPAI' ? ' ' : t === 'ERROR' || t === 'SÍ' || t === 'NO' ? '' : t);
 
 const NOMBRE: Record<string, number> = {
-  'plafo-aeiou': 28, 'plafo-aeiou-numeros': 39, 'plafo-qwerty': 40, 'plafo-blocs': 30, 'plafo-blocs-numeros': 40, 'plafo-blocs-codi-color': 30,
+  'plafo-aeiou': 28, 'plafo-aeiou-numeros': 39, 'plafo-blocs': 30, 'plafo-blocs-numeros': 40, 'plafo-blocs-codi-color': 30,
   'plafo-blocs-codi-numeric': 30, 'plafo-codificat-dos-digits': 30, 'etran-codi-color': 36, 'etran-codi-numeric': 36, 'etran-per-passos': 35, 'etran-per-passos-color': 38,
 };
 
