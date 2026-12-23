@@ -133,14 +133,14 @@ export function dialegAjuda(p: Plafo): HTMLDialogElement {
     seccio('Altres maneres de fer-lo servir', h('p', {}, f.altres)),
     seccio('A la tauleta',
       h('p', {}, !blocs ? (codis ? 'Toca els dos números que ha indicat la persona i s’escriu la lletra que té aquest codi.' : 'Toca la lletra que ha indicat la persona i s’escriu.')
-        : `Toca el bloc que ha indicat la persona i es fa gran. Després toca ${!codis ? 'la lletra i s’escriu' : `${codis[0]!.rodo ? 'el color' : 'el número'} que ha indicat i s’escriu la lletra que hi correspon`}.`),
+        : `Toca el bloc que ha indicat la persona i es fa gran. Després toca ${!codis ? 'la lletra i s’escriu' : `${codis[0]!.rodo ? 'el color' : 'el número'} que ha indicat i s’escriu la lletra que hi correspon`}. Si t’has equivocat de bloc, toca el paper en blanc i tornen a sortir tots.`),
       h('p', {}, ajustos.premuda ? `Un toc curt només assenyala. Per escriure, mantén premuda la tecla ${segons(ajustos.premuda)}.` : 'Si vols assenyalar amb el dit sense escriure, posa un temps de premuda als ajustos.'),
       h('ul', { class: 'llegenda' }, ...botons.map(n => h('li', {}, icona(BOTONS[n].icona), BOTONS[n].nom)))));
 }
 
 export const dialegInfo = (): HTMLDialogElement => dialeg('Sobre Keryx Assist', 'estret',
   h('p', {}, 'Els plafons alfabètics de la UTAC com a teclat per a l’interlocutor: la persona mira el plafó i tu escrius les lletres que indica.'),
-  h('p', {}, 'Cada plafó és el mateix full que es pot imprimir des del web de la UTAC, sense cap canvi.'),
+  h('p', {}, 'Cada plafó és el mateix full que es pot imprimir des del web de la UTAC, sense les marques que només serveixen per retallar el paper.'),
   h('p', { class: 'nota' }, 'Versió 0.3.0 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
   h('p', {}, h('a', { href: 'https://www.utac.cat/descarregues/plafons-alfabetics/', target: '_blank', rel: 'noopener' }, 'Plafons per imprimir a utac.cat')));
 
