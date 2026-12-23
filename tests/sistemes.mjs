@@ -1,6 +1,6 @@
 // Proves de la versió web als sistemes de debò: Windows, Mac, iPad, iPhone, Android, Chromebook i Linux.
 // Un sol guió per a tots els navegadors, amb el protocol WebDriver i sense cap biblioteca. El fa córrer `.github/workflows/sistemes.yml`.
-// Ús: npm run build:web && node tests/sistemes.mjs <chrome | edge | firefox | safari | ios | android | webkit>
+// Ús: npm run build:web && node tests/sistemes.mjs <chrome | edge | firefox | safari | ios | android | webkit | playwright>
 //   CONDUCTOR=<programa>  NAVEGADOR=<programa>  APARELL=<nom del simulador>  CAPTURES=<carpeta>  VEU=1 (baixa una veu i la fa parlar)
 //   PARTS=finestres,unPlafo,eines,premuda,senseConnexio,veu  MIDES=1180x820,820x1180  UA=<agent d'usuari>  ADB=<programa>  GIRA=<ordre que gira l'aparell>
 import { spawn, execSync } from 'node:child_process';
@@ -12,7 +12,7 @@ const NAV = process.argv[2] ?? 'chrome', E = process.env, CAPTURES = E.CAPTURES 
 const ARREL = new URL('../dist-web/', import.meta.url), URL_APP = `http://localhost:${PORT}${CAMI}`;
 const llegeix = f => JSON.parse(readFileSync(new URL(`../src/plafons/${f}`, import.meta.url)));
 const dades = llegeix('dades.json'), fitxes = llegeix('fitxes.json');
-let tactil = !['safari', 'webkit'].includes(NAV); const MOBIL = NAV === 'ios' || NAV === 'android';
+let tactil = !['safari', 'webkit', 'playwright'].includes(NAV); const MOBIL = NAV === 'ios' || NAV === 'android';
 mkdirSync(CAPTURES, { recursive: true });
 
 let fets = 0, on = ''; const errors = [], notes = {};
@@ -87,9 +87,11 @@ await new Promise(be => servidor.listen(PORT, be));
 
 /* ── WebDriver ── */
 const base = PORT + 1000, conductor = { chrome: 'chromedriver', android: 'chromedriver', edge: 'msedgedriver', firefox: 'geckodriver', safari: 'safaridriver', ios: 'safaridriver', webkit: 'WebKitWebDriver' }[NAV];
-const proces = spawn(E.CONDUCTOR ?? conductor, conductor === 'safaridriver' ? ['-p', base] : [`--port=${base}`], { stdio: ['ignore', 'ignore', 'inherit'] }); proces.on('error', e => { console.error(e.message); process.exit(1); });
+const antic = NAV === 'playwright' ? (await import('./playwright.mjs')).ordre : null;
+const proces = antic ? null : spawn(E.CONDUCTOR ?? conductor, conductor === 'safaridriver' ? ['-p', base] : [`--port=${base}`], { stdio: ['ignore', 'ignore', 'inherit'] }); proces?.on('error', e => { console.error(e.message); process.exit(1); });
 let sessio = '', amfitrio = '127.0.0.1';
 async function wd(metode, cami, cos, massa = 120_000) {
+  if (antic) return antic(metode, cami, cos);
   const r = await fetch(`http://${amfitrio}:${base}${sessio}${cami}`, { method: metode, signal: AbortSignal.timeout(massa), ...(metode === 'POST' && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(cos ?? {}) }) });
   const j = await r.json(); if (!r.ok) throw Object.assign(new Error(`${cami}: ${j.value?.error} ${String(j.value?.message).split('\n')[0]}`), { tot: j.value?.message }); return j.value;
 }
@@ -265,9 +267,10 @@ async function tancaTots() { for (let i = 0; i < 4 && await executa(() => !!docu
 const chromium = extra => ({ args: ['--no-first-run', '--no-default-browser-check', '--window-size=1200,900', ...(process.platform === 'linux' && !MOBIL ? ['--no-sandbox'] : []), ...(E.UA ? [`--user-agent=${E.UA}`, '--touch-events=enabled'] : []), ...(E.ARGS?.split(' ') ?? [])], ...(E.NAVEGADOR && { binary: E.NAVEGADOR }), ...extra });
 const CAPACITATS = {
   chrome: () => ({ browserName: 'chrome', 'goog:chromeOptions': chromium() }), edge: () => ({ browserName: 'MicrosoftEdge', 'ms:edgeOptions': chromium() }),
-  android: () => ({ browserName: 'chrome', 'goog:chromeOptions': { androidPackage: 'com.android.chrome', args: ['--no-first-run', '--disable-fre'] } }),
+  android: () => ({ browserName: 'chrome', 'goog:chromeOptions': { androidPackage: 'com.android.chrome', androidKeepAppDataDir: true, args: ['--no-first-run', '--disable-fre'] } }),
   firefox: () => ({ browserName: 'firefox', 'moz:firefoxOptions': { ...(E.NAVEGADOR && { binary: E.NAVEGADOR }), prefs: { 'intl.accept_languages': 'ca' } } }),
   safari: () => ({ browserName: 'safari' }), ios: () => ({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceName': E.APARELL, ...(E.UDID && { 'safari:deviceUDID': E.UDID }) }),
+  playwright: () => ({}),
   webkit: () => ({ browserName: 'MiniBrowser', 'webkitgtk:browserOptions': { binary: E.NAVEGADOR ?? '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation'] } }),
 };
 const pertoca = f => !E.PARTS || E.PARTS.split(',').includes(f.name);
@@ -295,7 +298,7 @@ try {
     for (const f of [eines, ...(m === mides[0] ? [premuda, senseConnexio, veu] : [])]) if (pertoca(f)) await prova(f);
   }
 } catch (e) { cal(false, `les proves s’han aturat: ${e.message}`); codi = 1; }
-finally { if (sessio) await wd('DELETE', '', undefined, 20_000).catch(() => {}); proces.kill(); servidor.closeAllConnections(); servidor.close(); }
+finally { if (sessio) await wd('DELETE', '', undefined, 20_000).catch(() => {}); proces?.kill(); servidor.closeAllConnections(); servidor.close(); }
 notes.durada = `${Math.round((Date.now() - comenca) / 1000)} s`;
 console.log(JSON.stringify(notes, null, 1)); writeFileSync(`${CAPTURES}/resultat.json`, JSON.stringify({ nav: NAV, fets, errors, notes }, null, 1));
 console.log(errors.length ? `${errors.length} de ${fets} fallen:\n${errors.join('\n')}` : `${fets}/${fets} correctes`);

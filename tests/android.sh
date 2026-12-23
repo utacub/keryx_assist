@@ -5,7 +5,7 @@ EINES=$ANDROID_HOME/cmdline-tools/latest/bin; export PATH=$ANDROID_HOME/platform
 sudo chmod 666 /dev/kvm; mkdir -p "$ANDROID_AVD_HOME"
 yes | "$EINES/sdkmanager" --install "$IMATGE" emulator platform-tools > /dev/null
 echo no | "$EINES/avdmanager" create avd -n prova -k "$IMATGE" -d "$APARELL" --force > /dev/null
-emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emulador.log 2>&1 &
+emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 6144 -cores 4 > /tmp/emulador.log 2>&1 &
 timeout 420 adb wait-for-device; for _ in $(seq 200); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
 # Un Android nou encara engega (i de vegades reinicia) serveis una estona: no se segueix fins que tots responen deu vegades seguides.
 BE=0; for _ in $(seq 100); do
@@ -21,4 +21,4 @@ if [ "$M" -ge 115 ]; then URL=$(curl -sL https://googlechromelabs.github.io/chro
 else URL=https://chromedriver.storage.googleapis.com/$(curl -s "https://chromedriver.storage.googleapis.com/LATEST_RELEASE_$M")/chromedriver_linux64.zip; fi
 curl -sL -o /tmp/cd.zip "$URL"; unzip -qo /tmp/cd.zip -d /tmp/cd; CONDUCTOR=$(find /tmp/cd -name chromedriver -type f | head -1); export CONDUCTOR
 export GIRA='adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1'
-node tests/sistemes.mjs android
+node tests/sistemes.mjs android || { [ -s captures/natural-inici.png ] || adb logcat -b crash -d | head -60; exit 1; }
