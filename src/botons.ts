@@ -1,7 +1,7 @@
 import type { NomIcona } from './dom';
 
 /** Botons de fora del plafó que es poden mostrar o amagar. «Plafons» i «Ajustos» hi són sempre. */
-export type NomBoto = 'parla' | 'espai' | 'lletra' | 'paraula' | 'desfes' | 'refes' | 'mes' | 'mostra' | 'copia' | 'tot' | 'ajuda';
+export type NomBoto = 'parla' | 'espai' | 'lletra' | 'paraula' | 'desfes' | 'refes' | 'mes' | 'mostra' | 'copia' | 'tot' | 'ple' | 'ajuda';
 export interface Boto {
   icona: NomIcona; nom: string;
   /** Text que surt sota la icona amb els botons grans. */
@@ -22,6 +22,7 @@ export const BOTONS: Record<NomBoto, Boto> = {
   mostra: { icona: 'eye', nom: 'Mostra el missatge en gran', curt: 'Mostra', visible: false },
   copia: { icona: 'copy', nom: 'Copia el missatge', curt: 'Copia', visible: false },
   tot: { icona: 'trash-2', nom: 'Esborra-ho tot', curt: 'Tot', visible: true },
+  ple: { icona: 'maximize', nom: 'Pantalla completa', curt: 'Pantalla', nota: 'Només es veu el plafó', visible: true },
   ajuda: { icona: 'circle-question-mark', nom: 'Ajuda d’aquest plafó', curt: 'Ajuda', visible: true },
 };
 export const NOMS_BOTONS = Object.keys(BOTONS) as NomBoto[];

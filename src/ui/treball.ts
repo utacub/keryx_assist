@@ -7,9 +7,10 @@ import { calla, digues, triaVeu } from '../motor/veu';
 import { darreraParaula, nomLletra, perParlar } from '../motor/text-keryx';
 import { avisa, dialegAjuda, dialegAjustos, dialegLletres, mostraGran, treuAvis } from './dialegs';
 import { Full, type Zona } from './full';
+import { apareix, vola } from '../moviment';
 import { Missatge } from './missatge';
 
-export interface Pantalla { el: HTMLElement; tanca(): void }
+export interface Pantalla { el: HTMLElement; llest(): Promise<void>; tanca(): void }
 
 export function treball(p: Plafo, text: string, surt: (text: string) => void): Pantalla {
   let e = S.inicial({ text, ini: text.length, fi: text.length });
@@ -17,15 +18,14 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
   const ambBlocs = p.pagines.length > 1;
 
   /* ── Accions ── */
-  const posa = (n: S.Estat): void => { e = n; pinta(); };
+  const posa = (n: S.Estat, lletra?: string): void => { e = n; pinta(lletra); };
   const veu = (): SpeechSynthesisVoice | null => triaVeu(ajustos.llengua, ajustos.veu);
 
   function tria(z: Zona): void {
     const { estat, escrit } = 'codi' in z ? S.triaCodi(e, p, z.codi) : S.tria(e, p, z.casella);
-    posa(estat);
+    posa(estat, escrit?.casella.t);
     if (!escrit) return;
     treuAvis();
-    full.llampega(escrit.casella.t);
     anunci.textContent = nomLletra(escrit.casella.t, ajustos.llengua);
     if (escrit.casella.t === 'ESPAI' && ajustos.diuParaules) { const w = darreraParaula(escrit.text); if (w) digues(perParlar(w), veu(), ajustos.velocitat); }
     else if (ajustos.diuLletres) digues(nomLletra(escrit.casella.t, ajustos.llengua), veu(), ajustos.velocitat);
@@ -36,6 +36,8 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
     assenyala: z => posa('codi' in z ? S.assenyalaCodi(e, z.codi) : S.assenyala(e, z.casella)),
     toc: z => { if (ajustos.premuda === 0) tria(z); },
     mante: tria,
+    // Tocar el paper en blanc desfà la tria: torna a tots els blocs o oblida el primer número.
+    fora: () => { if (e.pagina || e.xifra !== null || e.casella !== null || e.codi !== null) posa(S.principi(e)); },
   });
 
   const ambMissatge = (f: () => void) => (): void => { if (e.text.trim()) f(); else avisa('Encara no hi ha cap missatge.'); };
@@ -47,6 +49,18 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
   };
   const copia = (): void => { navigator.clipboard.writeText(e.text).then(() => avisa('Missatge copiat.'), () => avisa('No s’ha pogut copiar.')); };
   const esborraTot = (): void => { calla(); posa(S.buida(e)); avisa('Missatge esborrat.', { text: 'Desfés', fes: () => posa(S.desfes(e)) }); };
+
+  /* ── Pantalla completa: només el plafó i una tecla per sortir-ne ── */
+  function ple(si: boolean): void {
+    if (si === 'ple' in quadre.dataset) return;
+    // El navegador també amaga les seves barres, si pot. Si no pot, el plafó ocupa igualment tota la finestra.
+    if (si) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+    else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    const abans = full.el.getBoundingClientRect();
+    if (si) quadre.dataset.ple = ''; else delete quadre.dataset.ple;
+    vola(full.el, abans); apareix(quadre.querySelectorAll(si ? '.surt-ple' : '.dalt, .eines'), 120);
+  }
+  const surtPle = (): void => { if (!document.fullscreenElement) ple(false); };
 
   /* ── Peces de la pantalla ── */
   const FES: Record<NomBoto, () => void> = {
@@ -60,6 +74,7 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
     mostra: ambMissatge(() => { mostraGran(e.text.trim()); }),
     copia: ambMissatge(copia),
     tot: esborraTot,
+    ple: () => ple(true),
     ajuda: () => { dialegAjuda(p); },
   };
   const eina = (n: Parameters<typeof boto>[0], nom: string, curt: string, f: () => void, classe = ''): HTMLButtonElement => boto(n, curt, f, { class: `eina ${classe}`, title: nom, 'aria-label': nom });
@@ -72,15 +87,15 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
     h('header', { class: 'dalt' }, eina('chevron-left', 'Canvia de plafó', 'Plafons', () => surt(e.text)), h('h1', { class: 'ocult' }, p.fitxa.nom), missatge.el, B.parla),
     h('div', { class: 'eines', role: 'toolbar', 'aria-label': 'Eines' },
       h('div', { class: 'grup' }, ambBlocs && bBlocs, B.espai, B.lletra, B.paraula, B.desfes, B.refes, B.mes, B.mostra, B.copia, B.tot),
-      h('div', { class: 'grup' }, B.ajuda, eina('settings', 'Ajustos', 'Ajustos', () => { dialegAjustos(); }))),
-    h('main', { class: 'taula' }, full.el), anunci);
+      h('div', { class: 'grup' }, B.ple, B.ajuda, eina('settings', 'Ajustos', 'Ajustos', () => { dialegAjustos(); }))),
+    h('main', { class: 'taula' }, full.el), boto('minimize', '', () => ple(false), { class: 'surt-ple', title: 'Surt de la pantalla completa', 'aria-label': 'Surt de la pantalla completa' }), anunci);
   // Un clic no deixa el focus al botó: si després s'escriu amb un teclat físic, l'espai és un espai i no el torna a prémer.
   quadre.addEventListener('mousedown', ev => { if ((ev.target as Element).closest('.eina')) ev.preventDefault(); });
   const el = h('div', { class: 'treball' }, quadre);
 
   /* ── Pintar ── */
-  function pinta(): void {
-    full.pinta(e); missatge.pinta(e);
+  function pinta(lletra?: string): void {
+    full.pinta(e, lletra); missatge.pinta(e);
     quadre.dataset.mida = ajustos.mida;
     for (const n of NOMS_BOTONS) B[n].hidden = !ajustos.botons[n];
     if (teTecla(p, 'ESPAI')) B.espai.hidden = true;
@@ -96,6 +111,7 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
   const tecla = (ev: KeyboardEvent): void => {
     if (document.querySelector('dialog[open]') || ev.altKey) return;
     const control = ev.ctrlKey || ev.metaKey, k = ev.key;
+    if (k === 'Escape' && 'ple' in quadre.dataset) { ple(false); return; }
     if (control) {
       if (k.toLowerCase() === 'z') { ev.preventDefault(); posa(ev.shiftKey ? S.refes(e) : S.desfes(e)); }
       return;
@@ -110,7 +126,7 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
     else return;
     ev.preventDefault();
   };
-  document.addEventListener('keydown', tecla);
+  document.addEventListener('keydown', tecla); document.addEventListener('fullscreenchange', surtPle);
   const deixa = quanCanvii(() => pinta());
 
   // La pantalla no s'ha d'apagar mentre la persona mira el plafó.
@@ -122,8 +138,9 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
   pinta();
   return {
     el,
+    llest: () => full.llest(),
     tanca() {
-      calla(); treuAvis(); deixa(); full.atura(); document.removeEventListener('keydown', tecla);
+      calla(); treuAvis(); deixa(); full.atura(); document.removeEventListener('keydown', tecla); document.removeEventListener('fullscreenchange', surtPle);
       document.removeEventListener('visibilitychange', manteDesperta); void desperta?.release().catch(() => {});
     },
   };

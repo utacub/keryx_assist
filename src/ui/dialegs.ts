@@ -4,14 +4,18 @@ import { clauVeu, digues, quanCanviinLesVeus, triaVeu, veus } from '../motor/veu
 import { Premuda } from '../motor/premuda';
 import { perParlar, type Llengua } from '../motor/text-keryx';
 import { BOTONS, MIDES, NOMS_BOTONS, type Mida } from '../botons';
+import { PAS, quiet } from '../moviment';
 import { teTecla, type Plafo } from '../plafons';
+
+/** Treu un element quan ha acabat de marxar (l'animació és a l'estil). */
+const treu = (e: Element): void => { setTimeout(() => e.remove(), quiet() ? 0 : PAS); };
 
 export function dialeg(titol: string, classe: string, ...cos: (Node | string | false | null)[]): HTMLDialogElement {
   const d = h('dialog', { class: `dialeg ${classe}`, 'aria-label': titol },
-    h('header', {}, h('h2', {}, titol), boto('x', 'Tanca', () => d.close(), { class: 'nomes-icona' })),
+    h('header', {}, h('h2', { tabindex: -1, autofocus: true }, titol), boto('x', 'Tanca', () => d.close(), { class: 'nomes-icona' })),
     h('div', { class: 'interior' }, ...cos));
   d.addEventListener('click', ev => { if (ev.target === d) d.close(); });
-  d.addEventListener('close', () => d.remove());
+  d.addEventListener('close', () => treu(d));
   document.body.append(d); d.showModal();
   return d;
 }
@@ -137,7 +141,7 @@ export function dialegAjuda(p: Plafo): HTMLDialogElement {
 export const dialegInfo = (): HTMLDialogElement => dialeg('Sobre Keryx Assist', 'estret',
   h('p', {}, 'Els plafons alfabètics de la UTAC com a teclat per a l’interlocutor: la persona mira el plafó i tu escrius les lletres que indica.'),
   h('p', {}, 'Cada plafó és el mateix full que es pot imprimir des del web de la UTAC, sense cap canvi.'),
-  h('p', { class: 'nota' }, 'Versió 0.2.0 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
+  h('p', { class: 'nota' }, 'Versió 0.3.0 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
   h('p', {}, h('a', { href: 'https://www.utac.cat/descarregues/plafons-alfabetics/', target: '_blank', rel: 'noopener' }, 'Plafons per imprimir a utac.cat')));
 
 /* ── Més lletres ──────────────────────────────────────────────────────────────────────────── */
@@ -176,7 +180,7 @@ export function mostraGran(text: string): HTMLDialogElement {
     t.style.fontSize = `${a}px`;
   };
   const ro = new ResizeObserver(ajusta);
-  d.addEventListener('close', () => { ro.disconnect(); d.remove(); });
+  d.addEventListener('close', () => { ro.disconnect(); treu(d); });
   document.body.append(d); d.showModal(); ro.observe(full); ajusta();
   return d;
 }
@@ -184,10 +188,14 @@ export function mostraGran(text: string): HTMLDialogElement {
 /* ── Avís breu ────────────────────────────────────────────────────────────────────────────── */
 
 let rellotge = 0;
-export function treuAvis(): void { document.querySelector('.avis')?.remove(); clearTimeout(rellotge); }
+export function treuAvis(): void {
+  clearTimeout(rellotge);
+  const a = document.querySelector('.avis:not(.surt)');
+  if (a) { a.classList.add('surt'); treu(a); }
+}
 export function avisa(text: string, accio?: { text: string; fes: () => void }): void {
   treuAvis();
-  const el = h('div', { class: 'avis', role: 'status' }, icona('info'), h('span', {}, text), accio && h('button', { type: 'button', onclick: () => { el.remove(); accio.fes(); } }, accio.text));
+  const el = h('div', { class: 'avis', role: 'status' }, icona('info'), h('span', {}, text), accio && h('button', { type: 'button', onclick: () => { treuAvis(); accio.fes(); } }, accio.text));
   document.body.append(el);
-  rellotge = window.setTimeout(() => el.remove(), 6000);
+  rellotge = window.setTimeout(treuAvis, 6000);
 }

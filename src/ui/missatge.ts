@@ -6,12 +6,15 @@ export class Missatge {
   readonly el: HTMLElement;
   private cos = h('div', { class: 'cos' });
   private abans = document.createTextNode('');
+  private nou = document.createTextNode('');
+  private novetat = h('span', { class: 'nou' }, this.nou);
+  private darrer: Text = { text: '', ini: 0, fi: 0 };
   private despres = document.createTextNode('');
   private cursor = h('span', { class: 'cursor', 'aria-hidden': 'true' });
   private buit = h('span', { class: 'buit', 'aria-hidden': 'true' }, 'Aquí s’anirà escrivint el missatge');
 
   constructor(private posaCursor: (i: number) => void) {
-    this.cos.append(this.abans, this.cursor, this.despres);
+    this.cos.append(this.abans, this.novetat, this.cursor, this.despres);
     this.el = h('div', { class: 'missatge', role: 'textbox', 'aria-readonly': 'true', 'aria-multiline': 'true', 'aria-label': 'Missatge', tabindex: 0 }, this.cos, this.buit);
     this.cos.addEventListener('click', ev => this.toca(ev));
     new ResizeObserver(() => this.ajusta()).observe(this.el);
@@ -24,15 +27,21 @@ export class Missatge {
     const r = p ? null : document.caretRangeFromPoint?.(ev.clientX, ev.clientY);
     const node = p?.offsetNode ?? r?.startContainer, i = p?.offset ?? r?.startOffset ?? 0;
     if (node === this.abans) this.posaCursor(i);
-    else if (node === this.despres) this.posaCursor(this.abans.length + i);
-    else this.posaCursor(this.abans.length + this.despres.length);
+    else if (node === this.nou) this.posaCursor(this.abans.length + i);
+    else if (node === this.despres) this.posaCursor(this.abans.length + this.nou.length + i);
+    else this.posaCursor(this.darrer.text.length);
   }
 
   pinta(t: Text): void {
-    this.abans.data = t.text.slice(0, t.ini); this.despres.data = t.text.slice(t.ini);
+    // El que s'acaba d'escriure entra amb suavitat; la resta del text no es mou.
+    const d = this.darrer, afegit = t.ini > d.ini && t.text === d.text.slice(0, d.ini) + t.text.slice(d.ini, t.ini) + d.text.slice(d.fi), tall = afegit ? d.ini : t.ini;
+    if (t.text === d.text && t.ini === d.ini) { this.ajusta(); return; }
+    this.darrer = { text: t.text, ini: t.ini, fi: t.fi };
+    this.abans.data = t.text.slice(0, tall); this.nou.data = t.text.slice(tall, t.ini); this.despres.data = t.text.slice(t.ini);
+    this.novetat.style.animation = 'none';
     this.buit.hidden = t.text !== '';
     // El cursor torna a començar el parpelleig a cada lletra, perquè es vegi on s'escriu.
-    this.cursor.style.animation = 'none'; void this.cursor.offsetWidth; this.cursor.style.animation = '';
+    this.cursor.style.animation = 'none'; void this.cursor.offsetWidth; this.cursor.style.animation = this.novetat.style.animation = '';
     this.ajusta();
   }
 

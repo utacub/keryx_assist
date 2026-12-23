@@ -1,8 +1,9 @@
 import { h, s } from '../dom';
-import { ALT, AMPLE, type Codi, type Pagina, type Plafo, type Rect } from '../plafons';
-import { imatge } from '../plafons/imatges';
+import { ALT, AMPLE, type Pagina, type Plafo, type Rect } from '../plafons';
+import { quiet } from '../moviment';
 import { Premuda } from '../motor/premuda';
 import { casellaDe, type Estat } from '../motor/sessio';
+import { Escena } from './escena';
 
 /** El que s'ha tocat: una casella o un color o número de fora de les lletres (índexs de la pàgina que es veu). */
 export type Zona = { casella: number } | { codi: number };
@@ -11,6 +12,8 @@ export interface Accions {
   assenyala(z: Zona): void;
   toc(z: Zona): void;
   mante(z: Zona): void;
+  /** Toc al paper en blanc, fora de les tecles. */
+  fora(): void;
 }
 
 const FORA = 1000;                       // els codis es numeren a partir d'aquí dins del gest
@@ -22,25 +25,21 @@ const NOMS: Record<string, string> = { ESPAI: 'Espai', ERROR: 'Error, esborra l�
 /** El plafó: el full imprès tal com és, amb les zones que es toquen a sobre, invisibles. */
 export class Full {
   readonly el: HTMLElement;
-  private fulls = h('div', { class: 'dibuix' });
+  private escena: Escena;
   private capa = s('svg', { viewBox: `0 0 ${AMPLE} ${ALT}`, class: 'capa', 'aria-hidden': 'true' });
-  private marques = s('g');
+  private marques = s('g', { class: 'marques' });
   private compte = s('g');
   private tecles = h('div', { class: 'tecles', role: 'group' });
-  private trossos = h('div', { class: 'trossos' });
-  private imatges = new Map<string, HTMLImageElement>();
   private zones = new Map<HTMLElement, Rect>();
   private pag!: Pagina;
+  private pintades = '';
+  private blanc = false;
   private gest: Premuda;
 
   constructor(private plafo: Plafo, private accions: Accions) {
     this.capa.append(this.marques, this.compte);
-    this.el = h('div', { class: 'full' }, this.fulls, this.capa, this.tecles);
-    for (const full of new Set(plafo.pagines.map(p => p.full))) {
-      const i = h('img', { src: imatge(full), alt: '', draggable: 'false' });
-      this.imatges.set(full, i); this.fulls.append(i);
-    }
-    this.fulls.append(this.trossos);
+    this.escena = new Escena(plafo);
+    this.el = h('div', { class: 'full' }, this.escena.el, this.capa, this.tecles);
     this.gest = new Premuda(() => accions.temps(), {
       assenyala: n => accions.assenyala(zona(n)),
       toc: n => accions.toc(zona(n)),
@@ -79,10 +78,11 @@ export class Full {
     el.addEventListener('pointerdown', ev => {
       if (ev.button > 0) return;
       try { el.setPointerCapture(ev.pointerId); } catch { /* el dit ja no hi és */ }
-      this.gest.baixa(ev.pointerId, this.busca(ev));
+      const n = this.busca(ev); this.blanc = n === null;
+      this.gest.baixa(ev.pointerId, n);
     });
     el.addEventListener('pointermove', ev => this.gest.mou(ev.pointerId, this.busca(ev)));
-    el.addEventListener('pointerup', ev => this.gest.puja(ev.pointerId));
+    el.addEventListener('pointerup', ev => { this.gest.puja(ev.pointerId); if (this.blanc && this.busca(ev) === null) this.accions.fora(); this.blanc = false; });
     el.addEventListener('pointercancel', () => this.gest.cancella());
     el.addEventListener('touchstart', ev => ev.preventDefault(), { passive: false });   // ni lupa ni menú en mantenir premut
     el.addEventListener('mousedown', ev => ev.preventDefault());
@@ -109,31 +109,9 @@ export class Full {
     if (millor) { b.tabIndex = -1; millor.tabIndex = 0; millor.focus(); }
   }
 
-  /** El bloc obert: el mateix dibuix del full, retallat i ampliat. Són traços vectorials, nítids a qualsevol mida. */
-  private bloc(de: Rect, a: Rect): HTMLElement {
-    const k = a[2] / de[2], v = 1.5, w = de[2] + 2 * v, alt = de[3] + 2 * v;                    // v: lloc per al contorn de les caselles
-    return h('div', { class: 'bloc', style: `left:${(a[0] - v * k) / AMPLE * 100}%;top:${(a[1] - v * k) / ALT * 100}%;width:${w * k / AMPLE * 100}%;height:${alt * k / ALT * 100}%` },
-      h('img', { src: imatge(this.pag.full), alt: '', draggable: 'false', style: `left:${-(de[0] - v) / w * 100}%;top:${-(de[1] - v) / alt * 100}%;width:${AMPLE / w * 100}%;height:${ALT / alt * 100}%` }));
-  }
-  /** Un paper blanc sobre el full amb un forat a cada color o número: són els impresos i no es mouen gens. */
-  private paper(codis: Codi[]): SVGElement {
-    const v = 1.2, forat = ({ r: [x, y, w, alt], rodo }: Codi): string => (rodo
-      ? `M${x - v} ${y + alt / 2}a${w / 2 + v} ${alt / 2 + v} 0 1 0 ${w + 2 * v} 0a${w / 2 + v} ${alt / 2 + v} 0 1 0 ${-w - 2 * v} 0z`
-      : `M${x - v} ${y - v}h${w + 2 * v}v${alt + 2 * v}h${-w - 2 * v}z`);
-    const svg = s('svg', { viewBox: `0 0 ${AMPLE} ${ALT}`, class: 'paper' });
-    svg.append(s('path', { fill: '#fff', 'fill-rule': 'evenodd', d: `M-1-1H${AMPLE + 1}V${ALT + 1}H-1z${codis.map(forat).join('')}` }));
-    return svg;
-  }
-
-  private munta(pag: Pagina): void {
-    const abans = this.pag, obert = pag.obert; this.pag = pag;
-    for (const [k, i] of this.imatges) i.hidden = k !== pag.full;
-    this.trossos.replaceChildren(...(obert ? [this.paper(pag.codis ?? []), this.bloc(obert.de, obert.a)] : []));
-    // El bloc creix des del seu lloc fins al centre, perquè se'n pugui seguir el moviment.
-    if (abans && obert && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const { de, a } = obert, k = de[2] / a[2], x = (de[0] + de[2] / 2 - AMPLE / 2) / a[2] * 100, y = (de[1] + de[3] / 2 - ALT / 2) / a[3] * 100;
-      this.trossos.lastElementChild!.animate([{ transform: `translate(${x}%, ${y}%) scale(${k})` }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.7,.3,1)' });
-    }
+  private munta(pag: Pagina, lletra?: string): void {
+    this.pag = pag; this.el.dataset.pagina = String(this.plafo.pagines.indexOf(pag));
+    this.escena.mostra(pag, lletra);
     this.zones.clear();
     const tecla = (n: number, r: Rect, nom: string): HTMLElement => {
       const b = h('button', { type: 'button', class: 'tecla', 'data-n': n, 'aria-label': nom, tabindex: n % FORA ? -1 : 0, style: `left:${r[0] / AMPLE * 100}%;top:${r[1] / ALT * 100}%;width:${r[2] / AMPLE * 100}%;height:${r[3] / ALT * 100}%` });
@@ -167,26 +145,41 @@ export class Full {
   }
 
   /** Senyal breu a la casella que s'acaba d'escriure. */
-  llampega(t: string): void {
+  private llampega(t: string): void {
     const c = this.pag.caselles.find(x => x.t === t);
     if (!c) return;
-    const f = this.forma(c.r, 2.5, 'escrita');
+    const f = this.forma(c.r, 0, 'escrita');
     this.compte.replaceChildren(f);
     f.addEventListener('animationend', () => f.remove());
   }
 
   /** Els anells van a sobre del full, com qui encercla amb el dit, amb una vora blanca perquè es vegin sobre qualsevol
    *  color. El dibuix del full no es toca. */
-  pinta(e: Estat): void {
-    const pag = this.plafo.pagines[e.pagina]!;
-    if (pag !== this.pag) this.munta(pag);
+  pinta(e: Estat, lletra?: string): void {
+    const pag = this.plafo.pagines[e.pagina]!, canvia = pag !== this.pag;
+    if (canvia) this.munta(pag, lletra);
     const zones: Rect[] = [];
     const xifra = pag.codis?.find(k => e.xifra !== null && k.k === e.xifra);
     if (xifra) zones.push(xifra.r);
     if (e.casella !== null) zones.push(this.rect(e.casella));
     if (e.codi !== null) { zones.push(pag.codis![e.codi]!.r); const c = casellaDe(e, this.plafo, e.codi); if (c) zones.push(c.r); }
-    this.marques.replaceChildren(...zones.flatMap(r => { const m = this.marge(r); return [this.forma(r, m, 'halo', 6.6), this.forma(r, m, 'anell', 4)]; }));
+    this.anells(zones, canvia);
+    if (lletra && (!canvia || quiet())) this.llampega(lletra);
   }
 
+  /** Els anells entren i surten amb suavitat, i els que ja hi eren no es tornen a dibuixar. Si el bloc se'n va, no n'ha de quedar cap. */
+  private anells(zones: Rect[], net: boolean): void {
+    const clau = zones.join('|');
+    if (clau === this.pintades) return;
+    this.pintades = clau;
+    if (net) this.marques.replaceChildren();
+    for (const g of this.marques.querySelectorAll('g:not(.surt)')) { g.setAttribute('class', 'surt'); g.addEventListener('animationend', () => g.remove()); }
+    if (!zones.length) return;
+    const g = s('g');
+    g.append(...zones.flatMap(r => { const m = this.marge(r); return [this.forma(r, m, 'halo', 6.6), this.forma(r, m, 'anell', 4)]; }));
+    this.marques.append(g);
+  }
+
+  llest(): Promise<void> { return this.escena.llest(); }
   atura(): void { this.gest.cancella(); }
 }

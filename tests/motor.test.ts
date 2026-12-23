@@ -56,7 +56,7 @@ describe.each(PLAFONS)('$id', p => {
       const seves = primer!.caselles.filter(c => c.g === i);
       expect(primer!.grups[i]!.va).toBe(i + 1);
       expect(o.caselles.map(c => c.t)).toEqual(seves.map(c => c.t));
-      o.caselles.forEach((c, j) => { expect(c.r[2] / c.r[3]).toBeCloseTo(seves[j]!.r[2] / seves[j]!.r[3]); expect(c.r[2]).toBeGreaterThan(seves[j]!.r[2] * 1.6); });
+      o.caselles.forEach((c, j) => { expect(c.r[2] / c.r[3]).toBeCloseTo(seves[j]!.r[2] / seves[j]!.r[3]); expect(c.r[2] / seves[j]!.r[2]).toBeCloseTo(1.5); });
       const a = o.obert!.a;
       expect(a[0] + a[2] / 2).toBeCloseTo(AMPLE / 2); expect(a[1] + a[3] / 2).toBeCloseTo(ALT / 2);
       for (const k of o.codis ?? []) expect(xoquen(a, k.r)).toBe(false);
