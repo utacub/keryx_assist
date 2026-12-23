@@ -196,7 +196,7 @@ async function finestres() {
   await boto('Castellano'); cal(await executa(() => document.documentElement.lang === 'es' && document.querySelector('.idiomes [aria-pressed=true]').textContent.includes('ES')), 'no canvia al castellà'); await mira('inici-es'); await boto('Català');
   on = 'informació'; await boto('Informació de Keryx Assist'); await mira('informacio'); await executa(() => document.querySelector('.institucions').scrollIntoView({ block: 'center' })); await foto(`${prefix}informacio-logos`); await tanca();
   on = 'instal·lació';
-  await fins(async () => !!navigator.serviceWorker.controller, [], 15_000, 'desar l’app per a quan no hi hagi connexió').catch(e => cal(false, e.message));
+  await fins(() => !!navigator.serviceWorker.controller, [], 15_000, 'desar l’app per a quan no hi hagi connexió').catch(async e => cal(false, `${e.message} · ${JSON.stringify(await executaAsync(async () => { const r = await navigator.serviceWorker.getRegistration(); return { activa: r?.active?.state, espera: r?.waiting?.state, entra: r?.installing?.state, memories: await caches.keys(), nova: !!document.querySelector('meta[name=prova]') }; }))}`));
   notes.instalable = await executa(() => T.troba('.pas')?.textContent.trim() ?? 'cap botó');
   if (!['chrome', 'edge', 'android'].includes(NAV)) { await prem('.pas'); await mira('instal-passos'); notes.passos = await executa(() => document.querySelector('dialog h3').textContent); await tanca(); }
   on = 'ajustos'; await boto('Ajustos'); await mira('ajustos');

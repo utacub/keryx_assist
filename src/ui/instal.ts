@@ -13,11 +13,11 @@ const llengua = (): string => LLENGUES[ajustos.llengua].nom.toLowerCase();
 
 /* ── Com s'instal·la a cada sistema, amb el d'ara a dalt ── */
 
-type Sistema = 'apple' | 'android' | 'ordinador' | 'mac';
+type Sistema = 'apple' | 'android' | 'windows' | 'mac' | 'chromebook';
 function sistema(): Sistema {
   const u = navigator.userAgent;
-  if (/iPhone|iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'apple';
-  return /Android/.test(u) ? 'android' : /Macintosh/.test(u) && !/Chrome\//.test(u) ? 'mac' : 'ordinador';
+  if (/iPhone|iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'apple';   // l'iPad es presenta com un Mac
+  return /Android/.test(u) ? 'android' : /Macintosh/.test(u) ? 'mac' : /CrOS|Linux/.test(u) ? 'chromebook' : 'windows';
 }
 const PASSOS: Record<Sistema, () => HTMLElement> = {
   apple: () => seccio(tr('iPad i iPhone', 'iPad y iPhone'), h('ol', { class: 'passos' },
@@ -26,11 +26,17 @@ const PASSOS: Record<Sistema, () => HTMLElement> = {
     h('li', {}, tr('Obre-la des de la icona, la primera vegada amb connexió, i descarrega-hi la veu.', 'Ábrela desde el icono, la primera vez con conexión, y descarga en ella la voz.'))),
     h('p', { class: 'nota' }, tr('L’app instal·lada no comparteix les dades amb Safari: les veus i els ajustos d’aquí no hi passen.', 'La app instalada no comparte los datos con Safari: las voces y los ajustes de aquí no pasan a ella.'))),
   android: () => seccio('Android', h('ol', { class: 'passos' }, h('li', {}, tr('Obre aquesta pàgina amb Chrome i toca el menú ⋮.', 'Abre esta página con Chrome y toca el menú ⋮.')), h('li', {}, tr('Tria «Instal·la l’aplicació» o «Afegeix a la pantalla d’inici».', 'Elige «Instalar aplicación» o «Añadir a pantalla de inicio».')))),
-  ordinador: () => seccio(tr('Windows, amb Edge o Chrome', 'Windows, con Edge o Chrome'), 
+  windows: () => seccio('Windows',
     h('p', {}, tr('Edge: obre el menú ··· i tria Més eines → Aplicacions → Instal·la aquest lloc com a aplicació.', 'Edge: abre el menú ··· y elige Más herramientas → Aplicaciones → Instalar este sitio como una aplicación.')),
     h('p', {}, tr('Chrome: prem la icona d’instal·lar que surt a la barra d’adreces.', 'Chrome: pulsa el icono de instalar que aparece en la barra de direcciones.')),
+    h('p', {}, tr('Firefox, des de la versió 143: prem la icona d’aplicacions web que surt a la barra d’adreces.', 'Firefox, desde la versión 143: pulsa el icono de aplicaciones web que aparece en la barra de direcciones.')),
     h('p', { class: 'nota' }, tr('Instal·lada amb Edge, l’app també pot fer servir les veus en línia de Microsoft quan hi ha connexió.', 'Instalada con Edge, la app también puede usar las voces en línea de Microsoft cuando hay conexión.'))),
-  mac: () => seccio(tr('Mac, amb Safari', 'Mac, con Safari'), h('p', {}, tr('Obre el menú Fitxer i tria «Afegir al Dock».', 'Abre el menú Archivo y elige «Añadir al Dock».'))),
+  mac: () => seccio('Mac',
+    h('p', {}, tr('Safari: obre el menú Fitxer i tria «Afegir al Dock».', 'Safari: abre el menú Archivo y elige «Añadir al Dock».')),
+    h('p', {}, tr('Chrome o Edge: prem la icona d’instal·lar que surt a la barra d’adreces.', 'Chrome o Edge: pulsa el icono de instalar que aparece en la barra de direcciones.'))),
+  chromebook: () => seccio(tr('Chromebook i Linux', 'Chromebook y Linux'),
+    h('p', {}, tr('Chrome: prem la icona d’instal·lar que surt a la barra d’adreces, o obre el menú ⋮ i tria Emet, desa i comparteix → Instal·la la pàgina com a aplicació.', 'Chrome: pulsa el icono de instalar que aparece en la barra de direcciones, o abre el menú ⋮ y elige Enviar, guardar y compartir → Instalar página como aplicación.')),
+    h('p', { class: 'nota' }, tr('Al Linux, Firefox no instal·la aplicacions web, però Keryx Assist hi funciona igualment des de la pestanya, també sense connexió.', 'En Linux, Firefox no instala aplicaciones web, pero Keryx Assist funciona igualmente desde la pestaña, también sin conexión.'))),
 };
 function dialegPassos(): void {
   const ara = sistema(), ordre = [ara, ...(Object.keys(PASSOS) as Sistema[]).filter(s => s !== ara)];

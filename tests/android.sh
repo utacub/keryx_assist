@@ -9,6 +9,8 @@ emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftsh
 timeout 420 adb wait-for-device; for _ in $(seq 200); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
 sleep 15; adb shell input keyevent 82; adb shell settings put global stay_on_while_plugged_in 7
 adb reverse tcp:4173 tcp:4173
+# La pantalla d'una tauleta real és massa gran per dibuixar-la sense targeta gràfica: la mateixa mida, amb la meitat de punts.
+[ "$APARELL" != pixel_tablet ] || { adb shell wm size 1280x800; adb shell wm density 160; sleep 5; }
 V=$(adb shell dumpsys package com.android.chrome | grep -m1 versionName | sed 's/.*=//; s/\r//'); M=${V%%.*}; echo "Android $(adb shell getprop ro.build.version.release) · Chrome $V · $(adb shell wm size)"
 if [ "$M" -ge 115 ]; then URL=$(curl -sL https://googlechromelabs.github.io/chrome-for-testing/latest-versions-per-milestone-with-downloads.json | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>console.log(JSON.parse(t).milestones[process.argv[1]].downloads.chromedriver.find(x=>x.platform==="linux64").url))' "$M")
 else URL=https://chromedriver.storage.googleapis.com/$(curl -s "https://chromedriver.storage.googleapis.com/LATEST_RELEASE_$M")/chromedriver_linux64.zip; fi

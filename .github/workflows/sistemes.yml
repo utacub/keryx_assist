@@ -115,6 +115,8 @@ jobs:
             webkit) sudo apt-get update -qq; sudo apt-get install -qqy --no-install-recommends webkit2gtk-driver > /dev/null;;
             *) export CONDUCTOR=$CHROMEWEBDRIVER/chromedriver;;
           esac
+          # Una sortida de so de mentida: sense cap, Firefox no fa sonar res.
+          if [ $NAV = firefox ]; then sudo apt-get update -qq; sudo apt-get install -qqy pulseaudio > /dev/null; pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink; export VEU=1; fi
           # No hi ha cap Chromebook per provar: és el mateix Chrome, amb la pantalla tàctil, l'agent i les mides d'un Chromebook.
           if [ $NAV = chromebook ]; then NAV=chrome; export MIDES=1366x768,800x1200 UA='Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36'; fi
           xvfb-run -a -s '-screen 0 1400x1300x24' node tests/sistemes.mjs $NAV
