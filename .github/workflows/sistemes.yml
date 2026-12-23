@@ -1,32 +1,119 @@
-name: Quins sistemes hi ha
-on: { push: { branches: [proves-sistemes] } }
+# Obre i toca tota l'app als sistemes de debò. Es fa córrer a mà: Actions → «Prova als sistemes» → Run workflow.
+name: Prova als sistemes
+on:
+  workflow_dispatch:
+  push: { branches: [proves-sistemes] }
 permissions: { contents: read }
+concurrency: { group: sistemes, cancel-in-progress: true }
 jobs:
-  windows:
-    strategy: { fail-fast: false, matrix: { os: [windows-2025, windows-2022, windows-11-arm] } }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - shell: pwsh
-        run: |
-          (Get-CimInstance Win32_OperatingSystem).Caption + " " + [Environment]::OSVersion.Version
-          foreach ($p in "C:\Program Files\Google\Chrome\Application\chrome.exe","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe","C:\Program Files\Mozilla Firefox\firefox.exe") { if (Test-Path $p) { "$p " + (Get-Item $p).VersionInfo.ProductVersion } }
-          Get-ChildItem env: | Where-Object Name -match 'driver' | Format-Table -AutoSize | Out-String -Width 200
-          node --version
-          Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | % { $_.VoiceInfo.Name + " " + $_.VoiceInfo.Culture }
-          Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens' -ErrorAction SilentlyContinue | % { $_.PSChildName }
-  mac:
-    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-14] } }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - run: |
-          sw_vers; uname -m; safaridriver --version; node --version
-          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version; /Applications/Firefox.app/Contents/MacOS/firefox --version; "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --version
-          env | grep -i driver; ls -d /Applications/Xcode*.app | head -20
-          xcrun simctl list runtimes; xcrun simctl list devices available | grep -E '^--|iPad|iPhone (SE|1[5-9])' | head -80
-          say -v '?' | grep -E 'ca_|es_|eu_|gl_' | head -40
-  linux:
+  munta:
     runs-on: ubuntu-24.04
     steps:
-      - run: |
-          google-chrome --version; microsoft-edge --version; firefox --version; env | grep -iE 'driver|android'; node --version; ls -l /dev/kvm; nproc; free -g | head -2
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -E 'system-images;android-[0-9.]+;google_(apis|apis_playstore|atd)[a-z0-9_]*;x86_64' | cut -c1-110 | tail -40
+      - uses: actions/checkout@v4
+      - run: npm ci && npm run build:web
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: dist-web, retention-days: 3 }
+
+  windows:
+    needs: munta
+    strategy: { fail-fast: false, matrix: { os: [windows-11-arm, windows-2022], nav: [edge, chrome, firefox] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: dist-web }
+      - shell: pwsh
+        env: { VEU: '1', NAV: '${{ matrix.nav }}' }
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1200 -Force } catch { "resolució: $_" }
+          $env:CONDUCTOR = @{ edge = "$env:EdgeWebDriver\msedgedriver.exe"; chrome = "$env:ChromeWebDriver\chromedriver.exe"; firefox = "$env:GeckoWebDriver\geckodriver.exe" }[$env:NAV]
+          node tests/sistemes.mjs $env:NAV
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'captures-${{ matrix.os }}-${{ matrix.nav }}', path: captures, retention-days: 3 }
+
+  mac:
+    needs: munta
+    strategy:
+      fail-fast: false
+      matrix: { include: [{ os: macos-26, nav: safari }, { os: macos-15, nav: safari }] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: dist-web }
+      - run: sudo safaridriver --enable && node tests/sistemes.mjs ${{ matrix.nav }}
+        env: { VEU: '1' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'captures-${{ matrix.os }}-${{ matrix.nav }}', path: captures, retention-days: 3 }
+
+  ios:
+    needs: munta
+    strategy:
+      fail-fast: false
+      matrix: { include: [{ os: macos-26, aparell: iPad }, { os: macos-26, aparell: iPhone }, { os: macos-15, aparell: iPad }] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: dist-web }
+      - env: { VEU: '1', TIPUS: '${{ matrix.aparell }}' }
+        run: |
+          sudo safaridriver --enable
+          xcrun simctl list runtimes
+          LINIA=$(xcrun simctl list devices available | grep -E "^ +$TIPUS" | grep -vE 'mini|Pro|Plus|Max|Air|e \(' | tail -1); echo "$LINIA"
+          ID=$(echo "$LINIA" | grep -oE '[0-9A-F-]{36}'); export APARELL=$(echo "$LINIA" | sed -E 's/^ +//; s/ \([0-9A-F-]{36}\).*//')
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null; open -a Simulator; sleep 10
+          export GIRA="osascript -e 'tell application \"Simulator\" to activate' -e 'delay 1' -e 'tell application \"System Events\" to key code 123 using command down'"
+          node tests/sistemes.mjs ios
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'captures-${{ matrix.os }}-${{ matrix.aparell }}', path: captures, retention-days: 3 }
+
+  android:
+    needs: munta
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: tauleta-14, imatge: 'system-images;android-34;google_apis;x86_64', aparell: pixel_tablet }
+          - { nom: tauleta-16, imatge: 'system-images;android-36;google_apis_tablet;x86_64', aparell: pixel_tablet }
+          - { nom: mobil-17, imatge: 'system-images;android-37.0;google_apis;x86_64', aparell: pixel_7 }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: dist-web }
+      - env: { VEU: '1', IMATGE: '${{ matrix.imatge }}', APARELL: '${{ matrix.aparell }}' }
+        run: bash tests/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'captures-android-${{ matrix.nom }}', path: captures, retention-days: 3 }
+
+  linux:
+    needs: munta
+    strategy: { fail-fast: false, matrix: { nav: [chrome, edge, firefox, webkit, chromebook] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: dist-web }
+      - env: { NAV: '${{ matrix.nav }}' }
+        run: |
+          case $NAV in
+            edge) export CONDUCTOR=$EDGEWEBDRIVER/msedgedriver;; firefox) export CONDUCTOR=$GECKOWEBDRIVER/geckodriver;;
+            webkit) sudo apt-get update -qq; sudo apt-get install -qqy --no-install-recommends webkit2gtk-driver > /dev/null;;
+            *) export CONDUCTOR=$CHROMEWEBDRIVER/chromedriver;;
+          esac
+          # No hi ha cap Chromebook per provar: és el mateix Chrome, amb la pantalla tàctil, l'agent i les mides d'un Chromebook.
+          if [ $NAV = chromebook ]; then NAV=chrome; export MIDES=1366x768,800x1200 UA='Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36'; fi
+          xvfb-run -a -s '-screen 0 1400x1300x24' node tests/sistemes.mjs $NAV
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'captures-linux-${{ matrix.nav }}', path: captures, retention-days: 3 }

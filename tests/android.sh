@@ -1,0 +1,17 @@
+#!/bin/bash
+# Engega un Android virtual amb el seu Chrome i hi passa tests/sistemes.mjs. Ús: IMATGE=<imatge del SDK> APARELL=<tipus> bash tests/android.sh
+set -e
+EINES=$ANDROID_HOME/cmdline-tools/latest/bin; export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH ANDROID_AVD_HOME=$HOME/.android/avd
+sudo chmod 666 /dev/kvm; mkdir -p "$ANDROID_AVD_HOME"
+yes | "$EINES/sdkmanager" --install "$IMATGE" emulator platform-tools > /dev/null
+echo no | "$EINES/avdmanager" create avd -n prova -k "$IMATGE" -d "$APARELL" --force > /dev/null
+emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emulador.log 2>&1 &
+timeout 420 adb wait-for-device; for _ in $(seq 200); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+sleep 15; adb shell input keyevent 82; adb shell settings put global stay_on_while_plugged_in 7
+adb reverse tcp:4173 tcp:4173
+V=$(adb shell dumpsys package com.android.chrome | grep -m1 versionName | sed 's/.*=//; s/\r//'); M=${V%%.*}; echo "Android $(adb shell getprop ro.build.version.release) · Chrome $V · $(adb shell wm size)"
+if [ "$M" -ge 115 ]; then URL=$(curl -sL https://googlechromelabs.github.io/chrome-for-testing/latest-versions-per-milestone-with-downloads.json | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>console.log(JSON.parse(t).milestones[process.argv[1]].downloads.chromedriver.find(x=>x.platform==="linux64").url))' "$M")
+else URL=https://chromedriver.storage.googleapis.com/$(curl -s "https://chromedriver.storage.googleapis.com/LATEST_RELEASE_$M")/chromedriver_linux64.zip; fi
+curl -sL -o /tmp/cd.zip "$URL"; unzip -qo /tmp/cd.zip -d /tmp/cd; CONDUCTOR=$(find /tmp/cd -name chromedriver -type f | head -1); export CONDUCTOR
+export GIRA='adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1'
+node tests/sistemes.mjs android

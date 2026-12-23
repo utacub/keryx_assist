@@ -1,0 +1,289 @@
+// Proves de la versió web als sistemes de debò: Windows, Mac, iPad, iPhone, Android, Chromebook i Linux.
+// Un sol guió per a tots els navegadors, amb el protocol WebDriver i sense cap biblioteca. El fa córrer `.github/workflows/sistemes.yml`.
+// Ús: npm run build:web && node tests/sistemes.mjs <chrome | edge | firefox | safari | ios | android | webkit>
+//   CONDUCTOR=<programa>  NAVEGADOR=<programa>  APARELL=<nom del simulador>  CAPTURES=<carpeta>  VEU=1 (baixa una veu i la fa parlar)
+//   PARTS=finestres,unPlafo,eines,premuda,senseConnexio,veu  MIDES=1180x820,820x1180  UA=<agent d'usuari>  ADB=<programa>  GIRA=<ordre que gira l'aparell>
+import { spawn, execSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { setTimeout as espera } from 'node:timers/promises';
+
+const NAV = process.argv[2] ?? 'chrome', E = process.env, CAPTURES = E.CAPTURES ?? 'captures', PORT = Number(E.PORT ?? 4173), CAMI = '/keryx_assist/';
+const ARREL = new URL('../dist-web/', import.meta.url), URL_APP = `http://localhost:${PORT}${CAMI}`;
+const llegeix = f => JSON.parse(readFileSync(new URL(`../src/plafons/${f}`, import.meta.url)));
+const dades = llegeix('dades.json'), fitxes = llegeix('fitxes.json');
+let tactil = !['safari', 'webkit'].includes(NAV); const MOBIL = NAV === 'ios' || NAV === 'android';
+mkdirSync(CAPTURES, { recursive: true });
+
+let fets = 0, on = ''; const errors = [], notes = {};
+const cal = (ok, que) => { fets++; if (!ok) { errors.push(`${on}: ${que}`); console.log(`  ✗ ${on}: ${que}`); } return ok; };
+
+/* ── Dins de la pàgina: recull els errors i troba les coses pel nom, com ho faria una persona ── */
+const AJUDA = () => {
+  window.errors = [];
+  addEventListener('error', e => window.errors.push(e.message || `no carrega ${e.target?.src || e.target?.href}`), true);
+  addEventListener('unhandledrejection', e => window.errors.push(`promesa: ${e.reason?.message ?? e.reason}`));
+  const veu = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('[inert]'); };
+  const nom = e => (e.getAttribute('aria-label') ?? e.textContent).trim();
+  const ambit = () => [...document.querySelectorAll('dialog[open]')].at(-1) ?? document;
+  window.T = {
+    veu, nom,
+    troba: (sel, t) => [...ambit().querySelectorAll(sel)].find(e => veu(e) && (t == null || nom(e) === t || nom(e).startsWith(t.endsWith('…') ? t.slice(0, -1) : '\0'))),
+    /** On s'ha de tocar i si hi ha alguna cosa a sobre que ho tapi. */
+    lloc(sel, t) {
+      const e = T.troba(sel, t); if (!e) return null;
+      let r = e.getBoundingClientRect();
+      if (r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > innerWidth || e.closest('.interior')) { e.scrollIntoView({ block: 'center' }); r = e.getBoundingClientRect(); }
+      const x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.elementFromPoint(x, y);
+      return { x, y, tapat: !h ? 'fora de la pantalla' : e.contains(h) || h.contains(e) ? '' : `${h.tagName}.${h.className}` };
+    },
+    text: () => document.querySelector('.missatge .cos')?.textContent ?? '',
+    /** El que es veu malament a la pantalla d'ara. */
+    malament() {
+      const m = [], d = document.documentElement, A = ambit(), W = innerWidth, H = innerHeight, id = e => `${e.tagName.toLowerCase()}.${e.className?.baseVal ?? e.className} «${nom(e).slice(0, 30)}»`;
+      if (d.scrollWidth > W + 1) m.push(`la pàgina es desborda ${d.scrollWidth - W} px`);
+      for (const i of A.querySelectorAll('img')) if (veu(i) && !(i.complete && i.naturalWidth > 0)) m.push(`imatge sense dibuixar: ${i.className || i.alt}`);
+      for (const b of A.querySelectorAll('button, select')) if (veu(b)) {
+        const r = b.getBoundingClientRect(), t = b.querySelector('.text');
+        if (b.tagName === 'BUTTON' && !b.matches('.targeta, .tecla') && b.scrollWidth > b.clientWidth + 1) m.push(`el text no hi cap: ${id(b)}`);
+        if (r.right > W + 1 || r.left < -1) m.push(`surt pel costat: ${id(b)}`);
+        if (A === document && document.querySelector('.treball') && !b.matches('.tecla') && (r.bottom > H + 1 || r.top < -1)) m.push(`surt de la pantalla: ${id(b)}`);
+        if (t && getComputedStyle(t).position !== 'absolute' && b.matches('.boto:not(.interior .boto)') && t.getClientRects().length > 1 && b.closest('.cap')) m.push(`text en dues línies: ${id(b)}`);
+      }
+      for (const s of A.querySelectorAll('svg.icona')) { const r = s.getBoundingClientRect(); if (veu(s.parentElement) && (r.width < 10 || r.height < 10)) m.push(`icona massa petita: ${id(s.parentElement)}`); }
+      const f = document.querySelector('.full'), c = f?.getBoundingClientRect();
+      if (c) {
+        if (Math.abs(c.width / c.height - 841.89 / 595.28) > .01) m.push(`el full no té la proporció A4: ${c.width}x${c.height}`);
+        if (c.left < -1 || c.right > W + 1 || c.top < -1 || c.bottom > H + 1) m.push(`el full surt de la pantalla: ${JSON.stringify(c)} de ${W}x${H}`);
+        const toca = e => { const r = e.getBoundingClientRect(); return r.right > c.left + 1 && r.left < c.right - 1 && r.bottom > c.top + 1 && r.top < c.bottom - 1; };
+        for (const e of document.querySelectorAll('.eines, .missatge, .dalt .eina')) if (veu(e) && toca(e)) m.push(`${id(e)} trepitja el full`);
+      }
+      const q = A.matches?.('dialog') ? A.getBoundingClientRect() : null;
+      if (q) {
+        if (q.left < -1 || q.right > W + 1 || q.top < -1 || q.bottom > H + 1) m.push(`el diàleg surt de la pantalla: ${JSON.stringify(q)}`);
+        const i = A.querySelector('.interior'); if (i && i.scrollWidth > i.clientWidth + 1) m.push(`el diàleg es desborda ${i.scrollWidth - i.clientWidth} px`);
+        if (i && i.scrollHeight > i.clientHeight + 1) { i.scrollTop = 1e6; if (i.scrollTop < 1) m.push('el diàleg no es pot desplaçar'); i.scrollTop = 0; }
+      }
+      if (!document.querySelector('[data-ple]') && !document.fonts.check('700 17px "Atkinson Hyperlegible"')) m.push('la lletra Atkinson no s’ha carregat');
+      return m;
+    },
+    quieta: () => !document.querySelector('.marxa') && !(document.getAnimations?.() ?? []).some(a => a.animationName !== 'parpelleja' && a.playState === 'running'),
+  };
+};
+
+/* ── Un servidor com el de GitHub Pages, que es pot aturar i on es pot pujar una versió nova ── */
+const TIPUS = { html: 'text/html; charset=utf-8', js: 'text/javascript', webmanifest: 'application/manifest+json', png: 'image/png' };
+let viu = true, nova = false;
+const servidor = createServer((q, r) => {
+  if (!viu) { q.socket.destroy(); return; }
+  const cami = new URL(q.url, 'http://x').pathname, f = cami === CAMI ? 'index.html' : cami.startsWith(CAMI) ? cami.slice(CAMI.length) : '', u = f && new URL(f, ARREL);
+  if (!u || !existsSync(u)) { r.writeHead(404).end(); return; }
+  let t = readFileSync(u);
+  if (f === 'index.html') t = t.toString().replace('<head>', () => `<head><script>(${AJUDA})()</script>${nova ? '<meta name="prova" content="nova">' : ''}`);
+  if (f === 'sw.js' && nova) t = t.toString().replace(/assist-[\d.]+-\w+/, 'assist-9.9.9-nova');
+  r.writeHead(200, { 'content-type': TIPUS[f.split('.').pop()] ?? 'text/plain', 'cache-control': 'max-age=600' }).end(t);
+});
+await new Promise(be => servidor.listen(PORT, be));
+
+/* ── WebDriver ── */
+const base = PORT + 1000, conductor = { chrome: 'chromedriver', android: 'chromedriver', edge: 'msedgedriver', firefox: 'geckodriver', safari: 'safaridriver', ios: 'safaridriver', webkit: 'WebKitWebDriver' }[NAV];
+const proces = spawn(E.CONDUCTOR ?? conductor, conductor === 'safaridriver' ? ['-p', base] : [`--port=${base}`], { stdio: 'ignore' }); proces.on('error', e => { console.error(e.message); process.exit(1); });
+let sessio = '';
+async function wd(metode, cami, cos, massa = 60_000) {
+  const r = await fetch(`http://127.0.0.1:${base}${sessio}${cami}`, { method: metode, signal: AbortSignal.timeout(massa), ...(metode === 'POST' && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(cos ?? {}) }) });
+  const j = await r.json(); if (!r.ok) throw new Error(`${cami}: ${j.value?.error} ${String(j.value?.message).split('\n')[0]}`); return j.value;
+}
+const executa = (f, ...a) => wd('POST', '/execute/sync', { script: `return (${f}).apply(null, arguments)`, args: a });
+const executaAsync = (f, ...a) => wd('POST', '/execute/async', { script: `const fi = arguments[arguments.length - 1]; (${f}).apply(null, [...arguments].slice(0, -1)).then(fi, e => fi({ error: String(e) }))`, args: a });
+async function fins(f, a = [], massa = 8000, que = '') {
+  const t = Date.now(); let v, darrer;
+  do { try { v = await executa(f, ...a); if (v) return v; } catch (e) { darrer = e; } await espera(100); } while (Date.now() - t < massa);
+  throw new Error(`no arriba: ${que || String(f).slice(0, 120)}${darrer ? ` (${darrer.message})` : ''}`);
+}
+let dit = 0;
+/** Tocs de debò, un darrere l'altre: [x, y, ms que es manté]. */
+async function toca(...punts) {
+  const actions = punts.flatMap(([x, y, ms = 40]) => [{ type: 'pointerMove', duration: 0, origin: 'viewport', x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: ms }, { type: 'pointerUp', button: 0 }, { type: 'pause', duration: 40 }]);
+  await wd('POST', '/actions', { actions: [{ type: 'pointer', id: `dit${dit}`, parameters: { pointerType: tactil ? 'touch' : 'mouse' }, actions }] });
+}
+async function prem(sel, nom, ms) {
+  const l = await fins((s, n) => T.quieta() && T.lloc(s, n), [sel, nom ?? undefined], 8000, `trobar ${sel} «${nom ?? ''}»`);
+  cal(!l.tapat, `«${nom ?? sel}» és tapat per ${l.tapat}`); await toca([l.x, l.y, ms]);
+}
+const boto = (nom, ms) => prem('button', nom, ms);
+const text = () => executa(() => T.text());
+const quieta = () => fins(() => T.quieta(), [], 6000, 'que s’aturi el moviment');
+async function foto(nom) { await espera(120); writeFileSync(`${CAPTURES}/${nom.replace(/[^\w.-]+/g, '-')}.png`, Buffer.from(await wd('GET', '/screenshot'), 'base64')); }
+/** Mira la pantalla d'ara i en desa la imatge. */
+async function mira(nom, ambFoto = true) { await quieta(); for (const m of await executa(() => T.malament())) cal(false, `${nom}: ${m}`); fets++; if (ambFoto) await foto(`${prefix}${nom}`); }
+async function tanca() { await boto('Tanca'); await fins(() => !document.querySelector('dialog'), [], 4000, 'que es tanqui el diàleg'); }
+/** Com el botó de recarregar. L'ordre pròpia de WebDriver, al Firefox, se salta la memòria de l'app. */
+async function recarrega(f, a, massa, que) { await executa(() => { window.vella = true; setTimeout(() => location.reload(), 30); }); await fins(() => !!window.T && !window.vella, [], massa, que); await fins(f, a, massa, que); }
+const obreApp = async () => { await wd('POST', '/url', { url: URL_APP }); await fins(() => !!window.T && !!document.querySelector('.titular, .full'), [], 40_000, 'que s’obri l’app'); };
+async function neteja(ajustos = {}) { await executa(a => { localStorage.setItem('assist.ajustos', JSON.stringify(a)); sessionStorage.clear(); localStorage.removeItem('assist.sessio'); }, ajustos); await obreApp(); if (await executa(() => !!document.querySelector('.full'))) { await boto('Canvia de plafó'); await quieta(); } }
+async function plafo(id) { await prem(`.graella-plafons [data-plafo="${id}"]`); await fins(() => !!document.querySelector('.full'), [], 8000, `obrir ${id}`); await quieta(); }
+const inici = async () => { await boto('Canvia de plafó'); await fins(() => !!document.querySelector('.titular'), [], 5000, 'tornar a l’inici'); await quieta(); };
+const NOM = { ESPAI: 'Espai', ERROR: 'Error, esborra l’última lletra' };
+
+/* ── Els onze plafons, tocats com els tocaria l'interlocutor ── */
+const perBlocs = id => dades[id].pagines.length > 1 || /blocs|etran/.test(id);
+const afegeix = (e, t) => (t === 'ESPAI' ? e + ' ' : t === 'ERROR' ? e.slice(0, -1) : t.length > 1 ? `${e}${/\S$/.test(e) ? ' ' : ''}${t} ` : e + t);
+async function unPlafo(id) {
+  on = id; await plafo(id); await mira(id);
+  const pag = dades[id].pagines[0], f = await executa(() => { const r = document.querySelector('.full').getBoundingClientRect(); return [r.left, r.top, r.width / 841.89]; });
+  const mig = r => [f[0] + (r[0] + r[2] / 2) * f[2], f[1] + (r[1] + r[3] / 2) * f[2]];
+  let esperat = '';
+  if (!perBlocs(id)) {
+    // Totes les caselles, amb una sola tirada de tocs.
+    const tocs = pag.caselles.flatMap(c => (pag.codis ? [...c.k].map(k => mig(pag.codis.find(x => x.k === k).r)) : [mig(c.r)]));
+    for (let i = 0; i < tocs.length; i += 12) await toca(...tocs.slice(i, i + 12));
+    for (const c of pag.caselles) esperat = afegeix(esperat, c.t);
+    const t = await text(); cal(t === esperat, `en tocar totes les caselles surt «${t}» i no «${esperat}»`);
+  } else {
+    // Una lletra de cada bloc: el primer toc l'obre i el segon escriu.
+    const vistos = new Set(), tria = pag.caselles.filter(c => !vistos.has(c.g) && vistos.add(c.g));
+    for (const c of tria) {
+      const sol = id === 'etran-per-passos-color' && ['ESPAI', 'ERROR'].includes(c.t);
+      await toca(mig(c.r));
+      if (!sol) {
+        cal(await text() === esperat, `el primer toc sobre ${c.t} ja escriu`); await quieta();
+        if (c === tria[1]) await mira(`${id}-obert`);
+        if (pag.codis) await toca(mig(pag.codis.find(x => x.k === c.k).r)); else await prem('.tecla', NOM[c.t] ?? c.t);
+      }
+      esperat = afegeix(esperat, c.t); await quieta();
+      const t = await text(); cal(t === esperat, `després de ${c.t} hi ha «${t}» i no «${esperat}»`);
+      await fins(() => !document.querySelector('.peca'), [], 1000).catch(() => cal(false, `després de ${c.t} no torna a tots els blocs`));
+    }
+  }
+  if (esperat) await boto('Esborra-ho tot'); await inici();
+}
+
+/* ── Els botons, el missatge i les opcions de l'interlocutor ── */
+async function eines() {
+  on = 'eines'; await plafo('plafo-aeiou');
+  for (const t of 'HOLA') await prem('.tecla', t);
+  cal(await text() === 'HOLA', `s'ha escrit «${await text()}»`);
+  await boto('Esborra l’última lletra'); cal(await text() === 'HOL', 'no esborra la lletra'); await boto('Desfés'); cal(await text() === 'HOLA', 'no desfà'); await boto('Refés'); cal(await text() === 'HOL', 'no refà'); await boto('Desfés');
+  await prem('.tecla', 'Espai'); for (const t of 'SOL') await prem('.tecla', t); await boto('Esborra l’última paraula'); cal((await text()).trim() === 'HOLA', `en esborrar la paraula queda «${await text()}»`);
+  // Tocar entremig del text hi porta el cursor.
+  const lloc = await executa(() => { const n = document.querySelector('.missatge .cos').firstChild, r = document.createRange(); r.setStart(n, 1); r.setEnd(n, 2); const c = r.getBoundingClientRect(); return [c.left + 2, c.top + c.height / 2]; });
+  await toca(lloc); await prem('.tecla', 'X'); cal((await text()).trim() === 'HXOLA', `tocar el missatge no hi porta el cursor: «${await text()}»`); await boto('Desfés');
+  await boto('Més lletres i signes'); await mira('lletres'); await tanca();
+  await boto('Ajuda d’aquest plafó'); await mira('ajuda'); await tanca();
+  await boto('Esborra-ho tot'); cal(await text() === '', 'la paperera no ho esborra tot'); await boto('Desfés', 40); cal((await text()).trim() === 'HOLA', 'la paperera no es pot desfer');
+  // Tornar a carregar la pàgina no perd el missatge.
+  await recarrega(() => T.text().includes('HOLA'), [], 15_000, 'conservar el missatge en recarregar'); await quieta();
+  if (!MOBIL) {
+    await wd('POST', '/actions', { actions: [{ type: 'key', id: 'teclat', actions: [...' si'].flatMap(k => [{ type: 'keyDown', value: k }, { type: 'keyUp', value: k }]) }] });
+    cal(/HOLA +SI/.test(await text()), `el teclat físic escriu «${await text()}»`); for (let i = 0; i < 3; i++) await boto('Desfés');
+  }
+  on = 'pantalla completa'; await boto('Pantalla completa'); await espera(1200); await mira('completa');
+  notes[`pantalla completa ${prefix}`] = await executa(() => ({ navegador: !!document.fullscreenElement, full: Math.round(document.querySelector('.full').getBoundingClientRect().width), finestra: [innerWidth, innerHeight] }));
+  await prem('.tecla', 'B'); cal(/B$/.test(await text()), 'a pantalla completa no escriu'); await boto('Surt de la pantalla completa'); await espera(900); await mira('de-tornada', false);
+  cal(await executa(() => !document.fullscreenElement && !('ple' in document.querySelector('.quadre').dataset)), 'no surt de la pantalla completa');
+  await inici();
+}
+async function premuda() {
+  on = 'temps de premuda'; await neteja({ premuda: 600 }); await plafo('plafo-aeiou');
+  const l = await executa(() => T.lloc('.tecla', 'B'));
+  await toca([l.x, l.y, 150]); await espera(150); cal(await text() === '', 'un toc curt ha escrit');
+  await toca([l.x, l.y, 1100]); cal(await text() === 'B', `mantenir premut escriu «${await text()}»`);
+  await toca([l.x, l.y, 1900]); cal(await text() === 'BB', `mantenir més temps escriu «${await text()}»`);
+  cal(await executa(() => String(getSelection()) === '' && !!document.querySelector('.full')), 'mantenir premut selecciona text'); await foto(`${prefix}premuda`);
+  await inici(); await neteja();
+}
+async function finestres() {
+  on = 'inici'; await mira('inici'); cal(await executa(() => document.querySelectorAll('.graella-plafons [data-plafo]').length === 11), 'no hi ha els onze plafons');
+  await boto('Castellano'); cal(await executa(() => document.documentElement.lang === 'es' && document.querySelector('.idiomes [aria-pressed=true]').textContent.includes('ES')), 'no canvia al castellà'); await mira('inici-es'); await boto('Català');
+  on = 'informació'; await boto('Informació de Keryx Assist'); await mira('informacio'); await executa(() => document.querySelector('.institucions').scrollIntoView({ block: 'center' })); await foto(`${prefix}informacio-logos`); await tanca();
+  on = 'instal·lació';
+  await fins(async () => !!navigator.serviceWorker.controller, [], 15_000, 'desar l’app per a quan no hi hagi connexió').catch(e => cal(false, e.message));
+  notes.instalable = await executa(() => T.troba('.pas')?.textContent ?? 'cap botó');
+  if (E.UA || !['chrome', 'edge', 'android'].includes(NAV)) { await prem('.pas'); await mira('instal-passos'); notes.passos = await executa(() => document.querySelector('dialog h3').textContent); await tanca(); }
+  on = 'ajustos'; await boto('Ajustos'); await mira('ajustos');
+  await boto('Més temps'); await boto('Menys temps'); await boto('Grans'); await executa(() => document.querySelector('dialog .camps').scrollIntoView({ block: 'center' })); await foto(`${prefix}ajustos-veu`); await tanca();
+  await plafo('plafo-blocs-codi-color'); await mira('botons-grans'); await inici();
+  await boto('Ajustos'); await boto('Petits'); await tanca();
+}
+/* ── Sense connexió i amb una versió nova ── */
+async function senseConnexio() {
+  on = 'sense connexió'; await plafo('plafo-aeiou'); for (const t of 'SI') await prem('.tecla', t);
+  viu = false; servidor.closeAllConnections();
+  try { await recarrega(() => T.text().includes('SI'), [], 15_000, 'obrir-se amb el servidor aturat'); await prem('.tecla', 'M'); cal(await text() === 'SIM', 'sense connexió no escriu'); await mira('sense-connexio'); }
+  catch (e) { cal(false, e.message); } finally { viu = true; }
+  on = 'versió nova'; nova = true;
+  await executaAsync(async () => { await (await navigator.serviceWorker.getRegistration()).update(); return true; });
+  await inici(); await fins(() => T.troba('.pas')?.textContent.includes('Actualitza'), [], 20_000, 'el botó «Actualitza»'); await prem('.pas');
+  await fins(() => !!document.querySelector('meta[name="prova"]') && document.body.textContent.includes('«SIM»'), [], 15_000, 'posar la versió nova i conservar el missatge');
+}
+/* ── La veu ── */
+async function veu() {
+  on = 'veu'; await neteja(); await espera(1500);
+  notes.veus = await executa(() => { const v = globalThis.speechSynthesis?.getVoices() ?? []; return { total: v.length, nostres: v.filter(x => /^(ca|es|eu|gl)/i.test(x.lang)).map(x => `${x.name} (${x.lang})${x.localService ? '' : ' en línia'}`).slice(0, 40) }; });
+  const una = notes.veus.nostres.find(v => !/en línia/.test(v)), ll = una?.match(/\((\w\w)/)?.[1];
+  if (una) {
+    await neteja({ llengua: ll }); await plafo('plafo-aeiou'); for (const t of 'HOLA') await prem('.tecla', t); await boto('Parla');
+    try { await fins(() => document.querySelector('.dalt .principal').getAttribute('aria-label') === 'Atura la veu', [], 4000, 'començar a parlar'); await fins(() => document.querySelector('.dalt .principal').getAttribute('aria-label') === 'Parla', [], 15_000, 'acabar de parlar'); notes.veuSistema = `parla: ${una}`; }
+    catch (e) { notes.veuSistema = `${una}: ${e.message}; ${await executa(() => document.querySelector('.avis')?.textContent ?? '')}`; await boto('Atura la veu').catch(() => {}); }
+    await inici();
+  }
+  if (!E.VEU) return;
+  on = 'veu descarregada'; await neteja({ llengua: 'ca' });
+  await executa(() => {
+    window.sons = []; const f = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer.getChannelData(0); let n = 0; for (const x of d) n += x * x; const s = { seg: this.buffer.duration, fort: Math.sqrt(n / d.length), acabat: false, estat: this.context.state }; window.sons.push(s); this.addEventListener('ended', () => { s.acabat = true; }); return f.apply(this, a); };
+  });
+  await boto('Ajustos'); await prem('.fila', 'Veus per descarregar…').catch(async () => { notes.files = await executa(() => [...document.querySelectorAll('dialog .fila')].map(e => T.nom(e))); throw new Error('no hi ha la fila de les veus per descarregar'); });
+  await mira('veus'); await prem('button', 'Descarrega (…'); const t0 = Date.now();
+  await fins(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1).textContent; if (/No s’ha pogut/.test(d)) throw new Error(d.match(/No s’ha pogut[^.]*\./)[0]); return d.includes('Descarregada · funciona'); }, [], 240_000, 'descarregar la veu'); notes.descarrega = `${Math.round((Date.now() - t0) / 1000)} s`;
+  await foto(`${prefix}veu-descarregada`); await tancaTots(); viu = false; servidor.closeAllConnections();
+  try {
+    await plafo('plafo-aeiou'); for (const t of 'BON DIA') await prem('.tecla', t === ' ' ? 'Espai' : t); const t1 = Date.now(); await boto('Parla');
+    await fins(() => window.sons.length > 0, [], 90_000, 'sentir la veu descarregada'); notes.primeraVeu = `${((Date.now() - t1) / 1000).toFixed(1)} s`;
+    await fins(() => window.sons[0].acabat, [], 20_000, 'acabar de sentir la veu descarregada').catch(e => cal(false, e.message));
+    const [s] = await executa(() => window.sons); notes.so = s; cal(s.seg > .3 && s.fort > .01, `el so no és bo: ${JSON.stringify(s)}`);
+  } finally { viu = true; }
+  await recarrega(() => !!document.querySelector('.full'), [], 15_000, 'tornar-se a obrir'); await inici();
+  await boto('Ajustos'); await fins(() => document.querySelector('dialog').textContent.includes('Ona'), [], 5000, 'conservar la veu descarregada').catch(e => cal(false, e.message)); await tancaTots();
+}
+async function tancaTots() { for (let i = 0; i < 4 && await executa(() => !!document.querySelector('dialog[open]')); i++) { await boto('Tanca'); await espera(600); } }
+
+/* ── En marxa ── */
+const chromium = extra => ({ args: ['--no-first-run', '--no-default-browser-check', '--window-size=1200,900', ...(process.platform === 'linux' && !MOBIL ? ['--no-sandbox'] : []), ...(E.UA ? [`--user-agent=${E.UA}`, '--touch-events=enabled'] : []), ...(E.ARGS?.split(' ') ?? [])], ...(E.NAVEGADOR && { binary: E.NAVEGADOR }), ...extra });
+const CAPACITATS = {
+  chrome: () => ({ browserName: 'chrome', 'goog:chromeOptions': chromium() }), edge: () => ({ browserName: 'MicrosoftEdge', 'ms:edgeOptions': chromium() }),
+  android: () => ({ browserName: 'chrome', 'goog:chromeOptions': { androidPackage: 'com.android.chrome', args: ['--no-first-run', '--disable-fre'] } }),
+  firefox: () => ({ browserName: 'firefox', 'moz:firefoxOptions': { ...(E.NAVEGADOR && { binary: E.NAVEGADOR }), prefs: { 'intl.accept_languages': 'ca' } } }),
+  safari: () => ({ browserName: 'safari' }), ios: () => ({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceName': E.APARELL }),
+  webkit: () => ({ browserName: 'MiniBrowser', 'webkitgtk:browserOptions': { binary: E.NAVEGADOR ?? '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation'] } }),
+};
+const pertoca = f => !E.PARTS || E.PARTS.split(',').includes(f.name);
+let prefix = '', codi = 0; const comenca = Date.now();
+async function prova(f, ...a) {
+  try { await f(...a); } catch (e) {
+    cal(false, `s’ha aturat: ${e.message}`); try { await foto(`error-${prefix}${on}`); viu = true; await neteja(); } catch (x) { console.log('  no es pot refer:', x.message); }
+  }
+  const e = await executa(() => window.errors.splice(0)).catch(() => []); if (e.length) cal(false, `errors de la pàgina: ${e.join(' | ')}`);
+}
+try {
+  for (let i = 0; ; i++) { try { await wd('GET', '/status', undefined, 3000); break; } catch (e) { if (i > 40) throw e; await espera(500); } }
+  let r; for (let i = 0; ; i++) { try { r = await wd('POST', '/session', { capabilities: { alwaysMatch: CAPACITATS[NAV]() } }, 300_000); break; } catch (e) { console.log('sessió:', e.message); if (i > 2) throw e; await espera(5000); } }
+  sessio = `/session/${r.sessionId}`; notes.sistema = `${r.capabilities.browserName} ${r.capabilities.browserVersion} · ${r.capabilities.platformName ?? ''} ${r.capabilities['safari:platformVersion'] ?? ''} ${E.APARELL ?? ''}`; console.log(notes.sistema);
+  await wd('POST', '/timeouts', { script: 60_000, pageLoad: 90_000 });
+  const mides = MOBIL ? ['natural', 'girada'] : (E.MIDES ?? '1180x820,820x1180').split(',');
+  for (const m of mides) {
+    prefix = `${m}-`;
+    if (!MOBIL) { const [width, height] = m.split('x').map(Number); await wd('POST', '/window/rect', { x: 0, y: 0, width, height }); if (m !== mides[0]) tactil = false; }   // primer amb el dit i després amb el ratolí
+    else if (m === 'girada') { if (!E.GIRA) break; execSync(E.GIRA, { stdio: 'inherit' }); await espera(4000); }
+    await obreApp(); if (m === mides[0]) { notes.agent = await executa(() => navigator.userAgent); }
+    notes[`finestra ${m}`] = await executa(() => `${innerWidth}x${innerHeight} · ${devicePixelRatio}x · tocs ${navigator.maxTouchPoints}`);
+    await neteja(); if (pertoca(finestres)) await prova(finestres);
+    if (pertoca(unPlafo)) for (const id of Object.keys(dades)) await prova(unPlafo, id);
+    for (const f of [eines, ...(m === mides[0] ? [premuda, senseConnexio, veu] : [])]) if (pertoca(f)) await prova(f);
+  }
+} catch (e) { cal(false, `les proves s’han aturat: ${e.message}`); codi = 1; }
+finally { if (sessio) await wd('DELETE', '', undefined, 20_000).catch(() => {}); proces.kill(); servidor.closeAllConnections(); servidor.close(); }
+notes.durada = `${Math.round((Date.now() - comenca) / 1000)} s`;
+console.log(JSON.stringify(notes, null, 1)); writeFileSync(`${CAPTURES}/resultat.json`, JSON.stringify({ nav: NAV, fets, errors, notes }, null, 1));
+console.log(errors.length ? `${errors.length} de ${fets} fallen:\n${errors.join('\n')}` : `${fets}/${fets} correctes`);
+process.exit(errors.length || codi ? 1 : 0);
