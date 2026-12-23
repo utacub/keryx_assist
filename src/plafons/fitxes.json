@@ -1,0 +1,531 @@
+{
+ "etran-codi-color": {
+  "etiqueta": "E-TRAN",
+  "nom": "E-Tran amb codi de color",
+  "resum": "Sis peces de 9 × 9 cm per muntar en una làmina transparent A3. Cada lletra s’indica amb dues mirades: el bloc i el color.",
+  "usos": [
+   "Mirada",
+   "Encercament assistit"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloc",
+    "text": "La persona mira el bloc on hi ha la lletra. Tu la mires a través del plafó transparent."
+   },
+   {
+    "titol": "Segona mirada: el color",
+    "text": "La persona mira el bloc que porta el cercle del color de la lletra."
+   },
+   {
+    "titol": "Digues la lletra",
+    "text": "Creua les dues mirades, digues la lletra en veu alta i espera el «sí»."
+   },
+   {
+    "titol": "Apunta i continua",
+    "text": "Escriu la lletra. Després de cada mirada, la persona et mira a tu per marcar que ha acabat."
+   }
+  ],
+  "exemple": "Exemple. Per dir J: mira el bloc de dalt al centre (1). La J és taronja, i el cercle taronja és al bloc de baix al centre (2).",
+  "altres": "Un pas a la vegada: si la segona mirada costa, la persona mira només el bloc i tu en recorres les lletres (encercament).",
+  "abans": [
+   "Munta’l seguint la pàgina següent.",
+   "Practiqueu primer la segona mirada sola: «mira el vermell, mira el verd»."
+  ]
+ },
+ "etran-codi-numeric": {
+  "etiqueta": "E-TRAN",
+  "nom": "E-Tran amb codi numèric",
+  "resum": "Com l’E-Tran de color, però la segona mirada indica un número de l’1 al 6. Útil si costa distingir els colors.",
+  "usos": [
+   "Mirada"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloc",
+    "text": "La persona mira el bloc on hi ha la lletra. Tu la mires a través del plafó transparent."
+   },
+   {
+    "titol": "Segona mirada: el número",
+    "text": "La persona mira el bloc que porta, en negre, el número petit de la lletra."
+   },
+   {
+    "titol": "Digues la lletra",
+    "text": "Creua les dues mirades, digues la lletra en veu alta i espera el «sí»."
+   },
+   {
+    "titol": "Apunta i continua",
+    "text": "Escriu la lletra. Després de cada mirada, la persona et mira a tu per marcar que ha acabat."
+   }
+  ],
+  "exemple": "Exemple. Per dir L: mira el bloc 3, dalt a la dreta (1). La L porta un 4, i el 4 negre és al bloc de baix a l’esquerra (2).",
+  "altres": "Sense muntatge: imprimeix només el full de la persona, retalla la finestra central i aguanta’l entre tots dos. Els números 1 a 6 també es poden escriure: bloc i número iguals (1-1, 2-2...).",
+  "abans": [
+   "Munta’l seguint la pàgina següent.",
+   "Practiqueu primer la segona mirada sola: «mira l’1, mira el 5»."
+  ]
+ },
+ "etran-per-passos-color": {
+  "etiqueta": "E-TRAN PER PASSOS",
+  "nom": "E-Tran per passos amb color",
+  "resum": "Com l’E-Tran per passos, amb un color per bloc que ajuda a no perdre’s en girar la pàgina.",
+  "usos": [
+   "Mirada",
+   "Encercament assistit"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloc",
+    "text": "Mostra la primera pàgina. La persona mira el bloc on hi ha la lletra."
+   },
+   {
+    "titol": "Gira fins a la pàgina del bloc",
+    "text": "Digues quin bloc has entès i mostra la pàgina amb les seves sis lletres."
+   },
+   {
+    "titol": "Segona mirada: la lletra",
+    "text": "La persona mira la lletra. Com que estan molt separades, és fàcil veure cap on mira."
+   },
+   {
+    "titol": "Confirma, apunta i torna al principi",
+    "text": "Digues la lletra, escriu-la i torna a la primera pàgina."
+   }
+  ],
+  "exemple": "Exemple. Per dir H: mira el bloc vermell (1). A la pàgina vermella, mira la H, a dalt al centre.",
+  "altres": "Mirada i encercament: un cop triat el bloc, digues les sis lletres i espera el «sí». És un bon primer pas abans dels E-Tran amb codi.",
+  "abans": [
+   "Imprimeix, plastifica i enquaderna per dalt o amb anelles.",
+   "Si vols veure els ulls de la persona, retalla la finestra de totes les pàgines, o aguanta el llibret sota els teus ulls."
+  ]
+ },
+ "etran-per-passos": {
+  "etiqueta": "E-TRAN PER PASSOS",
+  "nom": "E-Tran per passos",
+  "resum": "Llibret de set pàgines: primer es tria el bloc i després la lletra, molt gran. No cal aprendre cap codi.",
+  "usos": [
+   "Mirada",
+   "Encercament assistit"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloc",
+    "text": "Mostra la primera pàgina. La persona mira el bloc on hi ha la lletra."
+   },
+   {
+    "titol": "Gira fins a la pàgina del bloc",
+    "text": "Digues quin bloc has entès i mostra la pàgina amb les seves sis lletres."
+   },
+   {
+    "titol": "Segona mirada: la lletra",
+    "text": "La persona mira la lletra. Com que estan molt separades, és fàcil veure cap on mira."
+   },
+   {
+    "titol": "Confirma, apunta i torna al principi",
+    "text": "Digues la lletra, escriu-la i torna a la primera pàgina."
+   }
+  ],
+  "exemple": "Exemple. Per dir H: mira el bloc de dalt al centre (1). A la pàgina G a L, mira la H, també a dalt al centre.",
+  "altres": "Mirada i encercament: un cop triat el bloc, digues les sis lletres i espera el «sí». És un bon primer pas abans dels E-Tran amb codi.",
+  "abans": [
+   "Imprimeix, plastifica i enquaderna per dalt o amb anelles.",
+   "Si vols veure els ulls de la persona, retalla la finestra de totes les pàgines, o aguanta el llibret sota els teus ulls."
+  ]
+ },
+ "frases-codi-ulls-castella": {
+  "etiqueta": "ENCERCAMENT ASSISTIT · FRASES",
+  "nom": "Frases amb codi d’ulls, en castellà",
+  "resum": "El mateix plafó de frases, en castellà. Aquest original només tenia el senyal de «sí»: tancar els ulls.",
+  "usos": [
+   "Encercament assistit",
+   "Mirada",
+   "Indicació directa"
+  ],
+  "passos": [
+   {
+    "titol": "Acordeu el codi dels ulls",
+    "text": "Tancar els ulls vol dir «sí». Acordeu també un senyal per al «no»."
+   },
+   {
+    "titol": "Digues els temes",
+    "text": "Llegeix els títols d’un en un: «Família? Medicina?...» i espera el «sí»."
+   },
+   {
+    "titol": "Digues les frases del tema",
+    "text": "Llegeix-les en ordre, o digues-ne només el número, fins al següent «sí»."
+   },
+   {
+    "titol": "Confirma i respon",
+    "text": "Repeteix la frase triada. Si tria l’última, busqueu-ho fora de la llista amb preguntes de sí o no."
+   }
+  ],
+  "exemple": "Exemple. «¿Medicina?» (tanca els ulls) · «¿1? ¿2? ¿3?» (tanca els ulls): ¿Cuánto tiempo estaré en la cama?",
+  "altres": "Mirada o indicació directa: si la persona pot assenyalar o fixar la mirada en un tema, comença directament per les frases d’aquell tema.",
+  "abans": [
+   "Personalitza'l: a la versió editable pots canviar qualsevol lletra o casella.",
+   "La segona pàgina serveix per centrar el tema: qui, quan, on i què. La tira de números serveix per dir hores, dies o quantitats."
+  ]
+ },
+ "frases-codi-ulls-catala": {
+  "etiqueta": "ENCERCAMENT ASSISTIT · FRASES",
+  "nom": "Frases amb codi d’ulls, en català",
+  "resum": "Frases ràpides per a persones que només poden respondre amb els ulls, per exemple a l’hospital.",
+  "usos": [
+   "Encercament assistit",
+   "Mirada",
+   "Indicació directa"
+  ],
+  "passos": [
+   {
+    "titol": "Acordeu el codi dels ulls",
+    "text": "Un cluc vol dir «sí» i dos, «no». Tancar fort els ulls vol dir «no ens entenem»."
+   },
+   {
+    "titol": "Digues els temes",
+    "text": "Llegeix els títols d’un en un: «Família? Medicina?...» i espera el «sí»."
+   },
+   {
+    "titol": "Digues les frases del tema",
+    "text": "Llegeix-les en ordre, o digues-ne només el número, fins al següent «sí»."
+   },
+   {
+    "titol": "Confirma i respon",
+    "text": "Repeteix la frase triada. Si tria l’última, busqueu-ho fora de la llista amb preguntes de sí o no."
+   }
+  ],
+  "exemple": "Exemple. «Medicina?» (un cluc) · «1? 2? 3?» (un cluc): Quant temps més estaré al llit?",
+  "altres": "Mirada o indicació directa: si la persona pot assenyalar o fixar la mirada en un tema, comença directament per les frases d’aquell tema.",
+  "abans": [
+   "Personalitza'l: a la versió editable pots canviar qualsevol lletra o casella.",
+   "La segona pàgina serveix per centrar el tema: qui, quan, on i què. La tira de números serveix per dir hores, dies o quantitats."
+  ]
+ },
+ "frases-predefinides": {
+  "etiqueta": "ENCERCAMENT ASSISTIT · FRASES",
+  "nom": "Frases predefinides",
+  "resum": "Un recull de 121 frases en 11 categories. Són només exemples: cal adaptar-les a cada persona, situació i moment de l’any.",
+  "usos": [
+   "Encercament assistit",
+   "Indicació directa"
+  ],
+  "passos": [
+   {
+    "titol": "Digues les categories",
+    "text": "Llegeix-les en ordre, o digues-ne el número, i espera el senyal de «sí»."
+   },
+   {
+    "titol": "Tria la columna",
+    "text": "Pregunta: «De la a a la f?» o «De la g a la l?»."
+   },
+   {
+    "titol": "Llegeix les frases",
+    "text": "D’una en una, o només la lletra si la persona ja les coneix."
+   },
+   {
+    "titol": "Confirma o surt",
+    "text": "Digues la frase triada. «Sortir» torna a la llista de categories."
+   }
+  ],
+  "exemple": "Exemple. «1? 2?» (sí) · «De la a a la f?» (sí) · «a? b?» (sí): Per molts anys!",
+  "altres": "Indicació directa: la persona assenyala la frase. Amb codi: qui coneix el plafó pot dir-ne prou amb la categoria i la lletra, per exemple «8 b».",
+  "abans": [
+   "Personalitza'l: a la versió editable pots canviar qualsevol lletra o casella.",
+   "Omple els espais ________ amb noms, llocs i aficions de la persona abans d’imprimir."
+  ]
+ },
+ "plafo-aeiou-numeros": {
+  "etiqueta": "ENCERCAMENT ASSISTIT",
+  "nom": "Plafó AEIOU amb números",
+  "resum": "La mateixa organització per vocals, amb la Ñ i dues files de números. Les caselles d’espai i error són en castellà, com a l’original.",
+  "usos": [
+   "Encercament assistit",
+   "Indicació directa"
+  ],
+  "passos": [
+   {
+    "titol": "Acordeu el senyal de «sí»",
+    "text": "Un cluc, mirar amunt, un so o un moviment que la persona faci amb seguretat."
+   },
+   {
+    "titol": "Recorre les files",
+    "text": "Assenyala i digues la primera lletra de cada fila: «A... E... I... O... U». Espera el «sí»."
+   },
+   {
+    "titol": "Recorre les lletres de la fila",
+    "text": "Digues-les una a una, d’esquerra a dreta, amb un ritme constant."
+   },
+   {
+    "titol": "Apunta i torna a començar",
+    "text": "Repeteix la lletra triada, escriu-la i torna a la primera fila."
+   }
+  ],
+  "exemple": "Exemple. Per dir P: «A, E, I, O» (sí) · «O, P» (sí).",
+  "altres": "Encercament només auditiu: digues les files i les lletres sense mostrar el plafó, si la persona no el pot veure bé. Indicació directa: si pot assenyalar, que ho faci.",
+  "abans": [
+   "Imprimeix al 100 % en A4 horitzontal i plastifica, millor en mat per evitar reflexos.",
+   "Si cal un número, digues «números» després de la U i recorre les dues últimes files."
+  ]
+ },
+ "plafo-aeiou": {
+  "etiqueta": "ENCERCAMENT ASSISTIT",
+  "nom": "Plafó AEIOU",
+  "resum": "L’interlocutor recorre les files i les lletres i la persona diu «sí» quan arriba a la que vol. Cada fila comença amb una vocal.",
+  "usos": [
+   "Encercament assistit",
+   "Indicació directa"
+  ],
+  "passos": [
+   {
+    "titol": "Acordeu el senyal de «sí»",
+    "text": "Un cluc, mirar amunt, un so o un moviment que la persona faci amb seguretat."
+   },
+   {
+    "titol": "Recorre les files",
+    "text": "Assenyala i digues la primera lletra de cada fila: «A... E... I... O... U». Espera el «sí»."
+   },
+   {
+    "titol": "Recorre les lletres de la fila",
+    "text": "Digues-les una a una, d’esquerra a dreta, amb un ritme constant."
+   },
+   {
+    "titol": "Apunta i torna a començar",
+    "text": "Repeteix la lletra triada, escriu-la i torna a la primera fila."
+   }
+  ],
+  "exemple": "Exemple. Per dir K: «A, E, I» (sí) · «I, J, K» (sí).",
+  "altres": "Encercament només auditiu: digues les files i les lletres sense mostrar el plafó, si la persona no el pot veure bé. Indicació directa: si pot assenyalar, que ho faci.",
+  "abans": [
+   "Imprimeix al 100 % en A4 horitzontal i plastifica, millor en mat per evitar reflexos.",
+   "Posa’t on puguis veure alhora el plafó i el senyal de la persona."
+  ]
+ },
+ "plafo-blocs-codi-color": {
+  "etiqueta": "MIRADA AMB CODI · E-TRAN COMPACTE",
+  "nom": "Plafó de blocs amb codi de color",
+  "resum": "Dues mirades per lletra: primer el bloc i després el color. No cal muntar res i cap en un sol full.",
+  "usos": [
+   "Mirada",
+   "Encercament assistit"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloc",
+    "text": "Seieu cara a cara. La persona mira el bloc on hi ha la lletra i després et mira a tu."
+   },
+   {
+    "titol": "Segona mirada: el color",
+    "text": "La persona mira el cercle del mateix color que la casella de la lletra."
+   },
+   {
+    "titol": "Digues la lletra",
+    "text": "Busca-la dins del bloc i confirma-la en veu alta. Espera el «sí»."
+   },
+   {
+    "titol": "Apunta i continua",
+    "text": "Escriu la lletra. ESPAI separa paraules i ERROR anul·la l’última lletra."
+   }
+  ],
+  "exemple": "Exemple. Per dir G: mira el bloc de dalt a l’esquerra (1) i després el cercle taronja (2).",
+  "altres": "Mirada i encercament: si la segona mirada costa, la persona mira només el bloc i tu en recorres les lletres.",
+  "abans": [
+   "Imprimeix al 100 % en A4 horitzontal i plastifica, millor en mat per evitar reflexos.",
+   "Aguanta’l sota els teus ulls, amb bona llum a la cara de la persona. La seva esquerra és la teva dreta."
+  ]
+ },
+ "plafo-blocs-codi-numeric": {
+  "etiqueta": "MIRADA AMB CODI · E-TRAN COMPACTE",
+  "nom": "Plafó de blocs amb codi numèric",
+  "resum": "Dues mirades per lletra: primer el bloc i després el número. Útil si costa distingir els colors.",
+  "usos": [
+   "Mirada",
+   "Encercament assistit"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloc",
+    "text": "Seieu cara a cara. La persona mira el bloc on hi ha la lletra i després et mira a tu."
+   },
+   {
+    "titol": "Segona mirada: el número",
+    "text": "La persona mira el número gran que coincideix amb el número petit de la lletra."
+   },
+   {
+    "titol": "Digues la lletra",
+    "text": "Busca-la dins del bloc i confirma-la en veu alta. Espera el «sí»."
+   },
+   {
+    "titol": "Apunta i continua",
+    "text": "Escriu la lletra. ESPAI separa paraules i ERROR anul·la l’última lletra."
+   }
+  ],
+  "exemple": "Exemple. Per dir G: mira el bloc de dalt a l’esquerra (1) i després el número 5 (2).",
+  "altres": "Mirada i encercament: si la segona mirada costa, la persona mira només el bloc i tu en recorres les lletres.",
+  "abans": [
+   "Imprimeix al 100 % en A4 horitzontal i plastifica, millor en mat per evitar reflexos.",
+   "Aguanta’l sota els teus ulls, amb bona llum a la cara de la persona. La seva esquerra és la teva dreta."
+  ]
+ },
+ "plafo-blocs-numeros": {
+  "etiqueta": "MIRADA I ENCERCAMENT",
+  "nom": "Plafó de blocs amb números",
+  "resum": "Les vocals al centre, les consonants al voltant i un bloc de números. Menys passos per arribar a les vocals.",
+  "usos": [
+   "Mirada",
+   "Encercament assistit",
+   "Indicació directa"
+  ],
+  "passos": [
+   {
+    "titol": "La persona mira un bloc",
+    "text": "Seieu cara a cara i aguanta el plafó sota els teus ulls. Observa cap a quin dels cinc blocs mira."
+   },
+   {
+    "titol": "Confirma el bloc",
+    "text": "Digues-ho en veu alta: «Dalt a l’esquerra?» i espera el «sí»."
+   },
+   {
+    "titol": "Recorre les lletres del bloc",
+    "text": "Digues-les una a una fins que la persona faci el senyal de «sí»."
+   },
+   {
+    "titol": "Apunta i continua",
+    "text": "Repeteix la lletra i escriu-la. ESPAI separa paraules i ERROR anul·la l’última lletra."
+   }
+  ],
+  "exemple": "Exemple. Per dir M: mira el bloc de dalt a la dreta i fa «sí» quan dius «K, L, M».",
+  "altres": "Només encercament: assenyala els blocs d’un en un i, després, les lletres del bloc triat. Indicació directa: la persona assenyala la lletra o, si no té prou precisió, només el bloc.",
+  "abans": [
+   "Imprimeix al 100 % en A4 horitzontal i plastifica, millor en mat per evitar reflexos.",
+   "Recorda que esteu cara a cara: la seva esquerra és la teva dreta."
+  ]
+ },
+ "plafo-blocs": {
+  "etiqueta": "MIRADA I ENCERCAMENT",
+  "nom": "Plafó de blocs",
+  "resum": "La persona tria un bloc amb la mirada i l’interlocutor en recorre les lletres. N’hi ha prou amb distingir cinc direccions.",
+  "usos": [
+   "Mirada",
+   "Encercament assistit",
+   "Indicació directa"
+  ],
+  "passos": [
+   {
+    "titol": "La persona mira un bloc",
+    "text": "Seieu cara a cara i aguanta el plafó sota els teus ulls. Observa cap a quin dels cinc blocs mira."
+   },
+   {
+    "titol": "Confirma el bloc",
+    "text": "Digues-ho en veu alta: «Dalt a l’esquerra?» i espera el «sí»."
+   },
+   {
+    "titol": "Recorre les lletres del bloc",
+    "text": "Digues-les una a una fins que la persona faci el senyal de «sí»."
+   },
+   {
+    "titol": "Apunta i continua",
+    "text": "Repeteix la lletra i escriu-la. ESPAI separa paraules i ERROR anul·la l’última lletra."
+   }
+  ],
+  "exemple": "Exemple. Per dir G: mira el bloc de dalt a l’esquerra i fa «sí» quan dius «B, C, Ç, F, G».",
+  "altres": "Només encercament: assenyala els blocs d’un en un i, després, les lletres del bloc triat. Indicació directa: la persona assenyala la lletra o, si no té prou precisió, només el bloc.",
+  "abans": [
+   "Imprimeix al 100 % en A4 horitzontal i plastifica, millor en mat per evitar reflexos.",
+   "Recorda que esteu cara a cara: la seva esquerra és la teva dreta."
+  ]
+ },
+ "plafo-codificat-dos-digits": {
+  "etiqueta": "MIRADA AMB CODI",
+  "nom": "Plafó codificat de dos dígits",
+  "resum": "Cada lletra té un codi de dues xifres. La persona mira els dos números al voltant del plafó, en ordre.",
+  "usos": [
+   "Mirada"
+  ],
+  "passos": [
+   {
+    "titol": "La persona busca la lletra",
+    "text": "Al costat de cada lletra hi ha el seu codi de dues xifres."
+   },
+   {
+    "titol": "Primera mirada: la primera xifra",
+    "text": "La persona mira aquest número a la vora del plafó i després et mira a tu."
+   },
+   {
+    "titol": "Segona mirada: la segona xifra",
+    "text": "La persona mira el segon número. Cap codi no repeteix xifra."
+   },
+   {
+    "titol": "Llegeix el codi i confirma",
+    "text": "Busca la lletra que correspon al codi, digues-la i escriu-la."
+   }
+  ],
+  "exemple": "Exemple. La M és el 34: mira el 3 (dalt a la dreta) i després el 4 (baix a l’esquerra).",
+  "altres": "Codi dictat: si la persona pot dir o marcar números (amb clucs, dits o so), en té prou amb les dues xifres. Amb la pràctica, moltes lletres es poden indicar de memòria.",
+  "abans": [
+   "Imprimeix al 100 % en A4 horitzontal i plastifica, millor en mat per evitar reflexos.",
+   "Aguanta’l sota els teus ulls, amb bona llum a la cara de la persona. La seva esquerra és la teva dreta."
+  ]
+ },
+ "plafo-qwerty": {
+  "etiqueta": "INDICACIÓ DIRECTA",
+  "nom": "Plafó QWERTY",
+  "resum": "Per a persones que assenyalen amb el dit, la mà o un punter i coneixen el teclat de l’ordinador.",
+  "usos": [
+   "Indicació directa",
+   "Encercament assistit"
+  ],
+  "passos": [
+   {
+    "titol": "La persona assenyala",
+    "text": "Indica les lletres d’una en una, amb el dit, la mà, un punter o un llum."
+   },
+   {
+    "titol": "Digues cada lletra en veu alta",
+    "text": "Així la persona sap que l’has entès i pot corregir a temps."
+   },
+   {
+    "titol": "Apunta el missatge",
+    "text": "Escriu les lletres. ESPAI separa paraules i ERROR anul·la l’última lletra."
+   },
+   {
+    "titol": "Confirma la paraula",
+    "text": "Pots proposar com acaba, però espera sempre el «sí» abans de continuar."
+   }
+  ],
+  "exemple": "Exemple. La persona assenyala la G i tu dius «ge».",
+  "altres": "Encercament assistit: assenyala o digues les files («números, Q, A, Z, espai») i, quan la persona faci el senyal de «sí», recorre les lletres d’aquella fila.",
+  "abans": [
+   "Imprimeix al 100 % en A4 horitzontal i plastifica, millor en mat per evitar reflexos.",
+   "Col·loca’l on la persona arribi sense esforç i mantén-lo sempre en la mateixa posició."
+  ]
+ },
+ "speakbook-catala": {
+  "etiqueta": "LLIBRE DE COMUNICACIÓ AMB LA MIRADA",
+  "nom": "Speakbook en català",
+  "resum": "Llibret amb una finestra al mig. La persona tria missatges i lletres amb dues mirades: el bloc i el color.",
+  "usos": [
+   "Mirada"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el missatge",
+    "text": "La persona mira el bloc de la cantonada on hi ha el missatge."
+   },
+   {
+    "titol": "Segona mirada: el color",
+    "text": "La persona mira el cercle gran del mateix color que el quadret del missatge."
+   },
+   {
+    "titol": "Digues-ho i confirma",
+    "text": "Llegeix el missatge en veu alta i espera el «sí»."
+   },
+   {
+    "titol": "Canvia de pàgina",
+    "text": "Si ha triat una categoria, obre-la per la pestanya. «ABC» porta a les lletres."
+   }
+  ],
+  "exemple": "Exemple. Per dir «Medicina»: mira el bloc de dalt a l’esquerra (1) i després el cercle verd (2).",
+  "altres": "A la pàgina ABC, primer el bloc de lletres i després el cercle del color de la lletra (sis colors). Les files buides són per al vocabulari propi: omple-les a la versió editable.",
+  "abans": [
+   "Imprimeix, retalla les finestres i les pestanyes, plastifica i enquaderna per dalt.",
+   "Aguanta el llibre dret, a l’alçada dels ulls, i mireu-vos per la finestra."
+  ]
+ }
+}
