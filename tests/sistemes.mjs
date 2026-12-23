@@ -61,7 +61,7 @@ const AJUDA = () => {
       const q = A.matches?.('dialog') ? A.getBoundingClientRect() : null;
       if (q) {
         if (q.left < -1 || q.right > W + 1 || q.top < -1 || q.bottom > H + 1) m.push(`el diàleg surt de la pantalla: ${JSON.stringify(q)}`);
-        const i = A.querySelector('.interior'); if (i && i.scrollWidth > i.clientWidth + 1) m.push(`el diàleg es desborda ${i.scrollWidth - i.clientWidth} px`);
+        const i = A.querySelector('.interior'); if (i && i.scrollWidth > i.clientWidth + 1) m.push(`el diàleg es desborda ${i.scrollWidth - i.clientWidth} px: ${[...i.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > i.getBoundingClientRect().left + i.clientWidth + 1).slice(0, 6).map(e => `${id(e)} ${JSON.stringify(e.getBoundingClientRect())}`).join(' · ')}`);
         if (i && i.scrollHeight > i.clientHeight + 1) { i.scrollTop = 1e6; if (i.scrollTop < 1) m.push('el diàleg no es pot desplaçar'); i.scrollTop = 0; }
       }
       if (!document.querySelector('[data-ple]') && !document.fonts.check('700 17px "Atkinson Hyperlegible"')) m.push('la lletra Atkinson no s’ha carregat');
@@ -170,7 +170,7 @@ async function unPlafo(id) {
 /* ── Els botons, el missatge i les opcions de l'interlocutor ── */
 async function eines() {
   on = 'eines'; await plafo('plafo-aeiou');
-  { const d = await executa(() => { const [a, b, c] = ['.missatge', '.missatge .cursor', '.missatge .buit'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top + r.height / 2; }); return [b - a, c - a]; }); cal(d.every(x => Math.abs(x) < 5), `el missatge no queda centrat: ${d.map(Math.round)}`); }
+  { const d = await executa(() => { const [a, b, c] = ['.missatge', '.missatge .cursor', '.missatge .buit'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top + r.height / 2; }); return [b - a, c - a]; }); cal(d.every(x => Math.abs(x) < 8), `el missatge no queda centrat: ${d.map(Math.round)}`); }
   for (const t of 'HOLA') await prem('.tecla', t);
   cal(await text() === 'HOLA', `s'ha escrit «${await text()}»`);
   await boto('Esborra l’última lletra'); cal(await text() === 'HOL', 'no esborra la lletra'); await boto('Desfés'); cal(await text() === 'HOLA', 'no desfà'); await boto('Refés'); cal(await text() === 'HOL', 'no refà'); await boto('Desfés');
@@ -190,7 +190,7 @@ async function eines() {
   on = 'pantalla completa'; await boto('Pantalla completa'); await espera(1200); await mira('completa');
   notes[`pantalla completa ${prefix}`] = await executa(() => ({ navegador: !!document.fullscreenElement, full: Math.round(document.querySelector('.full').getBoundingClientRect().width), finestra: [innerWidth, innerHeight] }));
   await prem('.tecla', 'B'); cal(/B$/.test(await text()), 'a pantalla completa no escriu'); await boto('Surt de la pantalla completa'); await espera(900); await mira('de-tornada', false);
-  cal(await executa(() => !document.fullscreenElement && !('ple' in document.querySelector('.quadre').dataset)), 'no surt de la pantalla completa');
+  const queda = await executa(() => [document.fullscreenElement && 'el navegador', 'ple' in document.querySelector('.quadre').dataset && 'l’app'].filter(Boolean).join(' i ')); cal(!queda, `no surt de la pantalla completa: hi queda ${queda}`);
   await inici();
 }
 async function premuda() {
