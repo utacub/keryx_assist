@@ -5,7 +5,7 @@ let nav, p;
 const fes = {
   'POST /session': async () => {
     nav = await pw[process.env.MOTOR ?? 'webkit'].launch(); p = await (await nav.newContext({ hasTouch: true, viewport: { width: 1180, height: 820 } })).newPage();
-    return { sessionId: 'x', capabilities: { browserName: nav.browserType().name(), browserVersion: nav.version() } };
+    return { sessionId: 'x', capabilities: { browserName: process.env.MOTOR ?? 'webkit', browserVersion: nav.version() } };
   },
   'DELETE ': () => nav.close(),
   'POST /window/rect': c => p.setViewportSize({ width: c.width, height: c.height - 60 }),
