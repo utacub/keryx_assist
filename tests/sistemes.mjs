@@ -91,7 +91,7 @@ const proces = spawn(E.CONDUCTOR ?? conductor, conductor === 'safaridriver' ? ['
 let sessio = '';
 async function wd(metode, cami, cos, massa = 60_000) {
   const r = await fetch(`http://127.0.0.1:${base}${sessio}${cami}`, { method: metode, signal: AbortSignal.timeout(massa), ...(metode === 'POST' && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(cos ?? {}) }) });
-  const j = await r.json(); if (!r.ok) throw new Error(`${cami}: ${j.value?.error} ${String(j.value?.message).split('\n')[0]}`); return j.value;
+  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(`${cami}: ${j.value?.error} ${String(j.value?.message).split('\n')[0]}`), { tot: j.value?.message }); return j.value;
 }
 const executa = (f, ...a) => wd('POST', '/execute/sync', { script: `return (${f}).apply(null, arguments)`, args: a });
 const executaAsync = (f, ...a) => wd('POST', '/execute/async', { script: `const fi = arguments[arguments.length - 1]; (${f}).apply(null, [...arguments].slice(0, -1)).then(fi, e => fi({ error: String(e) }))`, args: a });
@@ -100,11 +100,10 @@ async function fins(f, a = [], massa = 8000, que = '') {
   do { try { v = await executa(f, ...a); if (v) return v; } catch (e) { darrer = e; } await espera(100); } while (Date.now() - t < massa);
   throw new Error(`no arriba: ${que || String(f).slice(0, 120)}${darrer ? ` (${darrer.message})` : ''}`);
 }
-let dit = 0;
 /** Tocs de debò, un darrere l'altre: [x, y, ms que es manté]. */
 async function toca(...punts) {
   const actions = punts.flatMap(([x, y, ms = 40]) => [{ type: 'pointerMove', duration: 0, origin: 'viewport', x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: ms }, { type: 'pointerUp', button: 0 }, { type: 'pause', duration: 40 }]);
-  await wd('POST', '/actions', { actions: [{ type: 'pointer', id: `dit${dit}`, parameters: { pointerType: tactil ? 'touch' : 'mouse' }, actions }] });
+  await wd('POST', '/actions', { actions: [{ type: 'pointer', id: tactil ? 'dit' : 'ratoli', parameters: { pointerType: tactil ? 'touch' : 'mouse' }, actions }] });
 }
 async function prem(sel, nom, ms) {
   const l = await fins((s, n) => T.quieta() && T.lloc(s, n), [sel, nom ?? undefined], 8000, `trobar ${sel} «${nom ?? ''}»`);
@@ -198,8 +197,8 @@ async function finestres() {
   on = 'informació'; await boto('Informació de Keryx Assist'); await mira('informacio'); await executa(() => document.querySelector('.institucions').scrollIntoView({ block: 'center' })); await foto(`${prefix}informacio-logos`); await tanca();
   on = 'instal·lació';
   await fins(async () => !!navigator.serviceWorker.controller, [], 15_000, 'desar l’app per a quan no hi hagi connexió').catch(e => cal(false, e.message));
-  notes.instalable = await executa(() => T.troba('.pas')?.textContent ?? 'cap botó');
-  if (E.UA || !['chrome', 'edge', 'android'].includes(NAV)) { await prem('.pas'); await mira('instal-passos'); notes.passos = await executa(() => document.querySelector('dialog h3').textContent); await tanca(); }
+  notes.instalable = await executa(() => T.troba('.pas')?.textContent.trim() ?? 'cap botó');
+  if (!['chrome', 'edge', 'android'].includes(NAV)) { await prem('.pas'); await mira('instal-passos'); notes.passos = await executa(() => document.querySelector('dialog h3').textContent); await tanca(); }
   on = 'ajustos'; await boto('Ajustos'); await mira('ajustos');
   await boto('Més temps'); await boto('Menys temps'); await boto('Grans'); await executa(() => document.querySelector('dialog .camps').scrollIntoView({ block: 'center' })); await foto(`${prefix}ajustos-veu`); await tanca();
   await plafo('plafo-blocs-codi-color'); await mira('botons-grans'); await inici();
@@ -267,7 +266,7 @@ async function prova(f, ...a) {
 }
 try {
   for (let i = 0; ; i++) { try { await wd('GET', '/status', undefined, 3000); break; } catch (e) { if (i > 40) throw e; await espera(500); } }
-  let r; for (let i = 0; ; i++) { try { r = await wd('POST', '/session', { capabilities: { alwaysMatch: CAPACITATS[NAV]() } }, 300_000); break; } catch (e) { console.log('sessió:', e.message); if (i > 2) throw e; await espera(5000); } }
+  let r; for (let i = 0; ; i++) { try { r = await wd('POST', '/session', { capabilities: { alwaysMatch: CAPACITATS[NAV]() } }, 300_000); break; } catch (e) { console.log('sessió:', e.tot ?? e.message); if (i > 2) throw e; await espera(5000); } }
   sessio = `/session/${r.sessionId}`; notes.sistema = `${r.capabilities.browserName} ${r.capabilities.browserVersion} · ${r.capabilities.platformName ?? ''} ${r.capabilities['safari:platformVersion'] ?? ''} ${E.APARELL ?? ''}`; console.log(notes.sistema);
   await wd('POST', '/timeouts', { script: 60_000, pageLoad: 90_000 });
   const mides = MOBIL ? ['natural', 'girada'] : (E.MIDES ?? '1180x820,820x1180').split(',');

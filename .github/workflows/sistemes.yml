@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
   push: { branches: [proves-sistemes] }
 permissions: { contents: read }
-concurrency: { group: sistemes, cancel-in-progress: true }
 jobs:
   munta:
     runs-on: ubuntu-24.04
@@ -16,6 +15,7 @@ jobs:
 
   windows:
     needs: munta
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows]') || contains(github.event.head_commit.message, '[tot]')
     strategy: { fail-fast: false, matrix: { os: [windows-11-arm, windows-2022], nav: [edge, chrome, firefox] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
@@ -35,9 +35,10 @@ jobs:
 
   mac:
     needs: munta
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mac]') || contains(github.event.head_commit.message, '[tot]')
     strategy:
       fail-fast: false
-      matrix: { include: [{ os: macos-26, nav: safari }, { os: macos-15, nav: safari }] }
+      matrix: { include: [{ os: macos-26, nav: safari }, { os: macos-15, nav: safari }, { os: macos-15-intel, nav: safari }] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -52,9 +53,10 @@ jobs:
 
   ios:
     needs: munta
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios]') || contains(github.event.head_commit.message, '[tot]')
     strategy:
       fail-fast: false
-      matrix: { include: [{ os: macos-26, aparell: iPad }, { os: macos-26, aparell: iPhone }, { os: macos-15, aparell: iPad }] }
+      matrix: { include: [{ os: macos-26, aparell: iPad }, { os: macos-26, aparell: iPhone }, { os: macos-15, aparell: iPad }, { os: macos-15-intel, aparell: iPad }, { os: macos-15-intel, aparell: iPhone }] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -76,6 +78,7 @@ jobs:
 
   android:
     needs: munta
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[android]') || contains(github.event.head_commit.message, '[tot]')
     strategy:
       fail-fast: false
       matrix:
@@ -97,6 +100,7 @@ jobs:
 
   linux:
     needs: munta
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[linux]') || contains(github.event.head_commit.message, '[tot]')
     strategy: { fail-fast: false, matrix: { nav: [chrome, edge, firefox, webkit, chromebook] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 25
