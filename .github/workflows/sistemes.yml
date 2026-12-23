@@ -165,20 +165,23 @@ jobs:
         with: { node-version: 20 }
       - run: npm install --no-save --prefix /tmp/pw playwright@${{ matrix.playwright }}
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - if: contains(github.event.head_commit.message, '[des]')
+        run: node tests/tmp/des.mjs
+        env: { HOME: /root, PLAYWRIGHT: /tmp/pw/node_modules/playwright/index.js }
       - run: node tests/sistemes.mjs playwright
         env: { HOME: /root, PLAYWRIGHT: /tmp/pw/node_modules/playwright/index.js, MOTOR: webkit, PARTS: 'finestres,unPlafo,eines,premuda' }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'captures-antics-${{ matrix.playwright }}', path: captures, retention-days: 3 }
 
-  diag:
-    if: contains(github.event.head_commit.message, '[diag]')
-    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
+  diagios:
+    if: contains(github.event.head_commit.message, '[diagios]')
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-15-intel] } }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: sudo safaridriver --enable; node tests/tmp/diag.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'captures-diag-${{ matrix.os }}', path: captures, retention-days: 3 }
+      - run: |
+          sudo safaridriver --enable
+          LINIA=$(xcrun simctl list devices available | grep -E "^ +iPad" | grep -vE 'mini|Pro|Plus|Max|Air|e \(' | tail -1); echo "$LINIA"; export UDID=$(echo "$LINIA" | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null; open -a Simulator; sleep 10; node tests/tmp/ios.mjs
