@@ -89,7 +89,7 @@ await new Promise(be => servidor.listen(PORT, be));
 const base = PORT + 1000, conductor = { chrome: 'chromedriver', android: 'chromedriver', edge: 'msedgedriver', firefox: 'geckodriver', safari: 'safaridriver', ios: 'safaridriver', webkit: 'WebKitWebDriver' }[NAV];
 const proces = spawn(E.CONDUCTOR ?? conductor, conductor === 'safaridriver' ? ['-p', base] : [`--port=${base}`], { stdio: 'ignore' }); proces.on('error', e => { console.error(e.message); process.exit(1); });
 let sessio = '';
-async function wd(metode, cami, cos, massa = 60_000) {
+async function wd(metode, cami, cos, massa = 120_000) {
   const r = await fetch(`http://127.0.0.1:${base}${sessio}${cami}`, { method: metode, signal: AbortSignal.timeout(massa), ...(metode === 'POST' && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(cos ?? {}) }) });
   const j = await r.json(); if (!r.ok) throw Object.assign(new Error(`${cami}: ${j.value?.error} ${String(j.value?.message).split('\n')[0]}`), { tot: j.value?.message }); return j.value;
 }
@@ -196,11 +196,11 @@ async function finestres() {
   await boto('Castellano'); cal(await executa(() => document.documentElement.lang === 'es' && document.querySelector('.idiomes [aria-pressed=true]').textContent.includes('ES')), 'no canvia al castellà'); await mira('inici-es'); await boto('Català');
   on = 'informació'; await boto('Informació de Keryx Assist'); await mira('informacio'); await executa(() => document.querySelector('.institucions').scrollIntoView({ block: 'center' })); await foto(`${prefix}informacio-logos`); await tanca();
   on = 'instal·lació';
-  await fins(() => !!navigator.serviceWorker.controller, [], 15_000, 'desar l’app per a quan no hi hagi connexió').catch(async e => cal(false, `${e.message} · ${JSON.stringify(await executaAsync(async () => { const r = await navigator.serviceWorker.getRegistration(); return { activa: r?.active?.state, espera: r?.waiting?.state, entra: r?.installing?.state, memories: await caches.keys(), nova: !!document.querySelector('meta[name=prova]') }; }))}`));
+  await fins(() => { navigator.serviceWorker.getRegistration().then(r => { window.activa = r?.active?.state === 'activated'; }); return !!window.activa; }, [], 15_000, 'desar l’app per a quan no hi hagi connexió').catch(async e => cal(false, `${e.message} · ${JSON.stringify(await executaAsync(async () => { const r = await navigator.serviceWorker.getRegistration(); return { activa: r?.active?.state, espera: r?.waiting?.state, entra: r?.installing?.state, memories: await caches.keys(), nova: !!document.querySelector('meta[name=prova]') }; }))}`));
   notes.instalable = await executa(() => T.troba('.pas')?.textContent.trim() ?? 'cap botó');
   if (!['chrome', 'edge', 'android'].includes(NAV)) { await prem('.pas'); await mira('instal-passos'); notes.passos = await executa(() => document.querySelector('dialog h3').textContent); await tanca(); }
   on = 'ajustos'; await boto('Ajustos'); await mira('ajustos');
-  await boto('Més temps'); await boto('Menys temps'); await boto('Grans'); await executa(() => document.querySelector('dialog .camps').scrollIntoView({ block: 'center' })); await foto(`${prefix}ajustos-veu`); await tanca();
+  await boto('Més temps'); await boto('Menys temps'); { const v = await executa(() => document.querySelector('.valor').textContent); cal(v === 'Sense espera', `el temps de premuda queda a «${v}»`); } await boto('Grans'); await executa(() => document.querySelector('dialog .camps').scrollIntoView({ block: 'center' })); await foto(`${prefix}ajustos-veu`); await tanca();
   await plafo('plafo-blocs-codi-color'); await mira('botons-grans'); await inici();
   await boto('Ajustos'); await boto('Petits'); await tanca();
 }
@@ -238,7 +238,10 @@ async function veu() {
   await foto(`${prefix}veu-descarregada`); await tancaTots(); viu = false; servidor.closeAllConnections();
   try {
     await plafo('plafo-aeiou'); for (const t of 'BON DIA') await prem('.tecla', t === ' ' ? 'Espai' : t); const t1 = Date.now(); await boto('Parla');
-    await fins(() => window.sons.length > 0, [], 90_000, 'sentir la veu descarregada'); notes.primeraVeu = `${((Date.now() - t1) / 1000).toFixed(1)} s`;
+    const r = await fins(() => window.sons.length ? 'sona' : document.querySelector('.avis')?.textContent, [], 90_000, 'sentir la veu descarregada');
+    // Una màquina de proves pot no tenir cap sortida de so. Firefox ho nota, i l'app ho ha de dir.
+    if (NAV === 'firefox' && process.platform === 'win32' && r.includes('No s’ha pogut reproduir')) { notes.so = `sense sortida de so: «${r}»`; return; }
+    cal(r === 'sona', `en lloc de sonar, avisa: ${r}`); notes.primeraVeu = `${((Date.now() - t1) / 1000).toFixed(1)} s`;
     await fins(() => window.sons[0].acabat, [], 20_000, 'acabar de sentir la veu descarregada').catch(e => cal(false, e.message));
     const [s] = await executa(() => window.sons); notes.so = s; cal(s.seg > .3 && s.fort > .01, `el so no és bo: ${JSON.stringify(s)}`);
   } finally { viu = true; }

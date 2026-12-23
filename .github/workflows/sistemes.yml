@@ -85,6 +85,7 @@ jobs:
         include:
           - { nom: tauleta-14, imatge: 'system-images;android-34;google_apis;x86_64', aparell: pixel_tablet }
           - { nom: tauleta-16, imatge: 'system-images;android-36;google_apis_tablet;x86_64', aparell: pixel_tablet }
+          - { nom: mobil-15, imatge: 'system-images;android-35;google_apis;x86_64', aparell: pixel_7 }
           - { nom: mobil-17, imatge: 'system-images;android-37.0;google_apis;x86_64', aparell: pixel_7 }
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -123,3 +124,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'captures-linux-${{ matrix.nav }}', path: captures, retention-days: 3 }
+
+  installa:
+    needs: munta
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[installa]') || contains(github.event.head_commit.message, '[tot]')
+    strategy: { fail-fast: false, matrix: { os: [windows-11-arm, windows-2022, ubuntu-24.04] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: dist-web }
+      - run: npm ci
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          node tests/installa.mjs "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" captures/edge; $a = $LASTEXITCODE
+          node tests/installa.mjs "C:\Program Files\Google\Chrome\Application\chrome.exe" captures/chrome; exit ($a + $LASTEXITCODE)
+      - if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a -s '-screen 0 1400x1300x24' node tests/installa.mjs $(which google-chrome) captures/chrome; A=$?
+          xvfb-run -a -s '-screen 0 1400x1300x24' node tests/installa.mjs $(which microsoft-edge) captures/edge && exit $A
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'captures-installa-${{ matrix.os }}', path: captures, retention-days: 3 }
