@@ -9,6 +9,12 @@
 </head>
 <body>
 <div id="app"></div>
+<!-- Només es veu si el navegador és massa antic per engegar l'app, que és qui el treu. -->
+<div id="antic" hidden style="max-width: 34em; margin: 15vh auto; padding: 0 24px; font: 18px/1.5 sans-serif; color: #17251a">
+  <p><strong>Keryx Assist necessita un navegador més nou.</strong> Actualitza’l, o obre l’app amb una versió recent de Chrome, Edge, Firefox o Safari.</p>
+  <p lang="es"><strong>Keryx Assist necesita un navegador más nuevo.</strong> Actualízalo, o abre la app con una versión reciente de Chrome, Edge, Firefox o Safari.</p>
+</div>
+<script>setTimeout(function () { var a = document.getElementById('antic'); if (a) a.hidden = false; }, 5000);</script>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

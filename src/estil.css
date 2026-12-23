@@ -16,7 +16,9 @@
 @supports (animation-timing-function: linear(0, 1)) { :root { --molla: linear(0, 0.0409, 0.1336, 0.2469, 0.3629, 0.4717, 0.5687, 0.6523, 0.7226, 0.7807, 0.828, 0.8661, 0.8965, 0.9206, 0.9395, 0.9544, 0.9659, 0.9749, 0.9818, 0.9871, 0.9912, 0.9944, 0.9968, 0.9986, 1); } }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--fons); color: var(--tinta); font: 400 17px/1.45 'Atkinson Hyperlegible', system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--fons); color: var(--tinta); font: 400 17px/1.45 'Atkinson Hyperlegible', system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Mantenir el dit sobre un botó o una fitxa no n'ha de seleccionar el text (a l'iPad, en lloc d'obrir-se, quedava seleccionat). Els textos per llegir sí que es poden copiar. */
+.interior :is(p, li, dd):not(button *), .missatge .cos, .gran-text { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
 #app { height: 100%; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -27,7 +29,7 @@ button, select, input { font: inherit; color: inherit; }
 .icona { width: 24px; height: 24px; flex: none; display: block; }
 
 /* ── Botons ── */
-.boto { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r); background: var(--paper); box-shadow: var(--ombra-1); font-weight: 700; line-height: 1.15; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background-color .2s, color .2s, opacity .2s, scale .35s var(--molla); }
+.boto { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r); background: var(--paper); box-shadow: var(--ombra-1); font-weight: 700; line-height: 1.15; cursor: pointer; touch-action: manipulation; transition: background-color .2s, color .2s, opacity .2s, scale .35s var(--molla); }
 .boto:active { background: #dcebcf; scale: .95; transition-duration: .05s; }
 .boto:disabled { color: #a3ada1; cursor: default; }
 .boto.principal { background: var(--verd); color: #fff; box-shadow: none; }
@@ -83,10 +85,15 @@ button, select, input { font: inherit; color: inherit; }
    El plafó té tot l'espai que hi cap. Els botons són només per a l'interlocutor: per defecte, petits i a un costat.
    --b: mida del botó; --cols: columnes de botons; --w: amplada del full A4. */
 .treball { height: 100%; container: treball / size; }
+/* Mida de l'espai que hi ha. Els navegadors d'abans del 2023 no saben mesurar un contenidor: allà es mesura la finestra, que ocupa el mateix.
+   Les regles `@container` d'aquest full les repeteix per a ells vite.config.ts. */
+.quadre { --cw: 100vw; --ch: 100vh; }
+@supports (height: 1dvh) { .quadre { --ch: 100dvh; } }
+@supports (container-type: size) { .quadre { --cw: 100cqw; --ch: 100cqh; } }
 .quadre {
   --b: 42px; --ba: 40px; --cols: 1; --icona: 21px; --sep: 0px; --gap: 9px; --banda: 56px; --rao: 1.41428;
   --costat: calc(var(--b) * var(--cols) + var(--sep) * (var(--cols) - 1));
-  --w: min(100cqw - var(--costat) - 3 * var(--gap) - var(--esq) - var(--dre), (100cqh - var(--banda) - 3 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
+  --w: min(var(--cw) - var(--costat) - 3 * var(--gap) - var(--esq) - var(--dre), (var(--ch) - var(--banda) - 3 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
   display: grid; height: 100%; gap: var(--gap); padding: calc(var(--dalt) + var(--gap)) calc(var(--dre) + var(--gap)) calc(var(--baix) + var(--gap)) calc(var(--esq) + var(--gap));
   grid-template: 'dalt dalt' minmax(var(--banda), 1fr) 'taula eines' auto / minmax(0, 1fr) var(--costat);
 }
@@ -119,7 +126,7 @@ button, select, input { font: inherit; color: inherit; }
 @media (hover: hover) { .eines .eina:not(:disabled, :active):hover { background: #e9f3df; } }
 
 .taula { grid-area: taula; min-width: 0; }
-.full { position: relative; width: var(--w); margin: 0 auto; aspect-ratio: 841.89 / 595.28; background: #fff; border-radius: 4px; box-shadow: var(--ombra-2); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.full { position: relative; width: var(--w); margin: 0 auto; aspect-ratio: 841.89 / 595.28; background: #fff; border-radius: 4px; box-shadow: var(--ombra-2); touch-action: none; }
 .dibuix, .dibuix > img, .capes, .fons, .fons > img, .paper, .capa, .tecles { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dibuix { overflow: hidden; border-radius: inherit; }
 .dibuix img { pointer-events: none; }
@@ -141,7 +148,7 @@ button, select, input { font: inherit; color: inherit; }
 /* ── Pantalla completa: el plafó i una sola tecla, a la franja lliure de sota les lletres o al costat ── */
 .surt-ple { display: none; position: fixed; z-index: 3; left: 50%; bottom: calc(var(--baix) + 3px); translate: -50% 0; width: 56px; min-height: 36px; padding: 0; border-radius: 18px; background: #f2f8eceb; color: var(--verd); }
 .surt-ple .icona { width: 20px; height: 20px; }
-.quadre[data-ple] { --w: min(100cqw, 100cqh * var(--rao)); display: grid; padding: 0; grid-template: 'taula' minmax(0, 1fr) / minmax(0, 1fr); }
+.quadre[data-ple] { --w: min(var(--cw), var(--ch) * var(--rao)); display: grid; padding: 0; grid-template: 'taula' minmax(0, 1fr) / minmax(0, 1fr); }
 .quadre[data-ple] :is(.dalt, .eines) { display: none; }
 .quadre[data-ple] .taula { align-self: center; }
 .quadre[data-ple] .full { border-radius: 0; box-shadow: none; }
@@ -154,8 +161,10 @@ button, select, input { font: inherit; color: inherit; }
 /* ── Pantalla dreta: el plafó a baix, a tota l'amplada, i els botons en una fila ── */
 @container treball (max-aspect-ratio: 1/1) {
   .quadre:not([data-ple]) { --cols: 1; --files: 2;
-    --w: min(100cqw - 2 * var(--gap) - var(--esq) - var(--dre), (100cqh - var(--banda) - var(--files) * var(--ba) - 4 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
+    --w: min(var(--cw) - 2 * var(--gap) - var(--esq) - var(--dre), (var(--ch) - var(--banda) - var(--files) * var(--ba) - 4 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
     grid-template: 'dalt' minmax(var(--banda), 1fr) 'eines' auto 'taula' auto / minmax(0, 1fr); }
+  /* Amb botons grans, tots en una fila a les tauletes de 768 i 800 punts d'ample. */
+  .quadre[data-mida='grans']:not([data-ple]) { --b: clamp(66px, (var(--cw) - 3 * var(--gap)) / 11, 78px); }
   .eines { flex-direction: row; }
   .eines .grup + .grup { flex: none; }
 }
@@ -170,7 +179,7 @@ button, select, input { font: inherit; color: inherit; }
 
 /* ── Mòbil ajagut: el missatge i els botons, al costat del plafó ── */
 @container treball (min-aspect-ratio: 1/1) and (max-height: 500px) {
-  .quadre:not([data-ple]) { --cols: 1; --gap: 6px; --banda: 44px; --w: min(62cqw, (100cqh - 2 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
+  .quadre:not([data-ple]) { --cols: 1; --gap: 6px; --banda: 44px; --w: min(.62 * var(--cw), (var(--ch) - 2 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
     grid-template: 'taula dalt' minmax(var(--banda), 1fr) 'taula eines' auto / var(--w) minmax(0, 1fr); }
   .quadre[data-mida='grans'] { --b: 64px; --ba: 52px; --icona: 22px; } .quadre[data-mida='grans'] .eina { font-size: 12.5px; gap: 1px; }
   .taula { align-self: center; }
@@ -231,7 +240,7 @@ input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border-radius
 .nota + .premuda { margin-top: 14px; }
 .premuda > .nota { text-align: center; min-height: 1.4em; margin-top: 2px; }
 .prova { display: flex; align-items: center; gap: 20px; margin-top: 16px; padding: 18px 20px; border-radius: var(--r); background: var(--suau); }
-.tecla-prova { position: relative; width: 84px; height: 84px; flex: none; border: 2px solid #111; border-radius: 9px; background: #fff; font: 700 46px/1 'Atkinson Hyperlegible', sans-serif; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tecla-prova { position: relative; width: 84px; height: 84px; flex: none; border: 2px solid #111; border-radius: 9px; background: #fff; font: 700 46px/1 'Atkinson Hyperlegible', sans-serif; cursor: pointer; touch-action: none; }
 .tecla-prova[data-estat='assenyalada'], .tecla-prova[data-estat='compta'], .tecla-prova[data-estat='escrita'] { box-shadow: 0 0 0 3px #fff, 0 0 0 8px var(--verd); }
 .tecla-prova[data-estat='compta'] { box-shadow: 0 0 0 3px #fff, 0 0 0 8px #c6d6bd; }
 .tecla-prova[data-estat='compta']::after { content: ''; position: absolute; left: -2px; bottom: -2px; right: -2px; height: 0; border-radius: 7px; background: #98db2780; animation: puja var(--temps) linear forwards; }
@@ -292,6 +301,7 @@ progress::-webkit-progress-bar { background: var(--linia); } progress::-webkit-p
 .lletra:is(button):active { background: #cfe6b4; scale: .92; transition-duration: .05s; }
 
 .gran-dialeg { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; }
+@supports not (height: 1dvh) { .dialeg { max-height: min(860px, 100vh - 24px); } .gran-dialeg { height: 100vh; } }
 .gran-dialeg[open] { display: flex; flex-direction: column; }
 .gran-text { flex: 1; min-height: 0; margin: calc(var(--dalt) + 28px) 40px 12px; display: grid; place-items: center; overflow: hidden; transition: rotate .2s; }
 .gran-text p { font-weight: 700; line-height: 1.15; text-align: center; width: 100%; white-space: pre-wrap; overflow-wrap: break-word; }

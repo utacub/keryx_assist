@@ -87,15 +87,16 @@ await new Promise(be => servidor.listen(PORT, be));
 
 /* ── WebDriver ── */
 const base = PORT + 1000, conductor = { chrome: 'chromedriver', android: 'chromedriver', edge: 'msedgedriver', firefox: 'geckodriver', safari: 'safaridriver', ios: 'safaridriver', webkit: 'WebKitWebDriver' }[NAV];
-const proces = spawn(E.CONDUCTOR ?? conductor, conductor === 'safaridriver' ? ['-p', base] : [`--port=${base}`], { stdio: 'ignore' }); proces.on('error', e => { console.error(e.message); process.exit(1); });
-let sessio = '';
+const proces = spawn(E.CONDUCTOR ?? conductor, conductor === 'safaridriver' ? ['-p', base] : [`--port=${base}`], { stdio: ['ignore', 'ignore', 'inherit'] }); proces.on('error', e => { console.error(e.message); process.exit(1); });
+let sessio = '', amfitrio = '127.0.0.1';
 async function wd(metode, cami, cos, massa = 120_000) {
-  const r = await fetch(`http://127.0.0.1:${base}${sessio}${cami}`, { method: metode, signal: AbortSignal.timeout(massa), ...(metode === 'POST' && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(cos ?? {}) }) });
+  const r = await fetch(`http://${amfitrio}:${base}${sessio}${cami}`, { method: metode, signal: AbortSignal.timeout(massa), ...(metode === 'POST' && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(cos ?? {}) }) });
   const j = await r.json(); if (!r.ok) throw Object.assign(new Error(`${cami}: ${j.value?.error} ${String(j.value?.message).split('\n')[0]}`), { tot: j.value?.message }); return j.value;
 }
 const executa = (f, ...a) => wd('POST', '/execute/sync', { script: `return (${f}).apply(null, arguments)`, args: a });
 const executaAsync = (f, ...a) => wd('POST', '/execute/async', { script: `const fi = arguments[arguments.length - 1]; (${f}).apply(null, [...arguments].slice(0, -1)).then(fi, e => fi({ error: String(e) }))`, args: a });
 async function fins(f, a = [], massa = 8000, que = '') {
+  if (NAV === 'ios') massa *= 3;   // els simuladors van molt a poc a poc
   const t = Date.now(); let v, darrer;
   do { try { v = await executa(f, ...a); if (v) return v; } catch (e) { darrer = e; } await espera(100); } while (Date.now() - t < massa);
   throw new Error(`no arriba: ${que || String(f).slice(0, 120)}${darrer ? ` (${darrer.message})` : ''}`);
@@ -103,7 +104,7 @@ async function fins(f, a = [], massa = 8000, que = '') {
 /** Tocs de debò, un darrere l'altre: [x, y, ms que es manté]. */
 async function toca(...punts) {
   const actions = punts.flatMap(([x, y, ms = 40]) => [{ type: 'pointerMove', duration: 0, origin: 'viewport', x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: ms }, { type: 'pointerUp', button: 0 }, { type: 'pause', duration: 40 }]);
-  await wd('POST', '/actions', { actions: [{ type: 'pointer', id: tactil ? 'dit' : 'ratoli', parameters: { pointerType: tactil ? 'touch' : 'mouse' }, actions }] });
+  await wd('POST', '/actions', { actions: [{ type: 'pointer', id: tactil ? 'dit' : 'ratoli', parameters: { pointerType: tactil ? 'touch' : 'mouse' }, actions }] }); if (NAV === 'ios') await espera(250);   // l'iPad fa el clic una mica després d'aixecar el dit
 }
 async function prem(sel, nom, ms) {
   const l = await fins((s, n) => T.quieta() && T.lloc(s, n), [sel, nom ?? undefined], 8000, `trobar ${sel} «${nom ?? ''}»`);
@@ -112,7 +113,14 @@ async function prem(sel, nom, ms) {
 const boto = (nom, ms) => prem('button', nom, ms);
 const text = () => executa(() => T.text());
 const quieta = () => fins(() => T.quieta(), [], 6000, 'que s’aturi el moviment');
-async function foto(nom) { await espera(120); writeFileSync(`${CAPTURES}/${nom.replace(/[^\w.-]+/g, '-')}.png`, Buffer.from(await wd('GET', '/screenshot'), 'base64')); }
+/** Al mòbil, la pantalla sencera de l'aparell, amb les barres del sistema i del navegador: el que veu la persona. */
+async function foto(nom) {
+  await espera(MOBIL ? 400 : 120); const f = `${CAPTURES}/${nom.replace(/[^\w.-]+/g, '-')}.png`;
+  if (NAV === 'android') writeFileSync(f, execSync('adb exec-out screencap -p', { maxBuffer: 1e8 }));
+  else if (NAV === 'ios') execSync(`xcrun simctl io booted screenshot "${f}"`, { stdio: 'ignore' });
+  else writeFileSync(f, Buffer.from(await wd('GET', '/screenshot'), 'base64'));
+  if (NAV === 'safari') try { execSync(`screencapture -x "${f.replace('.png', '-pantalla.png')}"`, { stdio: 'ignore' }); } catch { /* sense permís */ }
+}
 /** Mira la pantalla d'ara i en desa la imatge. */
 async function mira(nom, ambFoto = true) { await quieta(); for (const m of await executa(() => T.malament())) cal(false, `${nom}: ${m}`); fets++; if (ambFoto) await foto(`${prefix}${nom}`); }
 async function tanca() { await boto('Tanca'); await fins(() => !document.querySelector('dialog'), [], 4000, 'que es tanqui el diàleg'); }
@@ -194,6 +202,8 @@ async function premuda() {
 async function finestres() {
   on = 'inici'; await mira('inici'); cal(await executa(() => document.querySelectorAll('.graella-plafons [data-plafo]').length === 11), 'no hi ha els onze plafons');
   await boto('Castellano'); cal(await executa(() => document.documentElement.lang === 'es' && document.querySelector('.idiomes [aria-pressed=true]').textContent.includes('ES')), 'no canvia al castellà'); await mira('inici-es'); await boto('Català');
+  on = 'dit mantingut'; await prem('.graella-plafons [data-plafo="plafo-aeiou"]', null, 900); await espera(400);
+  cal(await executa(() => String(getSelection()) === ''), 'mantenir el dit sobre una fitxa en selecciona el text'); if (await executa(() => !!document.querySelector('.full'))) await inici();
   on = 'informació'; await boto('Informació de Keryx Assist'); await mira('informacio'); await executa(() => document.querySelector('.institucions').scrollIntoView({ block: 'center' })); await foto(`${prefix}informacio-logos`); await tanca();
   on = 'instal·lació';
   await fins(() => { navigator.serviceWorker.getRegistration().then(r => { window.activa = r?.active?.state === 'activated'; }); return !!window.activa; }, [], 15_000, 'desar l’app per a quan no hi hagi connexió').catch(async e => cal(false, `${e.message} · ${JSON.stringify(await executaAsync(async () => { const r = await navigator.serviceWorker.getRegistration(); return { activa: r?.active?.state, espera: r?.waiting?.state, entra: r?.installing?.state, memories: await caches.keys(), nova: !!document.querySelector('meta[name=prova]') }; }))}`));
@@ -256,7 +266,7 @@ const CAPACITATS = {
   chrome: () => ({ browserName: 'chrome', 'goog:chromeOptions': chromium() }), edge: () => ({ browserName: 'MicrosoftEdge', 'ms:edgeOptions': chromium() }),
   android: () => ({ browserName: 'chrome', 'goog:chromeOptions': { androidPackage: 'com.android.chrome', args: ['--no-first-run', '--disable-fre'] } }),
   firefox: () => ({ browserName: 'firefox', 'moz:firefoxOptions': { ...(E.NAVEGADOR && { binary: E.NAVEGADOR }), prefs: { 'intl.accept_languages': 'ca' } } }),
-  safari: () => ({ browserName: 'safari' }), ios: () => ({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceName': E.APARELL }),
+  safari: () => ({ browserName: 'safari' }), ios: () => ({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceName': E.APARELL, ...(E.UDID && { 'safari:deviceUDID': E.UDID }) }),
   webkit: () => ({ browserName: 'MiniBrowser', 'webkitgtk:browserOptions': { binary: E.NAVEGADOR ?? '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation'] } }),
 };
 const pertoca = f => !E.PARTS || E.PARTS.split(',').includes(f.name);
@@ -268,7 +278,7 @@ async function prova(f, ...a) {
   const e = await executa(() => window.errors.splice(0)).catch(() => []); if (e.length) cal(false, `errors de la pàgina: ${e.join(' | ')}`);
 }
 try {
-  for (let i = 0; ; i++) { try { await wd('GET', '/status', undefined, 3000); break; } catch (e) { if (i > 40) throw e; await espera(500); } }
+  for (let i = 0; ; i++) { try { await wd('GET', '/status', undefined, 3000); break; } catch (e) { if (i > 80) throw e; amfitrio = amfitrio === '[::1]' ? '127.0.0.1' : '[::1]'; await espera(500); } }
   let r; for (let i = 0; ; i++) { try { r = await wd('POST', '/session', { capabilities: { alwaysMatch: CAPACITATS[NAV]() } }, 300_000); break; } catch (e) { console.log('sessió:', e.tot ?? e.message); if (i > 2) throw e; await espera(5000); } }
   sessio = `/session/${r.sessionId}`; notes.sistema = `${r.capabilities.browserName} ${r.capabilities.browserVersion} · ${r.capabilities.platformName ?? ''} ${r.capabilities['safari:platformVersion'] ?? ''} ${E.APARELL ?? ''}`; console.log(notes.sistema);
   await wd('POST', '/timeouts', { script: 60_000, pageLoad: 90_000 });
