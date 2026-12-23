@@ -50,10 +50,15 @@ export class Missatge {
   private ajusta(): void {
     const alt = this.cos.clientHeight;
     if (!alt) return;
+    this.cos.style.paddingTop = '';
     for (const m of [72, 60, 50, 40, 34, 28, 24, 20]) {
       this.cos.style.fontSize = `${m}px`;
       if (m * 1.15 <= alt && this.cos.scrollHeight <= alt + 1) break;
     }
+    // `align-content` no centra el contingut d'un bloc abans de Safari 17.4, Chrome 123 i Firefox 125: allà es baixa a mà.
+    const tot = document.createRange(); tot.selectNodeContents(this.cos);
+    const r = tot.getBoundingClientRect(), sobra = alt - r.height;
+    if (sobra > 4 && r.top - this.cos.getBoundingClientRect().top < sobra / 4) this.cos.style.paddingTop = `${sobra / 2}px`;
     this.cos.scrollTop = Math.max(0, this.cursor.offsetTop + this.cursor.offsetHeight - alt);
   }
 }

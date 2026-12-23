@@ -310,11 +310,12 @@ progress::-webkit-progress-bar { background: var(--linia); } progress::-webkit-p
 .gran-dialeg footer .boto { min-width: 120px; min-height: 56px; }
 
 /* Dalt, sobre el missatge: mai no tapa el plafó. */
-.avis { position: fixed; left: 50%; top: calc(var(--dalt) + 9px); translate: -50% 0; z-index: 10; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 6px 7px 6px 18px; min-height: 56px; background: var(--fosc); color: #fff; border-radius: 28px; box-shadow: 0 8px 30px #10261340; font-weight: 700; animation: baixa .42s var(--molla); }
+.avis { position: fixed; left: 50%; top: calc(var(--dalt) + 9px); translate: -50% 0; z-index: 10; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(640px, 100vw - 32px); padding: 6px 7px 6px 18px; min-height: 56px; background: var(--fosc); color: #fff; border-radius: 28px; box-shadow: 0 8px 30px #10261340; font-weight: 700; animation: baixa .42s var(--molla); }
 .avis.surt { animation: puja-avis .22s ease-in forwards; pointer-events: none; }
 @keyframes baixa { from { opacity: 0; translate: -50% -24px; scale: .96; } }
 @keyframes puja-avis { to { opacity: 0; translate: -50% -14px; scale: .97; } }
 .avis span { padding-right: 12px; } .avis button { min-height: 42px; padding: 0 20px; border: 0; border-radius: 21px; background: var(--llima); color: var(--fosc); font-weight: 700; cursor: pointer; transition: scale .35s var(--molla); } .avis button:active { scale: .95; }
+.avis.estret { flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 20px; font-size: 16px; line-height: 1.25; text-align: center; } .avis.estret .icona { display: none; } .avis.estret span { padding: 0; }
 
 /* La pantalla que marxa, mentre s'esvaeix. */
 #app { position: relative; z-index: 1; }

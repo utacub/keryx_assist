@@ -37,6 +37,9 @@ export function treuAvis(): void {
 export function avisa(text: string, accio?: { text: string; fes: () => void }): void {
   treuAvis();
   const el = h('div', { class: 'avis', role: 'status' }, icona('info'), h('span', {}, text), accio && h('button', { type: 'button', onclick: () => { treuAvis(); accio.fes(); } }, accio.text));
+  // Va a sobre del missatge i no en surt: així no tapa ni el plafó ni els botons del costat.
+  const m = document.querySelector('.missatge')?.getBoundingClientRect();
+  if (m?.width) { el.style.left = `${m.left + m.width / 2}px`; el.style.maxWidth = `${Math.min(m.width, 640)}px`; el.classList.toggle('estret', m.width < 260); }
   document.body.append(el);
   rellotge = window.setTimeout(treuAvis, 6000);
 }

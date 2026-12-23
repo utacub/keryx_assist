@@ -7,9 +7,12 @@ yes | "$EINES/sdkmanager" --install "$IMATGE" emulator platform-tools > /dev/nul
 echo no | "$EINES/avdmanager" create avd -n prova -k "$IMATGE" -d "$APARELL" --force > /dev/null
 emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emulador.log 2>&1 &
 timeout 420 adb wait-for-device; for _ in $(seq 200); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
-# Un Android nou encara engega serveis una estona: no se segueix fins que tots responen.
-for _ in $(seq 60); do adb shell service check input 2>/dev/null | grep -q ': found' && adb shell pm path com.android.chrome 2>/dev/null | grep -q package && break; sleep 3; done
-sleep 30; adb shell input keyevent 82 || true; adb shell settings put global stay_on_while_plugged_in 7
+# Un Android nou encara engega (i de vegades reinicia) serveis una estona: no se segueix fins que tots responen deu vegades seguides.
+BE=0; for _ in $(seq 100); do
+  if [ "$(for s in package window input activity; do adb shell service check $s 2>/dev/null; done | grep -c ': found')" = 4 ] && adb shell pm path com.android.chrome 2>/dev/null | grep -q package; then BE=$((BE + 1)); else BE=0; fi
+  [ $BE -lt 10 ] || break; sleep 4
+done
+adb shell input keyevent 82 || true; adb shell settings put global stay_on_while_plugged_in 7
 adb reverse tcp:4173 tcp:4173
 # La pantalla d'una tauleta real és massa gran per dibuixar-la sense targeta gràfica: la mateixa mida, amb la meitat de punts.
 [ "$APARELL" != pixel_tablet ] || { adb shell wm size 1280x800; adb shell wm density 160; sleep 5; }
