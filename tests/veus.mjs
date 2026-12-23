@@ -18,8 +18,9 @@ const simula = () => {
   let ara = null;
   speechSynthesis.getVoices = () => v;
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
-  speechSynthesis.speak = u => { ara = u; if (u.text.trim()) window.dites.push({ t: u.text, v: u.voice?.name, r: u.rate, p: u.pitch, vol: u.volume }); setTimeout(() => { if (ara !== u) return; if (window.falla) { u.onerror?.({ error: 'network' }); return; } u.onstart?.(); setTimeout(() => ara === u && u.onend?.(), window.triga); }); };
+  speechSynthesis.speak = u => { ara = u; if (u.text.trim()) window.dites.push({ t: u.text, v: u.voice?.name, r: u.rate, p: u.pitch, vol: u.volume }); setTimeout(() => { if (ara !== u) return; if (window.falla) { u.onerror?.({ error: 'network' }); return; } u.onstart?.(); setTimeout(() => { if (ara === u) { ara = null; u.onend?.(); } }, window.triga); }); };
   speechSynthesis.cancel = () => { ara = null; };
+  Object.defineProperty(speechSynthesis, 'speaking', { get: () => !!ara });
 };
 /** Guarda tot el so que les veus Piper fan sonar. */
 const escolta = () => { window.sons = []; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer.getChannelData(0); window.sons.push({ seg: this.buffer.duration, fort: Math.sqrt(d.reduce((n, x) => n + x * x, 0) / d.length) }); return s.apply(this, a); }; };
@@ -55,6 +56,7 @@ async function ajustosDeVeu() {
   await p.evaluate(() => { triga = 1e6; }); await p.getByRole('button', { name: 'Prova la veu' }).click(); await p.getByText('Parlant…').waitFor();
   await p.getByRole('button', { name: 'Atura' }).click(); await p.getByRole('button', { name: 'Prova la veu' }).waitFor();
   await p.evaluate(() => { falla = true; }); await p.getByRole('button', { name: 'Prova la veu' }).click(); await p.getByText('No s’ha pogut reproduir la veu.').waitFor();
+  await veu(p).selectOption('Joana|ca-ES'); await p.getByRole('button', { name: 'Prova la veu' }).click(); await p.getByText('No s’ha pogut reproduir la veu en línia. Comprova la connexió').waitFor(); await veu(p).selectOption('');
   await p.evaluate(() => { falla = false; });
   await llengua(p).selectOption('gl'); cal(await p.getByText('no pronuncien el gallec com una veu gallega').isVisible(), 'en gallec no surt l’avís');
   await llengua(p).selectOption('eu'); cal(/No hi ha cap veu/.test(await estat(p)), 'en basc no diu que no hi ha cap veu');

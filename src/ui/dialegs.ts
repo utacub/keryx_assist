@@ -102,7 +102,7 @@ export function dialegAjuda(p: Plafo): HTMLDialogElement {
 export const dialegInfo = (): HTMLDialogElement => dialeg('Sobre Keryx Assist', 'estret',
   h('p', {}, 'Els plafons alfabètics de la UTAC com a teclat per a l’interlocutor: la persona mira el plafó i tu escrius les lletres que indica.'),
   h('p', {}, 'Cada plafó és el mateix full que es pot imprimir des del web de la UTAC, sense les marques que només serveixen per retallar el paper.'),
-  h('p', { class: 'nota' }, 'Versió 0.4.0 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx i d’UTAC LECAA Docs. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
+  h('p', { class: 'nota' }, 'Versió 0.4.1 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx i d’UTAC LECAA Docs. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
   h('p', { class: 'nota' }, 'Veus per descarregar: Piper, de Rhasspy (Open Home Foundation), amb ONNX Runtime Web 1.18.0 (Microsoft, MIT), piper-wasm 1.0.0 (Diffusion Studio, MIT) i eSpeak NG (GPL-3.0). La llicència de cada veu és a la seva fitxa.'),
   h('p', {}, h('a', { href: 'https://www.utac.cat/descarregues/plafons-alfabetics/', target: '_blank', rel: 'noopener' }, 'Plafons per imprimir a utac.cat')));
 

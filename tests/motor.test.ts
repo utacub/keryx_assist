@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ALT, AMPLE, PLAFONS, plafo, type Plafo, type Rect } from '../src/plafons';
 import * as S from '../src/motor/sessio';
 import { Premuda } from '../src/motor/premuda';
 import { lectures, nomLletra, perParlar } from '../src/motor/text-keryx';
-import { CuaSistema, triaVeu, trossos, veus, type EstatVeu } from '../src/motor/veu';
+import { CuaSistema, nomVeu, triaVeu, trossos, veus, type EstatVeu } from '../src/motor/veu';
 
 const P = (id: string): Plafo => plafo(id)!;
 const idx = (p: Plafo, pag: number, t: string): number => p.pagines[pag]!.caselles.findIndex(c => c.t === t);
@@ -138,6 +138,19 @@ describe('veus', () => {
     const passa = (u: SpeechSynthesisUtterance): void => { u.onstart?.({} as never); u.onend?.({} as never); };
     passa(dites[0]!); passa(dites[1]!); expect(dites).toHaveLength(2); expect(estats).toEqual(['prepara', 'parla', 'prepara', 'parla', 'fet']);
     c.parla('hola', v('Montse', 'ca-ES'), { velocitat: 1, to: 1, volum: 1 }); c.calla(); estats.length = 0; passa(dites[2]!); expect(estats).toEqual([]);
+  });
+  it('escurça els noms llargs de les veus de Microsoft', () => {
+    for (const [llarg, curt] of [['Microsoft Joana Online (Natural) - Catalan', 'Joana'], ['Microsoft Andrew Multilingual Online (Natural) - English (United States)', 'Andrew Multilingual'], ['Microsoft Helena - Spanish (Spain)', 'Helena'], ['Montse', 'Montse'], ['Google español', 'Google español']] as const) expect(nomVeu(v(llarg, 'ca-ES'))).toBe(curt);
+  });
+  it('si la veu no avisa que ha acabat, no es queda encallada', () => {
+    vi.useFakeTimers();
+    const dites: SpeechSynthesisUtterance[] = [], estats: EstatVeu[] = [], motor = { speaking: true, speak: (u: SpeechSynthesisUtterance) => { dites.push(u); }, cancel: () => {} };
+    class Frase { constructor(public text: string) {} }
+    const c = new CuaSistema(motor, e => estats.push(e), Frase as unknown as typeof SpeechSynthesisUtterance), o = { velocitat: 1, to: 1, volum: 1 }, m = v('Joana', 'ca-ES', false);
+    c.parla('hola', m, o); dites[0]!.onstart?.({} as never); vi.advanceTimersByTime(5000); expect(estats.at(-1)).toBe('parla');
+    motor.speaking = false; vi.advanceTimersByTime(1600); expect(estats.at(-1)).toBe('fet'); dites[0]!.onend?.({} as never); expect(estats.filter(e => e === 'fet')).toHaveLength(1);
+    motor.speaking = true; c.parla('hola', m, o); dites[1]!.onstart?.({} as never); vi.advanceTimersByTime(12_000); expect(estats.at(-1)).toBe('temps');
+    vi.useRealTimers();
   });
   it('parteix els textos llargs per paraules', () => { const t = trossos('PARAULA '.repeat(60)); expect(t.every(x => x.length <= 200)).toBe(true); expect(t.join(' ')).toBe('PARAULA '.repeat(60).trim()); });
 });

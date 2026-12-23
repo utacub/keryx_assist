@@ -10,6 +10,8 @@ export type EstatVeu = 'quiet' | 'prepara' | 'parla' | 'fet' | 'error' | 'temps'
 export interface Opcions { velocitat: number; to: number; volum: number }
 
 export const clauVeu = (v: Veu): string => (v.voiceURI || v.name) + '|' + v.lang;
+/** El nom curt: «Joana», en lloc de «Microsoft Joana Online (Natural) - Catalan». */
+export const nomVeu = (v: Veu): string => /^Microsoft (.+?)(?: Online \(Natural\))?(?: - .*)?$/.exec(v.name)?.[1] ?? v.name;
 const etiqueta = (v: Veu): string => String(v.lang || '').replaceAll('_', '-').toLowerCase();
 const espanya = (t: string): boolean => t === 'es' || /^es-es($|-)/.test(t);
 
@@ -44,25 +46,34 @@ export function trossos(text: string, max = 200): string[] {
 
 /** Una sola lectura mana cada vegada: el que arriba tard d'una lectura aturada no fa res. */
 export class CuaSistema {
-  private torn = 0; private rellotge: ReturnType<typeof setTimeout> | undefined;
-  constructor(private motor: Pick<SpeechSynthesis, 'speak' | 'cancel'> | null, private estat: (e: EstatVeu) => void, private Frase: typeof SpeechSynthesisUtterance | null = globalThis.SpeechSynthesisUtterance ?? null) {}
-  calla(): void { this.torn++; clearTimeout(this.rellotge); this.motor?.cancel(); }
+  private torn = 0; private rellotge: ReturnType<typeof setTimeout> | undefined; private guarda: ReturnType<typeof setInterval> | undefined;
+  constructor(private motor: (Pick<SpeechSynthesis, 'speak' | 'cancel'> & { readonly speaking?: boolean }) | null, private estat: (e: EstatVeu) => void, private Frase: typeof SpeechSynthesisUtterance | null = globalThis.SpeechSynthesisUtterance ?? null) {}
+  calla(): void { this.torn++; this.deixa(); this.motor?.cancel(); }
+  private deixa(): void { clearTimeout(this.rellotge); clearInterval(this.guarda); }
+  /** De tant en tant, una veu en línia no avisa que ha acabat. Si ja no parla, es continua; si s'ha encallat, s'atura. */
+  private vigila(text: string, velocitat: number, continua: () => void, atura: () => void): void {
+    let callada = 0;
+    this.rellotge = setTimeout(atura, 10_000 + text.length * 400 / velocitat);
+    this.guarda = setInterval(() => { callada = this.motor?.speaking === false ? callada + 1 : 0; if (callada === 3) continua(); }, 500);
+  }
   parla(text: string, v: SpeechSynthesisVoice, o: Opcions): boolean {
     this.calla();
     const torn = this.torn, parts = trossos(text), acaba = (e: EstatVeu): void => { this.calla(); this.estat(e); };
     if (!this.motor || !this.Frase || !parts.length) { this.estat('error'); return false; }
     const seguent = (): void => {
       if (torn !== this.torn) return;
-      clearTimeout(this.rellotge);
+      this.deixa();
       const p = parts.shift();
       if (p === undefined) { this.estat('fet'); return; }
       const u = new this.Frase!(p);
       Object.assign(u, { voice: v, lang: v.lang, rate: o.velocitat, pitch: o.to, volume: o.volum });
       this.estat('prepara');
       this.rellotge = setTimeout(() => { if (torn === this.torn) acaba('temps'); }, v.localService ? 8000 : 25_000);
-      u.onstart = () => { if (torn === this.torn) { clearTimeout(this.rellotge); this.estat('parla'); } };
-      u.onend = seguent;
-      u.onerror = () => { if (torn === this.torn) acaba('error'); };
+      // Cada tros només pot acabar una vegada: per l'avís del navegador o per la guarda.
+      let fet = false; const passa = (): void => { if (!fet) { fet = true; seguent(); } };
+      u.onstart = () => { if (torn === this.torn && !fet) { this.deixa(); this.estat('parla'); this.vigila(p, o.velocitat, passa, () => { if (torn === this.torn) acaba('temps'); }); } };
+      u.onend = passa;
+      u.onerror = () => { if (torn === this.torn && !fet) acaba('error'); };
       this.motor!.speak(u);
     };
     seguent();

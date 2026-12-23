@@ -2,7 +2,7 @@
 import { boto, h, icona, type NomIcona } from '../dom';
 import { ajustos, canvia } from '../ajustos';
 import { calla, estatVeu, parla, parlaMissatge, piper, quanCanviiLaVeu, refrescaVeus, totes, veuTriada } from '../motor/parla';
-import { clauVeu, esPiper, propia, type Veu } from '../motor/veu';
+import { clauVeu, esPiper, nomVeu, propia, type Veu } from '../motor/veu';
 import { MODELS, type Model } from '../motor/piper/cataleg';
 import { Bloquejada } from '../motor/piper/piper';
 import { CODIS, LLENGUES, type Llengua } from '../motor/text-keryx';
@@ -20,6 +20,8 @@ type Grup = 'piper' | 'dispositiu' | 'linia';
 const grupDe = (v: Veu): Grup => (esPiper(v) ? 'piper' : v.localService ? 'dispositiu' : 'linia');
 const GRUPS: Record<Grup, string> = { piper: 'Veus Piper (dins l’app)', dispositiu: 'Veus del dispositiu', linia: 'Veus en línia · necessiten Internet' };
 
+export const textError = (): string => (veuTriada()?.localService === false ? 'No s’ha pogut reproduir la veu en línia. Comprova la connexió o tria’n una altra.' : 'No s’ha pogut reproduir la veu. Prova’n una altra.');
+
 /** Quina veu parlarà i en quin estat és. */
 function textEstat(): { text: string; malament: boolean } {
   const v = veuTriada(), e = estatVeu(), l = totes(), triada = ajustos.veus[ajustos.llengua];
@@ -28,8 +30,8 @@ function textEstat(): { text: string; malament: boolean } {
   if (e === 'parla') return t('Parlant…');
   if (v && !v.localService && !navigator.onLine) return t('Sense connexió: la veu en línia que has triat necessita Internet.', true);
   if (!v && triada) return l.some(x => clauVeu(x) === triada) ? t('Veu en línia desactivada. Activa-la a «Més veus».', true) : t('La veu que havies triat no està disponible. Tria’n una altra.', true);
-  if (e === 'error' || e === 'temps') return t('No s’ha pogut reproduir la veu. Prova’n una altra.', true);
-  if (v) return t(`${v.name} · ${v.lang} · ${esPiper(v) ? 'descarregada, sense connexió' : v.localService ? 'veu del dispositiu' : 'en línia, necessita Internet'}`);
+  if (e === 'error' || e === 'temps') return t(textError(), true);
+  if (v) return t(`${nomVeu(v)}${!v.localService && v.name.startsWith('Microsoft ') ? ' (Microsoft)' : ''} · ${v.lang} · ${esPiper(v) ? 'descarregada, sense connexió' : v.localService ? 'veu del dispositiu' : 'en línia, necessita Internet'}`);
   if (l.length) return t('Hi ha veus en línia disponibles. Tria’n una a la llista.', true);
   return t('No hi ha cap veu disponible en aquesta llengua. A «Més veus» en pots afegir.', true);
 }
@@ -53,7 +55,7 @@ export function seccionsVeu(): { els: HTMLElement[]; deixa: () => void } {
     signatura = ara;
     const grups = [true, false].flatMap(seva => (Object.keys(GRUPS) as Grup[]).map(g => {
       const v = l.filter(x => propia(x, ll) === seva && grupDe(x) === g);
-      return v.length > 0 && h('optgroup', { label: (seva ? '' : 'Alternatives · ') + GRUPS[g] }, ...v.map(x => h('option', { value: clauVeu(x) }, x.localService ? `${x.name} · ${x.lang}` : `${x.name} · ${x.lang} · necessita connexió`)));
+      return v.length > 0 && h('optgroup', { label: (seva ? '' : 'Alternatives · ') + GRUPS[g] }, ...v.map(x => h('option', { value: clauVeu(x) }, `${nomVeu(x)} · ${x.lang}${x.localService ? '' : ' · en línia'}`)));
     })).filter(x => x !== false);
     veu.replaceChildren(h('option', { value: '' }, 'Automàtica · només veus locals del mateix idioma'), ...grups);
     if (triada && !l.some(v => clauVeu(v) === triada)) veu.append(h('option', { value: triada }, 'Veu desada no disponible'));

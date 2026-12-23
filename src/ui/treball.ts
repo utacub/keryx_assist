@@ -7,6 +7,7 @@ import { calla, escalfaVeu, estatVeu, llegeix, parla, parlaMissatge, quanCanviiL
 import { lectures, LLENGUES, nomLletra } from '../motor/text-keryx';
 import { avisa, treuAvis } from './base';
 import { dialegAjuda, dialegAjustos, dialegLletres, mostraGran } from './dialegs';
+import { textError } from './veus';
 import { Full, type Zona } from './full';
 import { apareix, vola } from '../moviment';
 import { Missatge } from './missatge';
@@ -113,7 +114,7 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
     const parla = parlaMissatge(), estat = estatVeu(), nom = parla ? 'Atura la veu' : 'Parla';
     if (deia !== nom) { B.parla.replaceChildren(icona(parla ? 'square' : 'volume-2'), h('span', { class: 'text' }, parla ? 'Atura' : 'Parla')); B.parla.title = deia = nom; B.parla.setAttribute('aria-label', nom); }
     B.parla.toggleAttribute('data-prepara', parla && estat === 'prepara');
-    if ((estat === 'error' || estat === 'temps') && !avisat && !document.querySelector('dialog[open]')) avisa('No s’ha pogut reproduir la veu. Prova’n una altra.', { text: 'Ajustos', fes: () => { dialegAjustos('veu'); } });
+    if ((estat === 'error' || estat === 'temps') && !avisat && !document.querySelector('dialog[open]')) avisa(textError(), { text: 'Ajustos', fes: () => { dialegAjustos('veu'); } });
     avisat = estat === 'error' || estat === 'temps';
   }
   let avisat = false;
