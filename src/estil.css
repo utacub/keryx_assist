@@ -68,43 +68,45 @@ button, select, input { font: inherit; color: inherit; }
 .continua .icona { color: var(--verd); }
 
 /* ── Pantalla de treball ──
-   El full A4 és tan gran com deixen la resta de peces; l'alçada que sobra és per al missatge. */
+   El plafó té tot l'espai que hi cap. Els botons són només per a l'interlocutor: per defecte, petits i a un costat.
+   --b: mida del botó; --cols: columnes de botons; --w: amplada del full A4. */
 .treball { height: 100%; container: treball / size; }
 .quadre {
-  --barra: 48px; --banda: 76px; --costat: 212px; --raó: 1.41428;
-  --w: min(100cqw - var(--costat) - 3 * var(--gap) - var(--esq) - var(--dre), (100cqh - var(--barra) - var(--banda) - 4 * var(--gap) - var(--dalt) - var(--baix)) * var(--raó));
+  --b: 40px; --ba: 40px; --cols: 1; --icona: 21px; --sep: 6px; --gap: 8px; --banda: 56px; --rao: 1.41428;
+  --costat: calc(var(--b) * var(--cols) + var(--sep) * (var(--cols) - 1));
+  --w: min(100cqw - var(--costat) - 3 * var(--gap) - var(--esq) - var(--dre), (100cqh - var(--banda) - 3 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
   display: grid; height: 100%; gap: var(--gap); padding: calc(var(--dalt) + var(--gap)) calc(var(--dre) + var(--gap)) calc(var(--baix) + var(--gap)) calc(var(--esq) + var(--gap));
-  grid-template: 'barra barra' var(--barra) 'banda banda' minmax(var(--banda), 1fr) 'taula costat' auto / var(--w) minmax(0, 1fr);
+  grid-template: 'dalt dalt' minmax(var(--banda), 1fr) 'taula eines' auto / minmax(0, 1fr) var(--costat);
 }
-.barra { grid-area: barra; display: flex; align-items: center; gap: 12px; min-width: 0; }
-.barra h1 { flex: 1; min-width: 0; font-size: 19px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.barra .plafons { padding: 0 16px 0 8px; gap: 2px; }
-.segments { display: flex; padding: 3px; gap: 3px; border-radius: 13px; background: #dbe5d3; flex: none; }
-.segments button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: transparent; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-.segments button[aria-pressed='true'] { background: var(--paper); color: var(--verd); box-shadow: 0 1px 3px #17251a33; }
-.xip { padding: 0 14px 0 11px; white-space: nowrap; }
-.xip.actiu { border-color: var(--verd); color: var(--verd); background: var(--suau); }
+.quadre[data-mida='mitjans'] { --b: 50px; --ba: 50px; --icona: 26px; }
+.quadre[data-mida='grans'] { --b: 78px; --ba: 66px; --cols: 2; --icona: 28px; --banda: 66px; }
 
-.banda { grid-area: banda; display: flex; gap: var(--gap); min-height: 0; }
-.missatge { position: relative; flex: 1; min-width: 0; padding: 8px 18px; background: var(--paper); border: 1.5px solid var(--vora); border-radius: var(--r); cursor: text; display: flex; align-items: center; }
-.missatge .cos { width: 100%; height: 100%; overflow: hidden auto; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 700; line-height: 1.2; position: relative; align-content: center; }
-.missatge .buit { position: absolute; left: 30px; color: #6b786b; font-size: 20px; pointer-events: none; }
+.dalt { grid-area: dalt; display: flex; gap: var(--gap); min-height: 0; min-width: 0; }
+.dalt .eina { height: var(--banda); }
+.dalt .principal { width: var(--costat); }
+.missatge { position: relative; flex: 1; min-width: 0; padding: 3px 16px; background: var(--paper); border: 1.5px solid var(--vora); border-radius: 10px; cursor: text; display: flex; align-items: center; }
+.missatge .cos { width: 100%; height: 100%; overflow: hidden auto; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 700; line-height: 1.15; position: relative; align-content: center; }
+.missatge .buit { position: absolute; left: 26px; right: 8px; color: #6b786b; font-size: 18px; line-height: 1.2; pointer-events: none; }
 .cursor { display: inline-block; width: 3px; height: 1em; margin: 0 -1.5px; vertical-align: -.14em; background: var(--verd); animation: parpelleja 1.1s steps(1) infinite; }
 @keyframes parpelleja { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
-.accions-missatge { display: flex; gap: 8px; flex: none; }
-.accions-missatge .boto { flex-direction: column; gap: 5px; width: 78px; height: 100%; padding: 0; font-size: 15px; }
-.accions-missatge .principal { width: 104px; }
-.accions-missatge .principal .icona { width: 30px; height: 30px; }
-.torna { display: none; }
+
+.eina { width: var(--b); height: var(--ba); min-height: 0; padding: 0; flex: none; border-radius: 10px; }
+.eina .icona { width: var(--icona); height: var(--icona); }
+.quadre:not([data-mida='grans']) .eina .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.quadre[data-mida='grans'] .eina { flex-direction: column; gap: 3px; font-size: 14px; }
+.eines { grid-area: eines; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: calc(2 * var(--sep)); }
+.eines .grup { display: flex; flex-wrap: wrap; gap: var(--sep); }
 
 .taula { grid-area: taula; min-width: 0; }
-.full { position: relative; width: var(--w); aspect-ratio: 841.89 / 595.28; background: #fff; box-shadow: 0 0 0 1px #17251a1f, 0 3px 14px #17251a1f; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.dibuix, .dibuix img, .capa, .tecles { position: absolute; inset: 0; width: 100%; height: 100%; }
+.full { position: relative; width: var(--w); margin: 0 auto; aspect-ratio: 841.89 / 595.28; background: #fff; box-shadow: 0 0 0 1px #17251a1f, 0 3px 14px #17251a1f; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.dibuix, .dibuix > img, .trossos, .paper, .capa, .tecles { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dibuix img { pointer-events: none; }
+.trossos { overflow: hidden; }
+.bloc { position: absolute; overflow: hidden; } .bloc img { position: absolute; max-width: none; }
 .capa { pointer-events: none; z-index: 1; overflow: visible; }
 .tecla { position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; }
 .tecla:focus-visible { outline: 4px solid var(--focus); outline-offset: 1px; z-index: 2; }
-.capa rect, .capa ellipse { fill: none; }
+.capa rect { fill: none; }
 .capa .halo { stroke: #fff; }
 .capa .anell { stroke: var(--verd); }
 .capa .via { stroke: #c6d6bd; stroke-width: 4; }
@@ -113,124 +115,27 @@ button, select, input { font: inherit; color: inherit; }
 .capa .escrita { fill: #98db2766; stroke: var(--verd); stroke-width: 4; animation: esvaeix .45s ease-out forwards; }
 @keyframes esvaeix { 30% { opacity: 1; } to { opacity: 0; } }
 
-.costat { container: costat / size; grid-area: costat; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); height: calc(var(--w) / var(--raó)); }
-.eines { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; }
-.eina { flex-direction: column; gap: 4px; min-height: 44px; padding: 4px; font-size: 15px; text-align: center; }
-.eina .icona { width: 30px; height: 30px; }
-.eina.ample { grid-column: 1 / -1; }
-.eina.ample .icona { margin-top: -10px; }
-.quadre:not(.amb-guia, .gran) .eines { grid-template-rows: .72fr; font-size: 17px; }
-.quadre:not(.amb-guia, .gran) .eina { font-size: 17px; gap: 8px; }
-.amb-guia .eina .icona { width: 24px; height: 24px; }
+/* Si la columna de botons no hi cap, en fa dues: en pantalles tan baixes sobra amplada. */
+@container treball (max-height: 640px) { .quadre { --cols: 2; } }
+@container treball (max-height: 770px) { .quadre[data-mida='mitjans'] { --cols: 2; } }
 
-.guia { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; background: var(--paper); border: 1.5px solid var(--vora); border-radius: var(--r); }
-.guia .pas { font-weight: 700; font-size: 16px; line-height: 1.25; color: var(--verd); }
-.guia .que { height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 9px; background: var(--suau); font-weight: 700; line-height: 1.2; text-align: center; padding: 4px 8px; overflow: hidden; }
-.guia .que > .lletra { font-size: 56px; line-height: 1; }
-.guia .que > .paraula { font-size: 28px; line-height: 1; }
-.guia .mostra { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px 10px; font-size: 23px; }
-.guia .mostra .mot { font-size: 14px; }
-.guia .que .cap-lletra { font-size: 16px; font-weight: 400; color: var(--tinta-2); }
-.guia .mirades { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 16px; }
-.guia .que:has(> strong + .mirades) { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 4px 10px; }
-.guia .que > strong + .mirades { flex: 1; min-width: 0; align-items: flex-start; text-align: left; font-size: 14px; font-weight: 400; line-height: 1.2; }
-.guia .que > .paraula:has(+ .mirades) { font-size: 21px; }
-.guia .segona { display: inline-flex; align-items: center; gap: 6px; }
-.color { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #111; }
-.color.vermell { background: #e0202b; } .color.blau { background: #1c66d6; } .color.groc { background: #ffe100; } .color.verd { background: #14803c; } .color.taronja { background: #ff9416; } .color.negre { background: #111; }
-.xifres { display: flex; gap: 8px; }
-.xifres b { width: 44px; height: 48px; display: grid; place-items: center; font-size: 28px; background: #fff089; border: 1.5px solid #111; border-radius: 6px; }
-.xifres b.buida { background: #fff; border: 1.5px dashed var(--vora); }
-.que > .lletra + .mirades .xifres b { width: 26px; height: 26px; font-size: 17px; }
-.guia .nota { min-height: 4.2em; font-size: 14.5px; }
-.guia .nota.alerta { color: var(--perill); font-weight: 700; }
-.passa { display: flex; gap: 8px; }
-.passa .seguent { flex: 1; flex-direction: row-reverse; gap: 4px; padding: 0 8px; }
-.guia .si { min-height: 60px; font-size: 19px; }
-.guia .enrere { min-height: 44px; border-color: transparent; background: transparent; font-size: 15px; padding: 0 6px; }
-
-/* Poca alçada: es redueix la guia abans que el plafó. */
-@container costat (max-height: 611px) {
-  .amb-guia .guia { gap: 6px; padding: 9px; }
-  .amb-guia .que { height: 62px; } .amb-guia .que > .lletra { font-size: 44px; } .guia .mostra { font-size: 20px; gap: 0 9px; }
-  .amb-guia .guia .nota { min-height: 2.7em; font-size: 13.5px; line-height: 1.35; }
-  .amb-guia .si { min-height: 50px; } .passa .boto { min-height: 44px; }
-  .amb-guia .eina .icona { width: 20px; height: 20px; } .amb-guia .eina { font-size: 13px; gap: 1px; padding: 2px; }
-  .amb-guia .eina.ample { flex-direction: row; gap: 8px; } .amb-guia .eina.ample .icona { margin-top: -6px; }
-}
-@container costat (max-height: 540px) {
-  .amb-guia .guia .nota:not(.alerta) { display: none; } .amb-guia .guia .que:has(+ .nota.alerta) { display: none; } .amb-guia .guia .nota.alerta { min-height: 62px; }
-}
-
-/* ── Plafó més gran: només el missatge i el que cal tenir a mà ── */
-.quadre.gran { --barra: 0px; --banda: 60px; --costat: 76px; --gap: 8px; grid-template: 'banda banda' minmax(var(--banda), 1fr) 'taula costat' auto / var(--w) minmax(0, 1fr);
-  --w: min(100cqw - var(--costat) - 3 * var(--gap) - var(--esq) - var(--dre), (100cqh - var(--banda) - 3 * var(--gap) - var(--dalt) - var(--baix)) * var(--raó)); }
-.gran .barra, .gran .guia .pas, .gran .guia .nota, .gran .guia .que { display: none; }
-.gran .torna { display: inline-flex; width: 60px; height: auto; }
-.gran .accions-missatge .boto { flex-direction: row; width: 60px; }
-.gran .accions-missatge .principal { width: 76px; }
-.gran .accions-missatge .text, .gran .eina .text, .gran .guia .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.gran .eines { grid-template-columns: 1fr; }
-.gran .eina.paraula, .gran .eina.refes, .gran .passa .nomes-icona { display: none; }
-.gran .guia { padding: 0; border: 0; background: none; }
-.gran .guia .si { min-height: 80px; padding: 0; } .gran .guia .si .icona { width: 38px; height: 38px; }
-.gran .passa .seguent { width: 100%; min-height: 64px; padding: 0; }
-.gran .enrere { background: var(--paper); border-color: var(--vora); }
-
-/* ── Tauleta dreta ── */
+/* ── Pantalla dreta: el plafó a baix, a tota l'amplada, i els botons en una fila ── */
 @container treball (max-aspect-ratio: 1/1) {
-  .quadre { --sota: clamp(236px, 26cqh, 320px); --banda: 96px;
-    --w: min(100cqw - 2 * var(--gap) - var(--esq) - var(--dre), (100cqh - var(--barra) - var(--banda) - var(--sota) - 5 * var(--gap) - var(--dalt) - var(--baix)) * var(--raó));
-    grid-template: 'barra' var(--barra) 'banda' minmax(var(--banda), 1fr) 'taula' auto 'costat' var(--sota) / minmax(0, 1fr); }
-  .quadre.gran { --sota: 72px; grid-template: 'banda' minmax(var(--banda), 1fr) 'taula' auto 'costat' var(--sota) / minmax(0, 1fr); --w: min(100cqw - 2 * var(--gap), (100cqh - var(--banda) - var(--sota) - 4 * var(--gap)) * var(--raó)); }
-  .full { margin: 0 auto; }
-  .costat { flex-direction: row; height: 100%; }
-  .eina.ample { flex-direction: row; gap: 10px; } .quadre .eina.ample .icona { margin-top: -8px; }
-  .quadre:not(.gran) .guia { flex: 1.5; grid-template: 'pas passa' auto 'que passa' minmax(0, 1fr) 'que si' minmax(56px, 1.5fr) 'nota enrere' auto / 1fr 1fr; gap: 8px 14px; padding: 14px; align-content: stretch; }
-  .quadre:not(.gran) .guia .pas { grid-area: pas; } .quadre:not(.gran) .guia .que { grid-area: que; height: auto; display: flex; } .quadre:not(.gran) .guia .nota { grid-area: nota; display: block; min-height: 2.8em; font-size: 14.5px; }
-  .quadre:not(.amb-guia, .gran) .eina { flex-direction: row; gap: 12px; } .quadre:not(.amb-guia, .gran) .eina .icona { width: 26px; height: 26px; }
-  .guia .passa { grid-area: passa; } .quadre:not(.gran) .passa .boto { height: auto; } .guia .si { grid-area: si; } .guia .enrere { grid-area: enrere; align-self: center; }
-  .gran .costat { align-items: stretch; } .gran .guia { flex: none; display: flex; } .gran .passa { flex-direction: row; } .gran .guia .boto { width: 72px; min-height: 0; height: 100%; }
-  .gran .eines { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } .gran .eina.ample { grid-column: auto; }
-  .barra h1 { font-size: 17px; } .quadre:not(.gran) .eina { font-size: 15.5px; }
-  .segments button { padding: 0 13px; }
-}
-@container treball (max-width: 860px) {
-  .barra .plafons { width: 48px; padding: 0; } .barra .plafons .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .barra { gap: 8px; }
+  .quadre, .quadre[data-mida] { --cols: 1;
+    --w: min(100cqw - 2 * var(--gap) - var(--esq) - var(--dre), (100cqh - var(--banda) - 2 * var(--ba) - var(--sep) - 4 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
+    grid-template: 'dalt' minmax(var(--banda), 1fr) 'eines' auto 'taula' auto / minmax(0, 1fr); }
+  .eines { flex-direction: row; }
+  .eines .grup + .grup { flex: none; }
 }
 
-/* ── Mòbil dret: la barra passa a dues línies ── */
-@container treball (max-width: 640px) {
-  .quadre { --barra: 104px; --banda: 84px; --gap: 8px; --sota: 262px; }
-  .barra { flex-wrap: wrap; align-content: space-between; gap: 4px 8px; }
-  .barra h1 { flex: 1 1 100px; white-space: normal; font-size: 16px; max-height: 2.4em; }
-  .segments { order: 3; flex: 1 0 100%; } .segments button { flex: 1; padding: 0 4px; }
-  .barra .accions { gap: 4px; } .barra .accions .nomes-icona { width: 44px; } .mes-gran { display: none; }
-  .xip { width: 44px; padding: 0; } .xip .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .missatge { padding: 6px 12px; } .missatge .buit { left: 16px; font-size: 16px; right: 8px; }
-  .accions-missatge { gap: 6px; } .accions-missatge .boto, .accions-missatge .principal { width: 56px; font-size: 13px; max-height: 104px; }
-  .eines { gap: 6px; } .eina, .amb-guia .eina { font-size: 12.5px; }
-  .quadre:not(.amb-guia, .gran) .eina { gap: 6px; font-size: 14px; }
-  .quadre:not(.gran) .guia { flex: 1.15; grid-template: 'pas' auto 'que' minmax(0, 1fr) 'passa' auto 'si' auto 'enrere' auto / minmax(0, 1fr); gap: 6px; padding: 8px; }
-  .quadre:not(.gran) .guia .nota:not(.alerta) { display: none; } .quadre:not(.gran) .guia .nota.alerta { grid-area: que; background: var(--suau); font-size: 13px; }
-  .guia .pas { font-size: 14px; } .guia .mostra { font-size: 17px; gap: 0 7px; } .guia .si { font-size: 16px; padding: 0 6px; min-height: 50px; } .guia .enrere { min-height: 36px; font-size: 13.5px; }
-  .guia .que > .lletra { font-size: 38px; } .guia .que > strong + .mirades { font-size: 12px; }
-}
-
-/* ── Mòbil ajagut: el missatge i les eines, al costat del plafó ── */
+/* ── Mòbil ajagut: el missatge i els botons, al costat del plafó ── */
 @container treball (min-aspect-ratio: 1/1) and (max-height: 500px) {
-  .quadre, .quadre.gran { --barra: 44px; --banda: 52px; --gap: 6px;
-    --w: min(58cqw, (100cqh - var(--barra) - 3 * var(--gap) - var(--dalt) - var(--baix)) * var(--raó));
-    grid-template: 'barra barra' var(--barra) 'taula banda' var(--banda) 'taula costat' minmax(0, 1fr) / var(--w) minmax(0, 1fr); }
-  .quadre.gran .barra { display: flex; } .quadre.gran .torna { display: none; }
-  .barra .boto, .segments button { min-height: 38px; } .mes-gran { display: none; }
-  .costat { height: auto; flex-direction: row; } .guia { flex: 1; align-content: space-between; } .guia .nota:not(.alerta), .guia .pas { display: none; } .guia .que:has(+ .nota.alerta) { display: none; } .guia .que { height: 60px; } .guia .mostra { font-size: 15px; gap: 0 6px; }
-  .guia .que > strong + .mirades { font-size: 11.5px; }
-  .guia .que > .lletra { font-size: 30px; } .guia .si { min-height: 44px; font-size: 15px; } .guia .enrere { min-height: 32px; font-size: 13px; }
-  .accions-missatge .boto, .accions-missatge .principal { width: 48px; } .accions-missatge .text { display: none; }
-  .missatge { padding: 2px 10px; } .missatge .buit { font-size: 14px; left: 12px; }
-  .eina { font-size: 12px; min-height: 0; gap: 0; } .eina .icona { width: 18px; height: 18px; } .eines { gap: 5px; }
+  .quadre, .quadre[data-mida] { --cols: 1; --gap: 6px; --banda: 44px; --w: min(62cqw, (100cqh - 2 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
+    grid-template: 'taula dalt' minmax(var(--banda), 1fr) 'taula eines' auto / var(--w) minmax(0, 1fr); }
+  .quadre[data-mida='grans'] { --b: 64px; --ba: 52px; --icona: 22px; } .quadre[data-mida='grans'] .eina { font-size: 12.5px; gap: 1px; }
+  .taula { align-self: center; }
+  .eines { flex-direction: row; } .eines .grup + .grup { flex: none; align-content: flex-end; max-width: calc(2 * var(--b) + var(--sep)); }
+  .missatge { padding: 3px 10px; } .missatge .buit { font-size: 15px; left: 14px; }
 }
 
 /* ── Diàlegs ── */
@@ -243,7 +148,7 @@ dialog { color: inherit; }
 .dialeg h2 { font-size: 22px; line-height: 1.2; }
 .dialeg > header .boto { border-color: transparent; }
 .interior { padding: 18px 24px 26px; overflow-y: auto; overscroll-behavior: contain; }
-.interior > p + p, .interior > p + .premuda { margin-top: 12px; }
+.interior p + p { margin-top: 10px; }
 .interior section + section { margin-top: 26px; padding-top: 22px; border-top: 1.5px solid var(--linia); }
 .interior > .entrada { margin-bottom: 22px; font-size: 18px; }
 .interior h3 { font-size: 18px; margin-bottom: 10px; line-height: 1.25; }
@@ -254,6 +159,7 @@ dialog { color: inherit; }
 input[type='range'] { --ple: 0%; appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; background: linear-gradient(to right, var(--verd) var(--ple), var(--linia) var(--ple)) center / 100% 8px no-repeat; border-radius: 4px; cursor: pointer; }
 input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--paper); border: 3px solid var(--verd); box-shadow: 0 1px 4px #17251a40; }
 input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--paper); border: 3px solid var(--verd); }
+.nota + .premuda { margin-top: 14px; }
 .premuda > .nota { text-align: center; min-height: 1.4em; margin-top: 2px; }
 .prova { display: flex; align-items: center; gap: 20px; margin-top: 16px; padding: 18px 20px; border-radius: var(--r); background: var(--suau); }
 .tecla-prova { position: relative; width: 84px; height: 84px; flex: none; border: 2px solid #111; border-radius: 9px; background: #fff; font: 700 46px/1 'Atkinson Hyperlegible', sans-serif; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -272,12 +178,20 @@ select { width: 100%; min-height: 48px; padding: 0 12px; border: 1.5px solid var
 .interruptor input { appearance: none; -webkit-appearance: none; width: 56px; height: 32px; flex: none; margin: 0; border-radius: 16px; background: #8d9a8b; cursor: pointer; position: relative; transition: background-color .15s; }
 .interruptor input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate .15s; }
 .interruptor input:checked { background: var(--verd); } .interruptor input:checked::after { translate: 24px 0; }
+.segments { display: flex; padding: 3px; gap: 3px; border-radius: 13px; background: #dbe5d3; }
+.segments button { flex: 1; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.segments button[aria-pressed='true'] { background: var(--paper); color: var(--verd); box-shadow: 0 1px 3px #17251a33; }
+.tria-botons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); column-gap: 28px; margin-top: 10px; }
+.tria-botons .interruptor { gap: 12px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--linia); line-height: 1.25; }
+.tria-botons .interruptor > span { flex: 1; } .tria-botons .interruptor small { font-size: 14px; }
+.tria-botons .icona { width: 22px; height: 22px; color: var(--verd); }
+.llegenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 20px; margin-top: 16px; }
+.llegenda li { display: flex; align-items: center; gap: 12px; } .llegenda .icona { color: var(--verd); }
 .passos { counter-reset: pas; display: grid; gap: 14px; }
 .passos li { counter-increment: pas; position: relative; padding-left: 44px; min-height: 30px; }
 .passos li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--verd); color: #fff; font-weight: 700; font-size: 16px; }
 .passos strong, .passos span { display: block; }
 .exemple { margin-top: 16px; padding: 12px 16px; background: var(--suau); border-radius: 10px; }
-.modes dt { font-weight: 700; color: var(--verd); } .modes dd + dt { margin-top: 12px; }
 .vista { font-size: 26px; font-weight: 700; min-height: 1.3em; line-height: 1.3; overflow: hidden; white-space: pre; text-overflow: ellipsis; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1.5px solid var(--linia); direction: ltr; }
 .lletres .interior section + section { margin-top: 18px; padding-top: 0; border: 0; }
 .lletres h3 { font-size: 15.5px; color: var(--tinta-2); margin-bottom: 8px; }
@@ -293,7 +207,8 @@ select { width: 100%; min-height: 48px; padding: 0 12px; border: 1.5px solid var
 .gran-dialeg footer { display: flex; justify-content: center; gap: 12px; padding: 12px 16px calc(var(--baix) + 16px); }
 .gran-dialeg footer .boto { min-width: 120px; min-height: 56px; }
 
-.avis { position: fixed; left: 50%; bottom: calc(var(--baix) + 22px); translate: -50% 0; z-index: 10; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 8px 10px 8px 16px; min-height: 56px; background: var(--tinta); color: #fff; border-radius: 14px; box-shadow: 0 8px 30px #17251a4d; font-weight: 700; }
+/* Dalt, sobre el missatge: mai no tapa el plafó. */
+.avis { position: fixed; left: 50%; top: calc(var(--dalt) + 8px); translate: -50% 0; z-index: 10; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 6px 8px 6px 16px; min-height: 56px; background: var(--tinta); color: #fff; border-radius: 14px; box-shadow: 0 8px 30px #17251a4d; font-weight: 700; }
 .avis span { padding-right: 6px; } .avis button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 9px; background: var(--llima); color: #13200e; font-weight: 700; cursor: pointer; }
 
 @media (max-width: 600px) { .inici { padding-inline: 16px; } .graella-plafons { grid-template-columns: 1fr 1fr; gap: 12px; } .targeta .peu { padding: 9px 10px 11px; } .targeta strong { font-size: 16px; } .marca img { height: 32px; } .marca span { font-size: 22px; } .interior { padding: 16px 18px 22px; } .dialeg > header { padding-left: 18px; } .gran-text { margin: calc(var(--dalt) + 16px) 16px 8px; } .gran-dialeg footer .boto { min-width: 0; flex: 1; padding: 0 8px; } }

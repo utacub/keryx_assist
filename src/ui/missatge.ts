@@ -40,9 +40,9 @@ export class Missatge {
   private ajusta(): void {
     const alt = this.cos.clientHeight;
     if (!alt) return;
-    for (const m of [56, 48, 42, 36, 32, 28, 25]) {
+    for (const m of [72, 60, 50, 40, 34, 28, 24, 20]) {
       this.cos.style.fontSize = `${m}px`;
-      if (m * 1.2 <= alt && this.cos.scrollHeight <= alt + 1) break;
+      if (m * 1.15 <= alt && this.cos.scrollHeight <= alt + 1) break;
     }
     this.cos.scrollTop = Math.max(0, this.cursor.offsetTop + this.cursor.offsetHeight - alt);
   }

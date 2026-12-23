@@ -1,19 +1,18 @@
 import { boto, h, icona } from '../dom';
 import { ajustos } from '../ajustos';
-import { PLAFONS, PROPERS, SECCIONS, plafo, type Fitxa } from '../plafons';
+import { PLAFONS, PROPERS, SECCIONS, plafo } from '../plafons';
 import { imatge } from '../plafons/imatges';
 import marca from '../marca.png';
 import { dialegAjustos, dialegInfo } from './dialegs';
 
-export const logotip = (): HTMLElement => h('div', { class: 'marca' }, h('img', { src: marca, alt: 'UTAC Keryx', width: 719, height: 177 }), h('span', {}, 'Assistit'));
+export const logotip = (): HTMLElement => h('div', { class: 'marca' }, h('img', { src: marca, alt: 'UTAC Keryx', width: 719, height: 177 }), h('span', {}, 'Assist'));
 
 const miniatura = (full: string): HTMLElement => h('span', { class: 'miniatura' }, h('img', { src: imatge(full), alt: '', loading: 'lazy', decoding: 'async' }));
-const usos = (f: Fitxa): string => f.usos.join(' · ').replace('Encercament assistit', 'Encercament');
 
 export function inici(text: string, obre: (id: string) => void): HTMLElement {
   const targeta = (id: string): HTMLElement => {
     const p = plafo(id)!;
-    return h('li', {}, h('button', { type: 'button', class: 'targeta', onclick: () => obre(id) }, miniatura(p.pagines[0]!.full), h('span', { class: 'peu' }, h('strong', {}, p.fitxa.nom), h('small', {}, usos(p.fitxa)))));
+    return h('li', {}, h('button', { type: 'button', class: 'targeta', onclick: () => obre(id) }, miniatura(p.pagines[0]!.full), h('span', { class: 'peu' }, h('strong', {}, p.fitxa.nom))));
   };
   const darrer = PLAFONS.find(p => p.id === ajustos.darrer);
   return h('div', { class: 'inici' },

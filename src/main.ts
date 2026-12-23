@@ -15,13 +15,13 @@ function obre(id: string): void {
   ara?.tanca();
   ara = treball(p, sessio().text, torna);
   arrel.replaceChildren(ara.el);
-  document.title = `${p.fitxa.nom} · Keryx Assistit`;
+  document.title = `${p.fitxa.nom} · Keryx Assist`;
 }
 function torna(text: string): void {
   ara?.tanca(); ara = null;
   desaSessio({ text, plafo: null });
   arrel.replaceChildren(inici(text, obre));
-  document.title = 'Keryx Assistit';
+  document.title = 'Keryx Assist';
   scrollTo(0, 0);
 }
 

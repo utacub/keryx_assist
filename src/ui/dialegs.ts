@@ -3,7 +3,8 @@ import { ajustos, canvia, MAX_PREMUDA } from '../ajustos';
 import { clauVeu, digues, quanCanviinLesVeus, triaVeu, veus } from '../motor/veu';
 import { Premuda } from '../motor/premuda';
 import { perParlar, type Llengua } from '../motor/text-keryx';
-import type { Mode, Plafo } from '../plafons';
+import { BOTONS, MIDES, NOMS_BOTONS, type Mida } from '../botons';
+import { teTecla, type Plafo } from '../plafons';
 
 export function dialeg(titol: string, classe: string, ...cos: (Node | string | false | null)[]): HTMLDialogElement {
   const d = h('dialog', { class: `dialeg ${classe}`, 'aria-label': titol },
@@ -17,7 +18,7 @@ export function dialeg(titol: string, classe: string, ...cos: (Node | string | f
 
 /* ── Temps de premuda ─────────────────────────────────────────────────────────────────────── */
 
-export const textPremuda = (ms: number): string => (ms ? segons(ms) : 'Sense espera');
+const textPremuda = (ms: number): string => (ms ? segons(ms) : 'Sense espera');
 
 function controlPremuda(): HTMLElement {
   const valor = h('output', { class: 'valor' });
@@ -62,10 +63,6 @@ function controlPremuda(): HTMLElement {
   return el;
 }
 
-export const dialegPremuda = (): HTMLDialogElement => dialeg('Temps de premuda', 'estret',
-  h('p', {}, 'Quant de temps s’ha de mantenir premuda una tecla perquè s’escrigui. Serveix per fer l’encercament tocant la pantalla amb el dit sense escriure per accident.'),
-  controlPremuda());
-
 /* ── Ajustos ──────────────────────────────────────────────────────────────────────────────── */
 
 function interruptor(text: string, nota: string, valor: boolean, posa: (v: boolean) => void): HTMLElement {
@@ -97,10 +94,25 @@ function controlVeu(): HTMLElement {
     boto('volume-2', 'Prova la veu', () => { digues(ajustos.llengua === 'es' ? 'Hola, esta es la voz elegida.' : 'Hola, aquesta és la veu triada.', triaVeu(ajustos.llengua, ajustos.veu), ajustos.velocitat); }));
 }
 
+function controlBotons(): HTMLElement {
+  const mides = (Object.keys(MIDES) as Mida[]).map(m => h('button', { type: 'button', 'aria-pressed': String(ajustos.mida === m), onclick: () => {
+    canvia({ mida: m });
+    mides.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mida === m)));
+  }, 'data-mida': m }, MIDES[m]));
+  return h('div', {},
+    h('div', { class: 'segments', role: 'group', 'aria-label': 'Mida dels botons' }, ...mides),
+    h('div', { class: 'tria-botons', role: 'group', 'aria-label': 'Botons que es veuen' }, ...NOMS_BOTONS.map(n => {
+      const b = BOTONS[n], i = h('input', { type: 'checkbox', role: 'switch', checked: ajustos.botons[n] });
+      i.addEventListener('change', () => canvia({ botons: { ...ajustos.botons, [n]: i.checked } }));
+      return h('label', { class: 'interruptor' }, icona(b.icona), h('span', {}, b.nom, b.nota && h('small', {}, b.nota)), i);
+    })));
+}
+
 const seccio = (titol: string, ...c: (Node | string)[]): HTMLElement => h('section', {}, h('h3', {}, titol), ...c);
 
 export const dialegAjustos = (): HTMLDialogElement => dialeg('Ajustos', '',
-  seccio('Temps de premuda', controlPremuda()),
+  seccio('Temps de premuda', h('p', { class: 'nota' }, 'Quant de temps s’ha de mantenir premuda una tecla del plafó perquè s’escrigui. Si fas l’encercament amb el dit sobre la pantalla, evita escriure per accident.'), controlPremuda()),
+  seccio('Botons', controlBotons()),
   seccio('Veu', controlVeu(),
     interruptor('Digues cada lletra', 'En escriure-la, en diu el nom en veu alta.', ajustos.diuLletres, v => canvia({ diuLletres: v })),
     interruptor('Digues cada paraula', 'La llegeix quan escrius un espai.', ajustos.diuParaules, v => canvia({ diuParaules: v }))),
@@ -108,32 +120,24 @@ export const dialegAjustos = (): HTMLDialogElement => dialeg('Ajustos', '',
 
 /* ── Ajuda del plafó ──────────────────────────────────────────────────────────────────────── */
 
-export const NOM_MODE: Record<Mode, string> = { teclat: 'Teclat', encercament: 'Encercament', mirada: 'Mirada' };
-
-function explicaMode(p: Plafo, m: Mode): string {
-  const llibret = p.pagines.length > 1, u = p.unitat === 'fila' ? 'fila' : 'bloc';
-  if (m === 'teclat') return (llibret ? 'Toca el bloc per obrir-ne la pàgina i després la lletra. En escriure-la, torna a la primera pàgina.' : 'Toca la lletra que ha indicat la persona i s’escriu.')
-    + ' Si vols assenyalar amb el dit sense escriure, posa-hi un temps de premuda.';
-  if (m === 'encercament') return `Tocar només assenyala. Assenyala cada ${u}, o passa’ls amb «Següent», i prem «Ha dit sí» quan la persona faci el senyal. Després fes el mateix amb les lletres.`.replace('passa’ls', u === 'fila' ? 'passa-les' : 'passa’ls');
-  if (llibret) return 'Toca el bloc que ha mirat la persona i, a la pàgina del bloc, la lletra. S’escriu quan prems «Ha dit sí».';
-  if (p.unitat === 'xifra') return 'Toca els dos números que ha mirat la persona, en ordre. L’app troba la lletra i s’escriu quan prems «Ha dit sí».';
-  const segona = p.codi === 'color' ? 'el cercle del color' : 'el número';
-  return `Toca el bloc que ha mirat la persona i després ${segona} de la segona mirada. L’app troba la lletra i s’escriu quan prems «Ha dit sí».`;
-}
-
 export function dialegAjuda(p: Plafo): HTMLDialogElement {
-  const f = p.fitxa;
+  const f = p.fitxa, blocs = p.pagines.length > 1, codis = p.pagines.at(-1)!.codis;
+  const botons = NOMS_BOTONS.filter(n => ajustos.botons[n] && n !== 'ajuda' && !(n === 'espai' && teTecla(p, 'ESPAI')));
   return dialeg(f.nom, 'ajuda',
     h('p', { class: 'entrada' }, f.resum),
     seccio('Com es fa servir', h('ol', { class: 'passos' }, ...f.passos.map(x => h('li', {}, h('strong', {}, x.titol), h('span', {}, x.text)))), h('p', { class: 'exemple' }, f.exemple)),
     seccio('Altres maneres de fer-lo servir', h('p', {}, f.altres)),
-    seccio('Els modes de l’app', h('dl', { class: 'modes' }, ...p.modes.flatMap(m => [h('dt', {}, NOM_MODE[m]), h('dd', {}, explicaMode(p, m))]))));
+    seccio('A la tauleta',
+      h('p', {}, !blocs ? (codis ? 'Toca els dos números que ha indicat la persona i s’escriu la lletra que té aquest codi.' : 'Toca la lletra que ha indicat la persona i s’escriu.')
+        : `Toca el bloc que ha indicat la persona i es fa gran. Després toca ${!codis ? 'la lletra i s’escriu' : `${codis[0]!.rodo ? 'el color' : 'el número'} que ha indicat i s’escriu la lletra que hi correspon`}.`),
+      h('p', {}, ajustos.premuda ? `Un toc curt només assenyala. Per escriure, mantén premuda la tecla ${segons(ajustos.premuda)}.` : 'Si vols assenyalar amb el dit sense escriure, posa un temps de premuda als ajustos.'),
+      h('ul', { class: 'llegenda' }, ...botons.map(n => h('li', {}, icona(BOTONS[n].icona), BOTONS[n].nom)))));
 }
 
-export const dialegInfo = (): HTMLDialogElement => dialeg('Sobre Keryx Assistit', 'estret',
+export const dialegInfo = (): HTMLDialogElement => dialeg('Sobre Keryx Assist', 'estret',
   h('p', {}, 'Els plafons alfabètics de la UTAC com a teclat per a l’interlocutor: la persona mira el plafó i tu escrius les lletres que indica.'),
   h('p', {}, 'Cada plafó és el mateix full que es pot imprimir des del web de la UTAC, sense cap canvi.'),
-  h('p', { class: 'nota' }, 'Versió 0.1.1 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
+  h('p', { class: 'nota' }, 'Versió 0.2.0 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
   h('p', {}, h('a', { href: 'https://www.utac.cat/descarregues/plafons-alfabetics/', target: '_blank', rel: 'noopener' }, 'Plafons per imprimir a utac.cat')));
 
 /* ── Més lletres ──────────────────────────────────────────────────────────────────────────── */
@@ -180,8 +184,9 @@ export function mostraGran(text: string): HTMLDialogElement {
 /* ── Avís breu ────────────────────────────────────────────────────────────────────────────── */
 
 let rellotge = 0;
+export function treuAvis(): void { document.querySelector('.avis')?.remove(); clearTimeout(rellotge); }
 export function avisa(text: string, accio?: { text: string; fes: () => void }): void {
-  document.querySelector('.avis')?.remove(); clearTimeout(rellotge);
+  treuAvis();
   const el = h('div', { class: 'avis', role: 'status' }, icona('info'), h('span', {}, text), accio && h('button', { type: 'button', onclick: () => { el.remove(); accio.fes(); } }, accio.text));
   document.body.append(el);
   rellotge = window.setTimeout(() => el.remove(), 6000);
