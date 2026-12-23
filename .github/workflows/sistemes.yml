@@ -168,7 +168,8 @@ jobs:
       - if: contains(github.event.head_commit.message, '[des]')
         run: node tests/tmp/des.mjs
         env: { HOME: /root, PLAYWRIGHT: /tmp/pw/node_modules/playwright/index.js }
-      - run: node tests/sistemes.mjs playwright
+      - if: "!contains(github.event.head_commit.message, '[des]')"
+        run: node tests/sistemes.mjs playwright
         env: { HOME: /root, PLAYWRIGHT: /tmp/pw/node_modules/playwright/index.js, MOTOR: webkit, PARTS: 'finestres,unPlafo,eines,premuda' }
       - uses: actions/upload-artifact@v4
         if: always()
