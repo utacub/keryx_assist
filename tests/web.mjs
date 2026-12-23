@@ -73,31 +73,40 @@ async function instalar() {
   await ajustos(p); await p.getByText('App instal·lada. Ja la pots obrir des de la seva icona.').waitFor(); await p.getByText('ja funcionen sense connexió').waitFor(); fets += 2;
   await tancaTot(p, s);
 }
-/* El botó és a la capçalera, a l'esquerra dels altres dos, i hi cap a totes les amplades. */
+/* La capçalera: logotip, les dues llengües, el botó d'instal·lar i els altres dos. Hi cap tot a totes les amplades i en les dues llengües. */
 async function capcalera() {
-  const s = await servidor();
-  await Promise.all([[320, 'Instal·la'], [390, 'Instal·la'], [600, 'Afegeix una veu'], [820, 'Afegeix una veu'], [1180, 'Instal·la']].map(async ([w, nom]) => {
-    const p = await obre(s, { mida: { width: w, height: 800 }, prepara: nom === 'Instal·la' ? [simula] : [comApp, simula, () => { window.sistema.shift(); }] }), b = pas(p, nom); await b.waitFor();
-    const [m, x, i, a] = await Promise.all([p.locator('.marca'), b, p.getByRole('button', { name: 'Informació de Keryx Assist' }), p.getByRole('button', { name: 'Ajustos' })].map(l => l.boundingBox()));
-    cal(m.x + m.width <= x.x && x.x + x.width < i.x && i.x + i.width < a.x && a.x + a.width <= w && Math.abs(x.y - i.y) < 1 && x.height === i.height, `${w}: el botó no és al seu lloc: ${JSON.stringify([m, x, i, a])}`);
-    cal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}: la pàgina es desborda`); await p.context().close();
-  }));
+  const s = await servidor(), feines = [320, 360, 390, 480, 481, 600, 700, 760, 761, 820, 980, 981, 1180].flatMap(w => [[w, false], [w, true]]);
+  await Promise.all([1, 2, 3, 4].map(async () => { while (feines.length) {
+    const [w, dins] = feines.shift(), p = await obre(s, { mida: { width: w, height: 800 }, prepara: dins ? [comApp, simula, () => { window.sistema = []; }] : [simula] });
+    for (const [llengua, nom, info, aj] of [['Català', dins ? 'Afegeix una veu' : 'Instal·la', 'Informació', 'Ajustos'], ['Castellano', dins ? 'Añadir una voz' : 'Instalar', 'Información', 'Ajustes']]) {
+      const l = p.getByRole('button', { name: llengua }), x = pas(p, nom); await l.click(); await x.waitFor();
+      cal(await l.getAttribute('aria-pressed') === 'true' && await p.locator('.idiomes [aria-pressed=true]').count() === 1 && await p.locator('.idiomes button:visible').count() === 2, `${w}: no es veu quina llengua hi ha`);
+      const [m, d, b, i, a] = await Promise.all([p.locator('.marca'), p.locator('.idiomes'), x, p.getByRole('button', { name: `${info} de Keryx Assist` }), p.getByRole('button', { name: aj })].map(e => e.boundingBox()));
+      const fila = m.x + m.width <= b.x && b.x + b.width < i.x && i.x + i.width < a.x && a.x + a.width <= w && b.y === i.y && b.height === i.height;
+      cal(fila && (w <= 480 ? d.y >= b.y + b.height && d.x >= 0 && d.x + d.width <= w : m.x + m.width <= d.x && d.x + d.width < b.x && d.height === b.height && d.y === b.y), `${w} ${llengua}: la capçalera no és al seu lloc: ${JSON.stringify([m, d, b, i, a])}`);
+      cal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.cap button')].every(e => e.scrollWidth <= e.clientWidth && [...e.querySelectorAll('.text, .llarg, .curt')].every(t => t.getClientRects().length <= 1 || getComputedStyle(t).position === 'absolute'))), `${w} ${llengua}: la capçalera es desborda`);
+    }
+    await p.context().close();
+  } }));
   s.tanca();
 }
 /* La finestra d'informació: tots els apartats, els logotips dibuixats, enllaços a fora i res que es desbordi. */
 async function informacio() {
   const s = await servidor();
-  await Promise.all([[320, 640], [390, 844], [820, 1180], [1180, 820]].map(async ([width, height]) => {
-    const p = await obre(s, { mida: { width, height }, prepara: [simula] }); await p.getByRole('button', { name: 'Informació de Keryx Assist' }).click(); const d = p.locator('dialog.informacio'); await d.waitFor();
-    const titols = await d.locator('h3').allInnerTexts(); cal(titols.join() === 'La idea,Per què es diu Keryx,Origen i institucions,Com començar,Veus en línia,Abast d’aquesta versió,Dades i connexió,Per a l’interlocutor,Eines i recursos,Llicències,Referències', `${width}: apartats: ${titols}`);
+  const EN = { ca: ['Informació', 'La idea,Per què es diu Keryx,Origen i institucions,Com començar,Veus en línia,Abast d’aquesta versió,Dades i connexió,Per a l’interlocutor,Eines i recursos,Llicències,Referències', 'Com fer servir les veus en línia', 'Què s’envia', 'Ajustos'],
+    es: ['Información', 'La idea,Por qué se llama Keryx,Origen e instituciones,Cómo empezar,Voces en línea,Alcance de esta versión,Datos y conexión,Para el interlocutor,Herramientas y recursos,Licencias,Referencias', 'Cómo utilizar las voces en línea', 'Qué se envía', 'Ajustes'] };
+  await Promise.all([[320, 640, 'ca'], [390, 844, 'es'], [820, 1180, 'ca'], [1180, 820, 'es'], [320, 640, 'es']].map(async ([width, height, ll]) => {
+    const [titol, apartats, linia, envia, aj] = EN[ll];
+    const p = await obre(s, { mida: { width, height }, prepara: [simula] }); if (ll === 'es') await p.getByRole('button', { name: 'Castellano' }).click(); await p.getByRole('button', { name: `${titol} de Keryx Assist` }).click(); const d = p.locator('dialog.informacio'); await d.waitFor();
+    const titols = await d.locator('h3').allInnerTexts(); cal(titols.join() === apartats, `${width}: apartats: ${titols}`);
     const logos = await d.locator('.institucions a').evaluateAll(l => l.map(a => { const i = a.querySelector('img'), r = i.getBoundingClientRect(), c = a.getBoundingClientRect(); return [a.href, i.complete && i.naturalWidth > 0, Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) < .1, r.width > 90 && r.left >= c.left && r.right <= c.right && r.top >= c.top && r.bottom <= c.bottom]; }));
     cal(logos.length === 5 && logos.every(l => l[1] && l[2] && l[3]), `${width}: logotips: ${JSON.stringify(logos)}`);
     cal(await d.locator('a').evaluateAll(l => l.every(a => a.protocol === 'https:' && a.target === '_blank' && a.rel.includes('noopener'))), `${width}: un enllaç no s'obre a fora`);
     cal(await d.evaluate(e => { const c = e.querySelector('.interior'); return c.scrollWidth <= c.clientWidth && [...c.querySelectorAll('*')].every(x => x.getBoundingClientRect().right <= c.getBoundingClientRect().right); }), `${width}: la informació es desborda`);
     const peu = await d.locator('footer').boundingBox(); cal(peu.y + peu.height <= height, `${width}: el peu no es veu`);
     for (const nom of ['GNU GPL 3.0', 'ONNX Runtime · MIT', 'Piper phonemizer · MIT', 'Atkinson Hyperlegible · OFL', 'Lucide · ISC']) { await d.getByRole('button', { name: nom }).click(); const l = p.locator('dialog.text-llicencia[open]'); await l.waitFor(); cal((await l.locator('pre').innerText()).length > 900, `${nom}: sense text`); await p.keyboard.press('Escape'); await l.waitFor({ state: 'detached' }); }
-    await d.getByRole('button', { name: 'Com fer servir les veus en línia' }).click(); await p.getByText('Què s’envia').waitFor(); await p.keyboard.press('Escape');
-    await d.getByRole('button', { name: 'Ajustos' }).click(); await p.getByRole('heading', { name: 'Ajustos' }).waitFor(); await d.waitFor({ state: 'detached' }); fets += 2; await p.context().close();
+    await d.getByRole('button', { name: linia }).click(); await p.getByText(envia).waitFor(); await p.keyboard.press('Escape');
+    await d.getByRole('button', { name: aj }).click(); await p.getByRole('heading', { name: aj }).waitFor(); await d.waitFor({ state: 'detached' }); fets += 2; await p.context().close();
   }));
   s.tanca();
 }

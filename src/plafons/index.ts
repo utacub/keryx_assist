@@ -1,7 +1,9 @@
 import dades from './dades.json';
-import fitxes from './fitxes.json';
+import fitxesCa from './fitxes.json';
+import fitxesEs from './fitxes-es.json';
 import { perBlocs } from './blocs';
 import type { Pagina } from './tipus';
+import { idioma, tr, type Idioma } from '../idioma';
 
 export * from './tipus';
 export interface Fitxa {
@@ -11,13 +13,13 @@ export interface Fitxa {
 export interface Plafo { id: string; fitxa: Fitxa; pagines: Pagina[] }
 
 const D = dades as unknown as Record<string, { pagines: Pagina[] }>;
-const F = fitxes as Record<string, Fitxa>;
+const F: Record<Idioma, Record<string, Fitxa>> = { ca: fitxesCa, es: fitxesEs };
 
 /** Els plafons, agrupats per com indica la persona segons la fitxa de cadascun. */
 export const SECCIONS: { titol: string; ids: string[] }[] = [
-  { titol: 'Encercament', ids: ['plafo-aeiou', 'plafo-aeiou-numeros'] },
-  { titol: 'Mirada i encercament', ids: ['plafo-blocs', 'plafo-blocs-numeros', 'etran-per-passos', 'etran-per-passos-color'] },
-  { titol: 'Mirada amb codi', ids: ['plafo-blocs-codi-color', 'plafo-blocs-codi-numeric', 'plafo-codificat-dos-digits', 'etran-codi-color', 'etran-codi-numeric'] },
+  { get titol() { return tr('Encercament', 'Barrido'); }, ids: ['plafo-aeiou', 'plafo-aeiou-numeros'] },
+  { get titol() { return tr('Mirada i encercament', 'Mirada y barrido'); }, ids: ['plafo-blocs', 'plafo-blocs-numeros', 'etran-per-passos', 'etran-per-passos-color'] },
+  { get titol() { return tr('Mirada amb codi', 'Mirada con código'); }, ids: ['plafo-blocs-codi-color', 'plafo-blocs-codi-numeric', 'plafo-codificat-dos-digits', 'etran-codi-color', 'etran-codi-numeric'] },
 ];
 
 /** Plafons de blocs impresos en un sol full. Els E-Tran per passos ja porten un full per a cada bloc. */
@@ -25,7 +27,7 @@ const BLOCS = new Set(['plafo-blocs', 'plafo-blocs-numeros', 'plafo-blocs-codi-c
 
 export const PLAFONS: Plafo[] = SECCIONS.flatMap(s => s.ids).map(id => {
   const { pagines } = D[id]!;
-  return { id, fitxa: F[id]!, pagines: BLOCS.has(id) ? perBlocs(pagines[0]!) : pagines };
+  return { id, get fitxa() { return F[idioma()][id]!; }, pagines: BLOCS.has(id) ? perBlocs(pagines[0]!) : pagines };
 });
 
 export const plafo = (id: string): Plafo | undefined => PLAFONS.find(p => p.id === id);

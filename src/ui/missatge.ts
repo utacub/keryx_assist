@@ -1,5 +1,6 @@
 import { h } from '../dom';
 import type { Text } from '../motor/sessio';
+import { tr } from '../idioma';
 
 /** Zona on s'escriu. No és un camp de text: així la tauleta no obre mai el seu teclat a sobre del plafó. */
 export class Missatge {
@@ -11,11 +12,11 @@ export class Missatge {
   private darrer: Text = { text: '', ini: 0, fi: 0 };
   private despres = document.createTextNode('');
   private cursor = h('span', { class: 'cursor', 'aria-hidden': 'true' });
-  private buit = h('span', { class: 'buit', 'aria-hidden': 'true' }, 'Aquí s’anirà escrivint el missatge');
+  private buit = h('span', { class: 'buit', 'aria-hidden': 'true' }, tr('Aquí s’anirà escrivint el missatge', 'Aquí se irá escribiendo el mensaje'));
 
   constructor(private posaCursor: (i: number) => void) {
     this.cos.append(this.abans, this.novetat, this.cursor, this.despres);
-    this.el = h('div', { class: 'missatge', role: 'textbox', 'aria-readonly': 'true', 'aria-multiline': 'true', 'aria-label': 'Missatge', tabindex: 0 }, this.cos, this.buit);
+    this.el = h('div', { class: 'missatge', role: 'textbox', 'aria-readonly': 'true', 'aria-multiline': 'true', 'aria-label': tr('Missatge', 'Mensaje'), tabindex: 0 }, this.cos, this.buit);
     this.cos.addEventListener('click', ev => this.toca(ev));
     new ResizeObserver(() => this.ajusta()).observe(this.el);
   }

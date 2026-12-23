@@ -1,4 +1,5 @@
 /* Adaptat d'UTAC Keryx 0.7.4 (KeryxWriting) i d'UTAC LECAA Docs. GPL-3.0-or-later. */
+import { tr } from '../idioma';
 
 const PARAULA = /[\p{L}\p{M}\p{N}·]+(?:['’-][\p{L}\p{M}\p{N}·]+)*/gu;
 
@@ -15,12 +16,12 @@ export function perParlar(text: string): string {
 export type Llengua = 'ca' | 'es' | 'eu' | 'gl' | 'en' | 'fr';
 /** Les sis llengües de veu de Keryx, amb el text per provar cadascuna. */
 export const LLENGUES: Record<Llengua, { nom: string; prova: string }> = {
-  ca: { nom: 'Català', prova: 'Hola, aquesta és la meva veu.' },
-  es: { nom: 'Castellà', prova: 'Hola, esta es mi voz.' },
-  eu: { nom: 'Basc', prova: 'Kaixo, hau da nire ahotsa.' },
-  gl: { nom: 'Gallec', prova: 'Ola, esta é a miña voz.' },
-  en: { nom: 'Anglès', prova: 'Hello, this is my voice.' },
-  fr: { nom: 'Francès', prova: 'Bonjour, voici ma voix.' },
+  ca: { get nom() { return tr('Català', 'Catalán'); }, prova: 'Hola, aquesta és la meva veu.' },
+  es: { get nom() { return tr('Castellà', 'Castellano'); }, prova: 'Hola, esta es mi voz.' },
+  eu: { get nom() { return tr('Basc', 'Euskera'); }, prova: 'Kaixo, hau da nire ahotsa.' },
+  gl: { get nom() { return tr('Gallec', 'Gallego'); }, prova: 'Ola, esta é a miña voz.' },
+  en: { get nom() { return tr('Anglès', 'Inglés'); }, prova: 'Hello, this is my voice.' },
+  fr: { get nom() { return tr('Francès', 'Francés'); }, prova: 'Bonjour, voici ma voix.' },
 };
 export const CODIS = Object.keys(LLENGUES) as Llengua[];
 

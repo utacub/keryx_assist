@@ -31,7 +31,7 @@ function instalable(): Plugin {
 export default defineConfig(({ mode }) => ({
   base: './',
   publicDir: mode === 'web' ? 'web' : false,
-  define: { __VERSIO__: JSON.stringify(version), __DATA__: JSON.stringify(new Date(data).toLocaleDateString('ca', { dateStyle: 'long', timeZone: 'UTC' })) },
+  define: { __VERSIO__: JSON.stringify(version), __DATA__: JSON.stringify(data) },
   plugins: [viteSingleFile(), mode === 'web' && instalable()],
   build: { target: 'es2022', assetsInlineLimit: 100_000_000, cssMinify: true, outDir: mode === 'web' ? 'dist-web' : 'dist' },
 }));

@@ -12,6 +12,7 @@ import { textError } from './veus';
 import { Full, type Zona } from './full';
 import { apareix, vola } from '../moviment';
 import { Missatge } from './missatge';
+import { tr } from '../idioma';
 
 export interface Pantalla { el: HTMLElement; llest(): Promise<void>; tanca(): void }
 
@@ -43,16 +44,16 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
     fora: () => { if (e.pagina || e.xifra !== null || e.casella !== null || e.codi !== null) posa(S.principi(e)); },
   });
 
-  const ambMissatge = (f: () => void) => (): void => { if (e.text.trim()) f(); else avisa('Encara no hi ha cap missatge.'); };
+  const ambMissatge = (f: () => void) => (): void => { if (e.text.trim()) f(); else avisa(tr('Encara no hi ha cap missatge.', 'Todavía no hay ningún mensaje.')); };
   const diuMissatge = (): void => {
     if (parlaMissatge()) { calla(); return; }
-    const r = parla(e.text), ajuda = { text: 'Ajustos', fes: () => { dialegAjustos('veu'); } };
-    if (r === 'cap') avisa(`No hi ha cap veu en ${LLENGUES[ajustos.llengua].nom.toLowerCase()}. En pots descarregar una als ajustos.`, ajuda);
-    else if (r === 'tria') avisa('Tria o activa una veu en línia als ajustos.', ajuda);
-    else if (r === 'sense-connexio') avisa('Aquesta veu necessita connexió. Tria’n una de descarregada o del dispositiu.', ajuda);
+    const r = parla(e.text), ajuda = { text: tr('Ajustos', 'Ajustes'), fes: () => { dialegAjustos('veu'); } };
+    if (r === 'cap') avisa(tr(`No hi ha cap veu en ${LLENGUES[ajustos.llengua].nom.toLowerCase()}. En pots descarregar una als ajustos.`, `No hay ninguna voz en ${LLENGUES[ajustos.llengua].nom.toLowerCase()}. Puedes descargar una en los ajustes.`), ajuda);
+    else if (r === 'tria') avisa(tr('Tria o activa una veu en línia als ajustos.', 'Elige o activa una voz en línea en los ajustes.'), ajuda);
+    else if (r === 'sense-connexio') avisa(tr('Aquesta veu necessita connexió. Tria’n una de descarregada o del dispositiu.', 'Esta voz necesita conexión. Elige una descargada o del dispositivo.'), ajuda);
   };
-  const copia = (): void => { navigator.clipboard.writeText(e.text).then(() => avisa('Missatge copiat.'), () => avisa('No s’ha pogut copiar.')); };
-  const esborraTot = (): void => { calla(); posa(S.buida(e)); avisa('Missatge esborrat.', { text: 'Desfés', fes: () => posa(S.desfes(e)) }); };
+  const copia = (): void => { navigator.clipboard.writeText(e.text).then(() => avisa(tr('Missatge copiat.', 'Mensaje copiado.')), () => avisa(tr('No s’ha pogut copiar.', 'No se ha podido copiar.'))); };
+  const esborraTot = (): void => { calla(); posa(S.buida(e)); avisa(tr('Missatge esborrat.', 'Mensaje borrado.'), { text: tr('Desfés', 'Deshacer'), fes: () => posa(S.desfes(e)) }); };
 
   /* ── Pantalla completa: només el plafó i una tecla per sortir-ne ── */
   function ple(si: boolean): void {
@@ -83,16 +84,16 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
   };
   const eina = (n: Parameters<typeof boto>[0], nom: string, curt: string, f: () => void, classe = ''): HTMLButtonElement => boto(n, curt, f, { class: `eina ${classe}`, title: nom, 'aria-label': nom });
   const B = Object.fromEntries(NOMS_BOTONS.map(n => [n, eina(BOTONS[n].icona, BOTONS[n].nom, BOTONS[n].curt, FES[n], n === 'parla' ? 'principal' : '')])) as Record<NomBoto, HTMLButtonElement>;
-  const bBlocs = eina('corner-up-left', 'Torna a tots els blocs', 'Blocs', () => posa(S.principi(e)));
+  const bBlocs = eina('corner-up-left', tr('Torna a tots els blocs', 'Volver a todos los bloques'), tr('Blocs', 'Bloques'), () => posa(S.principi(e)));
 
   const anunci = h('div', { class: 'ocult', 'aria-live': 'assertive' });
   const missatge = new Missatge(i => posa({ ...e, ini: i, fi: i }));
   const quadre = h('div', { class: 'quadre' },
-    h('header', { class: 'dalt' }, eina('chevron-left', 'Canvia de plafó', 'Plafons', () => surt(e.text)), h('h1', { class: 'ocult' }, p.fitxa.nom), missatge.el, B.parla),
-    h('div', { class: 'eines', role: 'toolbar', 'aria-label': 'Eines' },
+    h('header', { class: 'dalt' }, eina('chevron-left', tr('Canvia de plafó', 'Cambiar de tablero'), tr('Plafons', 'Tableros'), () => surt(e.text)), h('h1', { class: 'ocult' }, p.fitxa.nom), missatge.el, B.parla),
+    h('div', { class: 'eines', role: 'toolbar', 'aria-label': tr('Eines', 'Herramientas') },
       h('div', { class: 'grup' }, ambBlocs && bBlocs, B.espai, B.lletra, B.paraula, B.desfes, B.refes, B.mes, B.mostra, B.copia, B.tot),
-      h('div', { class: 'grup' }, B.ple, B.ajuda, eina('settings', 'Ajustos', 'Ajustos', () => { dialegAjustos(); }))),
-    h('main', { class: 'taula' }, full.el), boto('minimize', '', () => ple(false), { class: 'surt-ple', title: 'Surt de la pantalla completa', 'aria-label': 'Surt de la pantalla completa' }), anunci);
+      h('div', { class: 'grup' }, B.ple, B.ajuda, eina('settings', tr('Ajustos', 'Ajustes'), tr('Ajustos', 'Ajustes'), () => { dialegAjustos(); }))),
+    h('main', { class: 'taula' }, full.el), boto('minimize', '', () => ple(false), { class: 'surt-ple', title: tr('Surt de la pantalla completa', 'Salir de la pantalla completa'), 'aria-label': tr('Surt de la pantalla completa', 'Salir de la pantalla completa') }), anunci);
   // Un clic no deixa el focus al botó: si després s'escriu amb un teclat físic, l'espai és un espai i no el torna a prémer.
   quadre.addEventListener('mousedown', ev => { if ((ev.target as Element).closest('.eina')) ev.preventDefault(); });
   const el = h('div', { class: 'treball' }, quadre);
@@ -112,14 +113,14 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
   /** El botó de parlar, segons què fa la veu. */
   let deia = '';
   function pintaVeu(): void {
-    const parla = parlaMissatge(), estat = estatVeu(), nom = parla ? 'Atura la veu' : 'Parla';
-    if (deia !== nom) { B.parla.replaceChildren(icona(parla ? 'square' : 'volume-2'), h('span', { class: 'text' }, parla ? 'Atura' : 'Parla')); B.parla.title = deia = nom; B.parla.setAttribute('aria-label', nom); }
+    const parla = parlaMissatge(), estat = estatVeu(), nom = parla ? tr('Atura la veu', 'Detener la voz') : tr('Parla', 'Hablar');
+    if (deia !== nom) { B.parla.replaceChildren(icona(parla ? 'square' : 'volume-2'), h('span', { class: 'text' }, parla ? tr('Atura', 'Detener') : tr('Parla', 'Hablar'))); B.parla.title = deia = nom; B.parla.setAttribute('aria-label', nom); }
     B.parla.toggleAttribute('data-prepara', parla && estat === 'prepara');
-    if ((estat === 'error' || estat === 'temps') && !avisat && !document.querySelector('dialog[open]')) avisa(textError(), { text: 'Ajustos', fes: () => { dialegAjustos('veu'); } });
+    if ((estat === 'error' || estat === 'temps') && !avisat && !document.querySelector('dialog[open]')) avisa(textError(), { text: tr('Ajustos', 'Ajustes'), fes: () => { dialegAjustos('veu'); } });
     avisat = estat === 'error' || estat === 'temps';
     // Una sola vegada cada cop que cau la connexió: qui escolta ha de saber per què ha canviat la veu.
     const s = suplent();
-    if (!s) dita = false; else if (!dita && (estat === 'prepara' || estat === 'parla')) { dita = true; avisa(`Sense connexió, mentrestant parla ${nomVeu(s)}.`); }
+    if (!s) dita = false; else if (!dita && (estat === 'prepara' || estat === 'parla')) { dita = true; avisa(tr(`Sense connexió, mentrestant parla ${nomVeu(s)}.`, `Sin conexión, mientras tanto habla ${nomVeu(s)}.`)); }
   }
   let avisat = false, dita = false;
 

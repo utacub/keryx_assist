@@ -6,7 +6,7 @@ l'interlocutor toca la tauleta i el missatge s'escriu a dalt, en lloc d'apuntar-
 
 L'app no té cap mètode d'accés: tot ho toca sempre l'interlocutor, que no té dificultats motrius.
 
-Prototip 0.6: els 11 plafons de lletres pensats per a l'encercament o per a la mirada. El plafó QWERTY no hi és perquè és
+Prototip 0.7, en català i en castellà: els 11 plafons de lletres pensats per a l'encercament o per a la mirada. El plafó QWERTY no hi és perquè és
 d'indicació directa, i els de frases i el Speakbook s'han descartat.
 
 ## Què fa tocar el plafó
@@ -101,6 +101,15 @@ sh tools/publica.sh                                        # munta la versió we
 
 La web surt de la branca `web`: a GitHub, Settings → Pages → Deploy from a branch → `web`, `/ (root)`. L'adreça és
 https://utacub.github.io/keryx_assist/. Treballar a `main` no la canvia.
+
+## Català i castellà
+
+- El selector és a dalt de l'inici, amb les dues llengües a la vista. Com a UTAC Keryx, canviar-la canvia també la llengua de la veu i
+  conserva el missatge. A Ajustos → Veu es pot triar una altra llengua per a la veu sense canviar l'app.
+- Cada text va al costat de la seva traducció, `tr('català', 'castellà')` (`src/idioma.ts`), i es tria en dibuixar-lo: a les
+  constants, amb un `get`. Les fitxes dels plafons són a `src/plafons/fitxes.json` i `fitxes-es.json`.
+- Els textos que ja eren a Keryx porten la mateixa traducció que allà. Els plafons no es tradueixen: són els fulls impresos.
+- `npm run test:idiomes` recorre tota l'app en les dues llengües i avisa de qualsevol text que hagi quedat per traduir.
 
 ## Llicències
 

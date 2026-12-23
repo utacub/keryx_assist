@@ -1,0 +1,365 @@
+{
+ "etran-codi-color": {
+  "etiqueta": "E-TRAN",
+  "nom": "E-Tran con código de color",
+  "resum": "Seis piezas de 9 × 9 cm para montar en una lámina transparente A3. Cada letra se indica con dos miradas: el bloque y el color.",
+  "usos": [
+   "Mirada",
+   "Barrido asistido"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloque",
+    "text": "La persona mira el bloque donde está la letra. Tú la miras a través del tablero transparente."
+   },
+   {
+    "titol": "Segunda mirada: el color",
+    "text": "La persona mira el bloque que lleva el círculo del color de la letra."
+   },
+   {
+    "titol": "Di la letra",
+    "text": "Cruza las dos miradas, di la letra en voz alta y espera el «sí»."
+   },
+   {
+    "titol": "Apunta y continúa",
+    "text": "Escribe la letra. Después de cada mirada, la persona te mira a ti para marcar que ha terminado."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir J: mira el bloque de arriba en el centro (1). La J es naranja, y el círculo naranja está en el bloque de abajo en el centro (2).",
+  "altres": "Un paso cada vez: si la segunda mirada cuesta, la persona mira solo el bloque y tú recorres sus letras (barrido).",
+  "abans": [
+   "Móntalo siguiendo la página siguiente.",
+   "Practicad primero la segunda mirada sola: «mira el rojo, mira el verde»."
+  ]
+ },
+ "etran-codi-numeric": {
+  "etiqueta": "E-TRAN",
+  "nom": "E-Tran con código numérico",
+  "resum": "Como el E-Tran de color, pero la segunda mirada indica un número del 1 al 6. Útil si cuesta distinguir los colores.",
+  "usos": [
+   "Mirada"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloque",
+    "text": "La persona mira el bloque donde está la letra. Tú la miras a través del tablero transparente."
+   },
+   {
+    "titol": "Segunda mirada: el número",
+    "text": "La persona mira el bloque que lleva, en negro, el número pequeño de la letra."
+   },
+   {
+    "titol": "Di la letra",
+    "text": "Cruza las dos miradas, di la letra en voz alta y espera el «sí»."
+   },
+   {
+    "titol": "Apunta y continúa",
+    "text": "Escribe la letra. Después de cada mirada, la persona te mira a ti para marcar que ha terminado."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir L: mira el bloque 3, arriba a la derecha (1). La L lleva un 4, y el 4 negro está en el bloque de abajo a la izquierda (2).",
+  "altres": "Sin montaje: imprime solo la hoja de la persona, recorta la ventana central y sujétala entre los dos. Los números 1 a 6 también se pueden escribir: bloque y número iguales (1-1, 2-2...).",
+  "abans": [
+   "Móntalo siguiendo la página siguiente.",
+   "Practicad primero la segunda mirada sola: «mira el 1, mira el 5»."
+  ]
+ },
+ "etran-per-passos-color": {
+  "etiqueta": "E-TRAN POR PASOS",
+  "nom": "E-Tran por pasos con color",
+  "resum": "Como el E-Tran por pasos, con un color por bloque que ayuda a no perderse al girar la página.",
+  "usos": [
+   "Mirada",
+   "Barrido asistido"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloque",
+    "text": "Muestra la primera página. La persona mira el bloque donde está la letra."
+   },
+   {
+    "titol": "Gira hasta la página del bloque",
+    "text": "Di qué bloque has entendido y muestra la página con sus seis letras."
+   },
+   {
+    "titol": "Segunda mirada: la letra",
+    "text": "La persona mira la letra. Como están muy separadas, es fácil ver hacia dónde mira."
+   },
+   {
+    "titol": "Confirma, apunta y vuelve al principio",
+    "text": "Di la letra, escríbela y vuelve a la primera página."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir H: mira el bloque rojo (1). En la página roja, mira la H, arriba en el centro.",
+  "altres": "Mirada y barrido: una vez elegido el bloque, di las seis letras y espera el «sí». Es un buen primer paso antes de los E-Tran con código.",
+  "abans": [
+   "Imprime, plastifica y encuaderna por arriba o con anillas.",
+   "Si quieres ver los ojos de la persona, recorta la ventana de todas las páginas, o sujeta el librito debajo de tus ojos."
+  ]
+ },
+ "etran-per-passos": {
+  "etiqueta": "E-TRAN POR PASOS",
+  "nom": "E-Tran por pasos",
+  "resum": "Librito de siete páginas: primero se elige el bloque y después la letra, muy grande. No hace falta aprender ningún código.",
+  "usos": [
+   "Mirada",
+   "Barrido asistido"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloque",
+    "text": "Muestra la primera página. La persona mira el bloque donde está la letra."
+   },
+   {
+    "titol": "Gira hasta la página del bloque",
+    "text": "Di qué bloque has entendido y muestra la página con sus seis letras."
+   },
+   {
+    "titol": "Segunda mirada: la letra",
+    "text": "La persona mira la letra. Como están muy separadas, es fácil ver hacia dónde mira."
+   },
+   {
+    "titol": "Confirma, apunta y vuelve al principio",
+    "text": "Di la letra, escríbela y vuelve a la primera página."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir H: mira el bloque de arriba en el centro (1). En la página G a L, mira la H, también arriba en el centro.",
+  "altres": "Mirada y barrido: una vez elegido el bloque, di las seis letras y espera el «sí». Es un buen primer paso antes de los E-Tran con código.",
+  "abans": [
+   "Imprime, plastifica y encuaderna por arriba o con anillas.",
+   "Si quieres ver los ojos de la persona, recorta la ventana de todas las páginas, o sujeta el librito debajo de tus ojos."
+  ]
+ },
+ "plafo-aeiou-numeros": {
+  "etiqueta": "BARRIDO ASISTIDO",
+  "nom": "Tablero AEIOU con números",
+  "resum": "La misma organización por vocales, con la Ñ y dos filas de números. Las casillas de espacio y error están en castellano, como en el original.",
+  "usos": [
+   "Barrido asistido",
+   "Indicación directa"
+  ],
+  "passos": [
+   {
+    "titol": "Acordad la señal de «sí»",
+    "text": "Un guiño, mirar hacia arriba, un sonido o un movimiento que la persona haga con seguridad."
+   },
+   {
+    "titol": "Recorre las filas",
+    "text": "Señala y di la primera letra de cada fila: «A... E... I... O... U». Espera el «sí»."
+   },
+   {
+    "titol": "Recorre las letras de la fila",
+    "text": "Dilas una a una, de izquierda a derecha, con un ritmo constante."
+   },
+   {
+    "titol": "Apunta y vuelve a empezar",
+    "text": "Repite la letra elegida, escríbela y vuelve a la primera fila."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir P: «A, E, I, O» (sí) · «O, P» (sí).",
+  "altres": "Barrido solo auditivo: di las filas y las letras sin mostrar el tablero, si la persona no lo puede ver bien. Indicación directa: si puede señalar, que lo haga.",
+  "abans": [
+   "Imprime al 100 % en A4 horizontal y plastifica, mejor en mate para evitar reflejos.",
+   "Si hace falta un número, di «números» después de la U y recorre las dos últimas filas."
+  ]
+ },
+ "plafo-aeiou": {
+  "etiqueta": "BARRIDO ASISTIDO",
+  "nom": "Tablero AEIOU",
+  "resum": "El interlocutor recorre las filas y las letras y la persona dice «sí» cuando llega a la que quiere. Cada fila empieza con una vocal.",
+  "usos": [
+   "Barrido asistido",
+   "Indicación directa"
+  ],
+  "passos": [
+   {
+    "titol": "Acordad la señal de «sí»",
+    "text": "Un guiño, mirar hacia arriba, un sonido o un movimiento que la persona haga con seguridad."
+   },
+   {
+    "titol": "Recorre las filas",
+    "text": "Señala y di la primera letra de cada fila: «A... E... I... O... U». Espera el «sí»."
+   },
+   {
+    "titol": "Recorre las letras de la fila",
+    "text": "Dilas una a una, de izquierda a derecha, con un ritmo constante."
+   },
+   {
+    "titol": "Apunta y vuelve a empezar",
+    "text": "Repite la letra elegida, escríbela y vuelve a la primera fila."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir K: «A, E, I» (sí) · «I, J, K» (sí).",
+  "altres": "Barrido solo auditivo: di las filas y las letras sin mostrar el tablero, si la persona no lo puede ver bien. Indicación directa: si puede señalar, que lo haga.",
+  "abans": [
+   "Imprime al 100 % en A4 horizontal y plastifica, mejor en mate para evitar reflejos.",
+   "Ponte donde puedas ver a la vez el tablero y la señal de la persona."
+  ]
+ },
+ "plafo-blocs-codi-color": {
+  "etiqueta": "MIRADA CON CÓDIGO · E-TRAN COMPACTO",
+  "nom": "Tablero de bloques con código de color",
+  "resum": "Dos miradas por letra: primero el bloque y después el color. No hay que montar nada y cabe en una sola hoja.",
+  "usos": [
+   "Mirada",
+   "Barrido asistido"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloque",
+    "text": "Sentaos cara a cara. La persona mira el bloque donde está la letra y después te mira a ti."
+   },
+   {
+    "titol": "Segunda mirada: el color",
+    "text": "La persona mira el círculo del mismo color que la casilla de la letra."
+   },
+   {
+    "titol": "Di la letra",
+    "text": "Búscala dentro del bloque y confírmala en voz alta. Espera el «sí»."
+   },
+   {
+    "titol": "Apunta y continúa",
+    "text": "Escribe la letra. ESPAI (espacio) separa palabras y ERROR anula la última letra."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir G: mira el bloque de arriba a la izquierda (1) y después el círculo naranja (2).",
+  "altres": "Mirada y barrido: si la segunda mirada cuesta, la persona mira solo el bloque y tú recorres sus letras.",
+  "abans": [
+   "Imprime al 100 % en A4 horizontal y plastifica, mejor en mate para evitar reflejos.",
+   "Sujétalo debajo de tus ojos, con buena luz en la cara de la persona. Su izquierda es tu derecha."
+  ]
+ },
+ "plafo-blocs-codi-numeric": {
+  "etiqueta": "MIRADA CON CÓDIGO · E-TRAN COMPACTO",
+  "nom": "Tablero de bloques con código numérico",
+  "resum": "Dos miradas por letra: primero el bloque y después el número. Útil si cuesta distinguir los colores.",
+  "usos": [
+   "Mirada",
+   "Barrido asistido"
+  ],
+  "passos": [
+   {
+    "titol": "Primera mirada: el bloque",
+    "text": "Sentaos cara a cara. La persona mira el bloque donde está la letra y después te mira a ti."
+   },
+   {
+    "titol": "Segunda mirada: el número",
+    "text": "La persona mira el número grande que coincide con el número pequeño de la letra."
+   },
+   {
+    "titol": "Di la letra",
+    "text": "Búscala dentro del bloque y confírmala en voz alta. Espera el «sí»."
+   },
+   {
+    "titol": "Apunta y continúa",
+    "text": "Escribe la letra. ESPAI (espacio) separa palabras y ERROR anula la última letra."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir G: mira el bloque de arriba a la izquierda (1) y después el número 5 (2).",
+  "altres": "Mirada y barrido: si la segunda mirada cuesta, la persona mira solo el bloque y tú recorres sus letras.",
+  "abans": [
+   "Imprime al 100 % en A4 horizontal y plastifica, mejor en mate para evitar reflejos.",
+   "Sujétalo debajo de tus ojos, con buena luz en la cara de la persona. Su izquierda es tu derecha."
+  ]
+ },
+ "plafo-blocs-numeros": {
+  "etiqueta": "MIRADA Y BARRIDO",
+  "nom": "Tablero de bloques con números",
+  "resum": "Las vocales en el centro, las consonantes alrededor y un bloque de números. Menos pasos para llegar a las vocales.",
+  "usos": [
+   "Mirada",
+   "Barrido asistido",
+   "Indicación directa"
+  ],
+  "passos": [
+   {
+    "titol": "La persona mira un bloque",
+    "text": "Sentaos cara a cara y sujeta el tablero debajo de tus ojos. Observa hacia cuál de los cinco bloques mira."
+   },
+   {
+    "titol": "Confirma el bloque",
+    "text": "Dilo en voz alta: «¿Arriba a la izquierda?» y espera el «sí»."
+   },
+   {
+    "titol": "Recorre las letras del bloque",
+    "text": "Dilas una a una hasta que la persona haga la señal de «sí»."
+   },
+   {
+    "titol": "Apunta y continúa",
+    "text": "Repite la letra y escríbela. ESPAI (espacio) separa palabras y ERROR anula la última letra."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir M: mira el bloque de arriba a la derecha y hace «sí» cuando dices «K, L, M».",
+  "altres": "Solo barrido: señala los bloques de uno en uno y, después, las letras del bloque elegido. Indicación directa: la persona señala la letra o, si no tiene suficiente precisión, solo el bloque.",
+  "abans": [
+   "Imprime al 100 % en A4 horizontal y plastifica, mejor en mate para evitar reflejos.",
+   "Recuerda que estáis cara a cara: su izquierda es tu derecha."
+  ]
+ },
+ "plafo-blocs": {
+  "etiqueta": "MIRADA Y BARRIDO",
+  "nom": "Tablero de bloques",
+  "resum": "La persona elige un bloque con la mirada y el interlocutor recorre sus letras. Basta con distinguir cinco direcciones.",
+  "usos": [
+   "Mirada",
+   "Barrido asistido",
+   "Indicación directa"
+  ],
+  "passos": [
+   {
+    "titol": "La persona mira un bloque",
+    "text": "Sentaos cara a cara y sujeta el tablero debajo de tus ojos. Observa hacia cuál de los cinco bloques mira."
+   },
+   {
+    "titol": "Confirma el bloque",
+    "text": "Dilo en voz alta: «¿Arriba a la izquierda?» y espera el «sí»."
+   },
+   {
+    "titol": "Recorre las letras del bloque",
+    "text": "Dilas una a una hasta que la persona haga la señal de «sí»."
+   },
+   {
+    "titol": "Apunta y continúa",
+    "text": "Repite la letra y escríbela. ESPAI (espacio) separa palabras y ERROR anula la última letra."
+   }
+  ],
+  "exemple": "Ejemplo. Para decir G: mira el bloque de arriba a la izquierda y hace «sí» cuando dices «B, C, Ç, F, G».",
+  "altres": "Solo barrido: señala los bloques de uno en uno y, después, las letras del bloque elegido. Indicación directa: la persona señala la letra o, si no tiene suficiente precisión, solo el bloque.",
+  "abans": [
+   "Imprime al 100 % en A4 horizontal y plastifica, mejor en mate para evitar reflejos.",
+   "Recuerda que estáis cara a cara: su izquierda es tu derecha."
+  ]
+ },
+ "plafo-codificat-dos-digits": {
+  "etiqueta": "MIRADA CON CÓDIGO",
+  "nom": "Tablero codificado de dos dígitos",
+  "resum": "Cada letra tiene un código de dos cifras. La persona mira los dos números alrededor del tablero, en orden.",
+  "usos": [
+   "Mirada"
+  ],
+  "passos": [
+   {
+    "titol": "La persona busca la letra",
+    "text": "Al lado de cada letra está su código de dos cifras."
+   },
+   {
+    "titol": "Primera mirada: la primera cifra",
+    "text": "La persona mira ese número en el borde del tablero y después te mira a ti."
+   },
+   {
+    "titol": "Segunda mirada: la segunda cifra",
+    "text": "La persona mira el segundo número. Ningún código repite cifra."
+   },
+   {
+    "titol": "Lee el código y confirma",
+    "text": "Busca la letra que corresponde al código, dila y escríbela."
+   }
+  ],
+  "exemple": "Ejemplo. La M es el 34: mira el 3 (arriba a la derecha) y después el 4 (abajo a la izquierda).",
+  "altres": "Código dictado: si la persona puede decir o marcar números (con guiños, dedos o sonido), le basta con las dos cifras. Con la práctica, muchas letras se pueden indicar de memoria.",
+  "abans": [
+   "Imprime al 100 % en A4 horizontal y plastifica, mejor en mate para evitar reflejos.",
+   "Sujétalo debajo de tus ojos, con buena luz en la cara de la persona. Su izquierda es tu derecha."
+  ]
+ }
+}

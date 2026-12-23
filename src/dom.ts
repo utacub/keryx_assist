@@ -1,3 +1,5 @@
+import { idioma } from './idioma';
+
 type Fill = Node | string | number | null | undefined | false;
 type Props = Record<string, unknown>;
 
@@ -43,4 +45,4 @@ export function boto(nom: NomIcona | null, text: string, fes: () => void, props:
   return h('button', { type: 'button', onclick: fes, ...props, class: `boto ${props.class ?? ''}` }, nom && icona(nom), h('span', { class: 'text' }, text));
 }
 
-export const segons = (ms: number): string => (ms / 1000).toLocaleString('ca', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s';
+export const segons = (ms: number): string => (ms / 1000).toLocaleString(idioma(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s';

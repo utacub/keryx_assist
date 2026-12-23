@@ -43,11 +43,18 @@ button, select, input { font: inherit; color: inherit; }
 .marca img { display: block; height: auto; }
 .marca .conjunt { width: 276px; } .marca .sol { display: none; width: 176px; max-width: 100%; } .marca .simbol { display: none; width: 48px; }
 .inici { min-height: 100%; padding: calc(var(--dalt) + 12px) calc(var(--dre) + 32px) calc(var(--baix) + 56px) calc(var(--esq) + 32px); max-width: 1320px; margin: 0 auto; }
-.inici .cap { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.eines-inici { display: flex; gap: 10px; align-items: center; }
-/* Al mòbil dret no hi cap el text: queda la icona, com els altres dos. */
+.inici .cap { display: flex; align-items: center; }
+.eines-inici { display: flex; gap: 10px; align-items: center; } .pas { white-space: nowrap; }
+/* Les dues llengües es veuen sempre; la que hi ha posada, plena. Amb poc espai queden els codis i, al mòbil, tota una fila. */
+.inici .cap { gap: 12px 10px; } .idiomes { display: flex; flex: none; margin-left: auto; padding: 3px; gap: 2px; border-radius: var(--r); background: var(--paper); box-shadow: var(--ombra-1); }
+.idiomes button { min-height: 38px; min-width: 44px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: var(--tinta-2); font-weight: 700; font-size: 16px; line-height: 1; cursor: pointer; touch-action: manipulation; transition: background-color .25s, color .25s; }
+.idiomes button[aria-pressed='true'] { background: #dff3bd; color: var(--verd-fosc); } @media (hover: hover) { .idiomes button[aria-pressed='false']:hover { background: var(--suau); color: var(--tinta); } }
+.idiomes .curt { display: none; }
+@media (min-width: 481px) and (max-width: 980px) { .idiomes button { padding: 0 9px; } .idiomes .llarg { display: none; } .idiomes .curt { display: inline; } }
+@media (max-width: 480px) { .inici .cap { flex-wrap: wrap; } .idiomes { order: 1; width: 100%; } .idiomes button { flex: 1; } .eines-inici { margin-left: auto; } }
+/* En una pantalla estreta no hi cap el text: queda la icona, com els altres dos. */
 @media (max-width: 359px) { .marca img.sol { display: none; } .marca .simbol { display: block; } }
-@media (max-width: 480px) { .pas { width: 44px; padding: 0; } .pas .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 760px) { .pas { width: 44px; padding: 0; } .pas .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .titular { margin: 26px 0 24px; }
 .titular h1 { font-size: clamp(28px, 3.5vw, 38px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
 .titular p { margin-top: 8px; color: var(--tinta-2); font-size: 18px; text-wrap: pretty; }

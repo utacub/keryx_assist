@@ -4,6 +4,7 @@ import { quiet } from '../moviment';
 import { Premuda } from '../motor/premuda';
 import { casellaDe, type Estat } from '../motor/sessio';
 import { Escena } from './escena';
+import { tr } from '../idioma';
 
 /** El que s'ha tocat: una casella o un color o número de fora de les lletres (índexs de la pàgina que es veu). */
 export type Zona = { casella: number } | { codi: number };
@@ -20,7 +21,8 @@ const FORA = 1000;                       // els codis es numeren a partir d'aqu�
 const zona = (n: number): Zona => (n >= FORA ? { codi: n - FORA } : { casella: n });
 
 const conte = (r: Rect, x: number, y: number, m = 0): boolean => x >= r[0] - m && x <= r[0] + r[2] + m && y >= r[1] - m && y <= r[1] + r[3] + m;
-const NOMS: Record<string, string> = { ESPAI: 'Espai', ERROR: 'Error, esborra l’última lletra' };
+const nomCasella = (t: string): string => (t === 'ESPAI' ? tr('Espai', 'Espacio') : t === 'ERROR' ? tr('Error, esborra l’última lletra', 'Error, borra la última letra') : t);
+const COLORS: Record<string, string> = { vermell: 'rojo', blau: 'azul', verd: 'verde', groc: 'amarillo', taronja: 'naranja', negre: 'negro' };
 
 /** El plafó: el full imprès tal com és, amb les zones que es toquen a sobre, invisibles. */
 export class Full {
@@ -118,8 +120,8 @@ export class Full {
       this.zones.set(b, r); return b;
     };
     this.tecles.replaceChildren(...(pag.codis
-      ? pag.codis.map((k, i) => tecla(FORA + i, k.r, /\d/.test(k.k) ? `Número ${k.k}` : `Color ${k.k}`))
-      : pag.caselles.map((c, i) => tecla(i, c.r, NOMS[c.t] ?? c.t))));
+      ? pag.codis.map((k, i) => tecla(FORA + i, k.r, /\d/.test(k.k) ? `Número ${k.k}` : `Color ${tr(k.k, COLORS[k.k] ?? k.k)}`))
+      : pag.caselles.map((c, i) => tecla(i, c.r, nomCasella(c.t)))));
     this.tecles.setAttribute('aria-label', this.plafo.fitxa.nom);
   }
 

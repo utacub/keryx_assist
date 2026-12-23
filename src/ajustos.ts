@@ -1,7 +1,10 @@
 import { BOTONS, MIDES, NOMS_BOTONS, type Mida, type NomBoto } from './botons';
+import { posaIdioma, type Idioma } from './idioma';
 import { CODIS, type Llengua, type QueLlegeix } from './motor/text-keryx';
 
 export interface Ajustos extends QueLlegeix {
+  /** Llengua de l'app. La de la veu, `llengua`, pot ser una altra. */
+  idioma: Idioma;
   /** Mil·lisegons que cal mantenir premuda una tecla perquè s'escrigui. 0: un toc ja escriu. */
   premuda: number;
   /** La veu triada per a cada llengua. Buida: automàtica. */
@@ -30,6 +33,7 @@ function carrega(): Ajustos {
   const objecte = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? v as Record<string, unknown> : {});
   const r = llegeix(() => localStorage, CLAU), d = PER_DEFECTE, b = objecte(r.botons), v = objecte(r.veus);
   return {
+    idioma: r.idioma === 'es' ? 'es' : 'ca',
     premuda: num(r.premuda, 0, MAX_PREMUDA, d.premuda), velocitat: num(r.velocitat, 0.5, 2, d.velocitat), to: num(r.to, 0.5, 2, d.to), volum: num(r.volum, 0, 1, d.volum),
     llengua: CODIS.find(l => l === r.llengua) ?? 'ca', enLinia: r.enLinia === true,
     veus: Object.fromEntries(CODIS.map(l => [l, typeof v[l] === 'string' ? v[l] : ''])) as Record<Llengua, string>,
@@ -41,8 +45,9 @@ function carrega(): Ajustos {
 }
 
 export const ajustos: Ajustos = carrega();
+posaIdioma(ajustos.idioma);
 const oients = new Set<() => void>();
-export function canvia(c: Partial<Ajustos>): void { Object.assign(ajustos, c); desa(() => localStorage, CLAU, ajustos); oients.forEach(f => f()); }
+export function canvia(c: Partial<Ajustos>): void { Object.assign(ajustos, c); posaIdioma(ajustos.idioma); desa(() => localStorage, CLAU, ajustos); oients.forEach(f => f()); }
 export function quanCanvii(f: () => void): () => void { oients.add(f); return () => { oients.delete(f); }; }
 
 /** El missatge només es guarda mentre la pestanya és oberta: recarregar no el perd i tancar l'esborra. */

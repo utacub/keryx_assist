@@ -1,6 +1,6 @@
 {
   "name": "keryx-assist",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "data": "2026-12-23",
   "private": true,
   "description": "Plafons alfabètics de la UTAC com a teclat per a l'interlocutor",
@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:pantalla": "node tests/pantalla.mjs",
     "test:veus": "node tests/veus.mjs",
-    "test:web": "node tests/web.mjs"
+    "test:web": "node tests/web.mjs",
+    "test:idiomes": "node tests/idiomes.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
