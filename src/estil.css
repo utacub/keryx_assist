@@ -248,6 +248,8 @@ input[type='range']::-moz-range-thumb { width: 24px; height: 24px; border-radius
 @keyframes puja { to { height: calc(100% + 4px); } }
 .prova .resposta { font-weight: 700; line-height: 1.35; }
 .camps { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+/* Als Safari antics, el nom llarg d'una opció sobresurt de la llista: es retalla, amb marge perquè es vegi el contorn del focus. */
+.camp { overflow: hidden; margin: -5px; padding: 5px; }
 .camp span { display: block; font-weight: 700; font-size: 15px; margin-bottom: 5px; }
 select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--vora); border-radius: 10px; background: var(--paper); text-overflow: ellipsis; }
 .estat-veu { display: flex; align-items: baseline; gap: 9px; margin-top: 12px; font-size: 15px; line-height: 1.35; color: var(--tinta-2); }
