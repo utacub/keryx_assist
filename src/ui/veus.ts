@@ -6,11 +6,10 @@ import { clauVeu, esPiper, nomVeu, propia, type Veu } from '../motor/veu';
 import { MODELS, type Model } from '../motor/piper/cataleg';
 import { Bloquejada } from '../motor/piper/piper';
 import { CODIS, LLENGUES, type Llengua } from '../motor/text-keryx';
-import { dialeg, interruptor, seccio } from './base';
+import { dialeg, enllac, interruptor, seccio } from './base';
 
 const nom = (ll: Llengua = ajustos.llengua): string => LLENGUES[ll].nom;
 const nota = (...t: (Node | string)[]): HTMLElement => h('p', { class: 'nota' }, ...t);
-const enllac = (href: string, text: string): HTMLElement => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
 const posaVeu = (ll: Llengua, clau: string): void => canvia({ veus: { ...ajustos.veus, [ll]: clau } });
 const MB = (n: number): string => `${Math.round(n / 1e6)} MB`;
 
@@ -188,7 +187,7 @@ const dialegSistema = (): HTMLDialogElement => dialeg(`Veus del sistema · ${nom
   nota('Els noms dels menús i les veus disponibles poden variar segons la versió del sistema i el navegador. No tots els sistemes ofereixen les sis llengües.'),
   ajustos.llengua === 'gl' && notaGallec());
 
-const dialegEnLinia = (): HTMLDialogElement => dialeg('Veus en línia', 'veus',
+export const dialegEnLinia = (): HTMLDialogElement => dialeg('Veus en línia', 'veus',
   h('p', {}, 'Les veus en línia es poden fer servir quan el navegador les ofereix. Necessiten connexió a Internet.'),
   seccio('Què s’envia', h('p', {}, 'En seleccionar una veu en línia, n’actives l’ús. El navegador envia el text que fas parlar al proveïdor de la veu. Pots desactivar les veus en línia o triar-ne una del dispositiu.')),
   seccio('Microsoft Edge en ordinadors',

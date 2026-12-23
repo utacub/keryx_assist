@@ -1,6 +1,6 @@
 /* Instal·lar l'app i saber què hi funciona sense connexió. Només surt a la versió web. */
 import { boto, h, icona, type NomIcona } from '../dom';
-import { ajustos, canvia } from '../ajustos';
+import { ajustos } from '../ajustos';
 import { actualitza, esWeb, instal, instala, quanCanviiInstal } from '../pwa';
 import { piper, quanCanviiLaVeu, refrescaVeus, veuLocal } from '../motor/parla';
 import { esPiper, nomVeu } from '../motor/veu';
@@ -39,33 +39,33 @@ function dialegPassos(): void {
 /** Si el navegador ho sap fer sol, ho demana. Si no, explica els passos. */
 const demana = (): void => { if (instal().potDemanar) void instala(); else dialegPassos(); };
 
-/* ── Franja de l'inici ── */
+/* ── Botó de l'inici, a dalt a la dreta ── */
 
-interface Franja { clau: string; icona: NomIcona; titol: string; text: string; boto: string; fes: () => void; amaga?: 'avisInstal' | 'avisVeu' }
-function franjaAra(ambVeus: boolean): Franja | null {
+interface Pas { icona: NomIcona; text: string; explica: string; fes: () => void }
+/** El que queda per fer, si queda res: instal·lar l'app, posar-hi la versió nova o tenir una veu sense connexió. */
+function pasAra(ambVeus: boolean): Pas | null {
   const i = instal();
-  if (i.nova) return { clau: 'nova', icona: 'refresh-cw', titol: 'Hi ha una versió nova', text: 'Ja és baixada. El missatge es conserva.', boto: 'Actualitza', fes: actualitza };
-  if (!i.dins) return i.acabada || !ajustos.avisInstal ? null : { clau: 'instal', icona: 'download', titol: 'Instal·la Keryx Assist', text: 'S’obre com una app i funciona sense connexió.', boto: 'Instal·la', fes: demana, amaga: 'avisInstal' };
-  if (ambVeus && ajustos.avisVeu && !veuLocal()) return { clau: `veu-${ajustos.llengua}`, icona: 'volume-2', titol: 'Falta una veu per a quan no hi hagi connexió', text: `Encara no n’hi ha cap en ${llengua()} en aquest dispositiu.`, boto: 'Tria-la', fes: obreMesVeus, amaga: 'avisVeu' };
+  if (i.nova) return { icona: 'refresh-cw', text: 'Actualitza', explica: 'Hi ha una versió nova, ja baixada. El missatge es conserva.', fes: actualitza };
+  if (!i.dins) return i.acabada ? null : { icona: 'download', text: 'Instal·la', explica: 'S’obre com una app i funciona sense connexió.', fes: demana };
+  if (ambVeus && !veuLocal()) return { icona: 'volume-2', text: 'Afegeix una veu', explica: `Encara no hi ha cap veu en ${llengua()} per a quan no hi hagi connexió.`, fes: obreMesVeus };
   return null;
 }
-/** Un sol avís a l'inici, i només si hi ha res a fer. */
-export function franja(): HTMLElement | null {
+/** Un sol botó, que només hi és mentre queda res per fer. */
+export function botoInstal(): HTMLElement | null {
   if (!esWeb) return null;
-  const el = h('aside', { class: 'franja', hidden: true }); let clau = '', ambVeus = false;
+  let pas: Pas | null = null, ambVeus = false, viu = false;
+  const el = boto(null, '', () => pas?.fes(), { class: 'principal pas', hidden: true });
   const pinta = (): void => {
-    if (viva && !el.isConnected) { deixa(); return; }
-    const f = franjaAra(ambVeus);
-    el.hidden = !f; if (!f || f.clau === clau) { clau = f?.clau ?? ''; return; }
-    clau = f.clau;
-    el.replaceChildren(icona(f.icona), h('div', { class: 'que' }, h('strong', {}, f.titol), h('span', {}, f.text)), boto(null, f.boto, f.fes, { class: 'principal' }),
-      ...(f.amaga ? [boto('x', 'Amaga aquest avís', () => { canvia({ [f.amaga!]: false }); pinta(); }, { class: 'nomes-icona suau' })] : []));
+    if (viu && !el.isConnected) { deixa(); return; }
+    const abans = pas?.text; pas = pasAra(ambVeus); el.hidden = !pas;
+    if (!pas) return;
+    el.title = pas.explica;
+    if (pas.text !== abans) el.replaceChildren(icona(pas.icona), h('span', { class: 'text' }, pas.text));
   };
-  let viva = false;
   const fi = [quanCanviiInstal(pinta), quanCanviiLaVeu(pinta)], deixa = (): void => fi.forEach(f => f());
   pinta();
   // Els navegadors tarden una mica a dir quines veus tenen: abans no se sap si en falta cap.
-  setTimeout(() => { viva = true; refrescaVeus(); void piper.llest.then(() => { ambVeus = true; pinta(); }); }, 1500);
+  setTimeout(() => { viu = true; refrescaVeus(); void piper.llest.then(() => { ambVeus = true; pinta(); }); }, 1500);
   return el;
 }
 

@@ -28,11 +28,6 @@ export const PLAFONS: Plafo[] = SECCIONS.flatMap(s => s.ids).map(id => {
   return { id, fitxa: F[id]!, pagines: BLOCS.has(id) ? perBlocs(pagines[0]!) : pagines };
 });
 
-/** Plafons de frases: encara no es poden fer servir a l'app. */
-export const PROPERS: { id: string; full: string; fitxa: Fitxa }[] =
-  ['frases-codi-ulls-catala', 'frases-codi-ulls-castella', 'frases-predefinides', 'speakbook-catala']
-    .map(id => ({ id, full: `${id}-2`, fitxa: F[id]! }));
-
 export const plafo = (id: string): Plafo | undefined => PLAFONS.find(p => p.id === id);
 
 /** Si el plafó ja té aquesta tecla impresa (ESPAI, ERROR…). */

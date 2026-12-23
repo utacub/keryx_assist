@@ -6,8 +6,8 @@ l'interlocutor toca la tauleta i el missatge s'escriu a dalt, en lloc d'apuntar-
 
 L'app no té cap mètode d'accés: tot ho toca sempre l'interlocutor, que no té dificultats motrius.
 
-Prototip 0.5: 11 plafons de lletres. Els tres de frases i el Speakbook es veuen a l'inici però encara no escriuen. El plafó
-QWERTY no hi és perquè és d'indicació directa.
+Prototip 0.6: els 11 plafons de lletres pensats per a l'encercament o per a la mirada. El plafó QWERTY no hi és perquè és
+d'indicació directa, i els de frases i el Speakbook s'han descartat.
 
 ## Què fa tocar el plafó
 
@@ -85,7 +85,7 @@ revés: una veu local no se substitueix per una que envia el text.
 marca i el service worker (`web/`). Cal servir-la per https.
 
 - **Sense connexió**: el service worker desa l'app sencera el primer cop que s'obre. Les veus descarregades són a IndexedDB.
-- **Versions noves**: es baixen al fons i no entren fins que es demana, amb l'avís de l'inici, o fins que es tanca l'app. Mai
+- **Versions noves**: es baixen al fons i no entren fins que es demana, amb el botó de l'inici, o fins que es tanca l'app. Mai
   enmig d'un missatge.
 - `src/pwa.ts` sap si l'app és instal·lada i si ja es pot obrir sense connexió; `src/ui/instal.ts` ho ensenya a l'inici i als
   ajustos, amb els passos per a cada sistema. Al fitxer sol i al prototip de claude.ai no surt res d'això.
@@ -105,7 +105,8 @@ https://utacub.github.io/keryx_assist/. Treballar a `main` no la canvia.
 ## Llicències
 
 Codi: GPL-3.0-or-later, amb parts adaptades d'UTAC Keryx i UTAC LECAA Docs. Plafons i fitxes (`src/plafons/`): CC BY-NC-SA 4.0,
-© Unitat de Tècniques Augmentatives de Comunicació (UTAC). El full del Speakbook: CC BY-SA 4.0, basat en l'obra de Patrick Joyce.
+© Unitat de Tècniques Augmentatives de Comunicació (UTAC).
 Veus: Piper (Rhasspy, Open Home Foundation), ONNX Runtime Web 1.18.0 (MIT), piper-wasm 1.0.0 (Diffusion Studio, MIT) i eSpeak NG
 (GPL-3.0); la llicència de cada veu és a `src/motor/piper/cataleg.ts`.
-Logotip i icona (`src/marca/`): kit de marca de Keryx Assist 1.0, UTAC. Icones: Lucide (ISC). Lletra: Atkinson Hyperlegible (OFL).
+Logotip i icona (`src/marca/`): kit de marca de Keryx Assist 1.0, UTAC. Els logotips de les institucions (`src/marca/institucions/`)
+són marques de cadascuna i no tenen cap llicència lliure. Icones: Lucide (ISC). Lletra: Atkinson Hyperlegible (OFL).

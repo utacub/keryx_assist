@@ -168,7 +168,6 @@ PLAFONS = [
     ('etran-per-passos', [(2, 'pas1')] + [(n, 'pas2') for n in range(3, 9)], None),
     ('etran-per-passos-color', [(2, 'pas1')] + [(n, 'pas2') for n in range(3, 9)], None),
 ]
-NOMES_FULL = [('frases-codi-ulls-catala', 2), ('frases-codi-ulls-castella', 2), ('frases-predefinides', 2), ('speakbook-catala', 2)]
 
 
 def main():
@@ -180,7 +179,6 @@ def main():
         if darrere:
             dades[id_]['darrere'] = pagina(id_, *darrere)
             fulls.append((id_, darrere[0]))
-    fulls += NOMES_FULL
 
     def dibuixa(f):
         id_, n = f

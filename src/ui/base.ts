@@ -15,6 +15,8 @@ export function dialeg(titol: string, classe: string, ...cos: (Node | string | f
   return d;
 }
 
+export const enllac = (href: string, text: string): HTMLElement => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+
 export const seccio = (titol: string, ...c: (Node | string | false | null)[]): HTMLElement => h('section', {}, h('h3', {}, titol), ...c);
 
 export function interruptor(text: string, nota: string, valor: boolean, posa: (v: boolean) => void): HTMLElement {

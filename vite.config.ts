@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+const { version, data } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string; data: string };
 
 /** La versió web: hi afegeix el manifest i el service worker (`web/`), i dona a cada muntatge una memòria pròpia. */
 function instalable(): Plugin {
@@ -31,7 +31,7 @@ function instalable(): Plugin {
 export default defineConfig(({ mode }) => ({
   base: './',
   publicDir: mode === 'web' ? 'web' : false,
-  define: { __VERSIO__: JSON.stringify(version) },
+  define: { __VERSIO__: JSON.stringify(version), __DATA__: JSON.stringify(new Date(data).toLocaleDateString('ca', { dateStyle: 'long', timeZone: 'UTC' })) },
   plugins: [viteSingleFile(), mode === 'web' && instalable()],
   build: { target: 'es2022', assetsInlineLimit: 100_000_000, cssMinify: true, outDir: mode === 'web' ? 'dist-web' : 'dist' },
 }));
