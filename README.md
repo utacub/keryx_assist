@@ -6,7 +6,7 @@ l'interlocutor toca la tauleta i el missatge s'escriu a dalt, en lloc d'apuntar-
 
 L'app no té cap mètode d'accés: tot ho toca sempre l'interlocutor, que no té dificultats motrius.
 
-Prototip 0.4: 11 plafons de lletres. Els tres de frases i el Speakbook es veuen a l'inici però encara no escriuen. El plafó
+Prototip 0.5: 11 plafons de lletres. Els tres de frases i el Speakbook es veuen a l'inici però encara no escriuen. El plafó
 QWERTY no hi és perquè és d'indicació directa.
 
 ## Què fa tocar el plafó
@@ -53,6 +53,7 @@ npm install
 npm run dev            # servidor local
 npm test               # motor: caselles, blocs, codis, premuda, text, veus
 npm run build          # dist/index.html, un sol fitxer
+npm run build:web      # dist-web/, la versió que es pot instal·lar
 npm run test:pantalla  # l'app en un navegador real, a 13 mides de pantalla
 # per parts, i a la vegada: node tests/pantalla.mjs escriu | aspecte | moviment | completa | mides
 ```
@@ -74,8 +75,32 @@ npm run test:veus                   # veus simulades
 VEUS=<carpeta> npm run test:veus    # també les de debò, amb els fitxers ja baixats
 ```
 
-Les claus d'emmagatzematge comencen per `assist.`. Si s'hi afegeix una memòria cau fora de línia, el nom no pot començar
-per `keryx-`: el service worker de Keryx esborra les que comencen així al mateix domini.
+Quan la veu triada és en línia i no hi ha connexió, o falla, parla una veu local de la mateixa llengua (`suplent`, a
+`parla.ts`): primer una de descarregada i, si no, una del dispositiu. La tria no canvia i la veu en línia torna sola. Mai al
+revés: una veu local no se substitueix per una que envia el text.
+
+## Versió web i instal·lació
+
+`npm run build:web` munta el mateix fitxer amb el que cal perquè es pugui instal·lar (PWA): el manifest, les icones del kit de
+marca i el service worker (`web/`). Cal servir-la per https.
+
+- **Sense connexió**: el service worker desa l'app sencera el primer cop que s'obre. Les veus descarregades són a IndexedDB.
+- **Versions noves**: es baixen al fons i no entren fins que es demana, amb l'avís de l'inici, o fins que es tanca l'app. Mai
+  enmig d'un missatge.
+- `src/pwa.ts` sap si l'app és instal·lada i si ja es pot obrir sense connexió; `src/ui/instal.ts` ho ensenya a l'inici i als
+  ajustos, amb els passos per a cada sistema. Al fitxer sol i al prototip de claude.ai no surt res d'això.
+- A l'iPad, l'app instal·lada no comparteix les dades amb Safari: les veus s'han de descarregar des de l'app instal·lada.
+- Les claus d'emmagatzematge comencen per `assist.` i les memòries, per `assist-`: utacub.github.io és el domini de més
+  d'una app, i el service worker de Keryx esborra les memòries que comencen per `keryx-`. L'`id` del manifest és absolut
+  perquè el sistema no la confongui amb les altres.
+
+```sh
+npm run build && npm run build:web && npm run test:web     # VEUS=<carpeta> també fa parlar una veu de debò sense connexió
+sh tools/publica.sh                                        # munta la versió web i la puja a la branca `web`
+```
+
+La web surt de la branca `web`: a GitHub, Settings → Pages → Deploy from a branch → `web`, `/ (root)`. L'adreça és
+https://utacub.github.io/keryx_assist/. Treballar a `main` no la canvia.
 
 ## Llicències
 

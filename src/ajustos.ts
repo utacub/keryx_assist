@@ -11,6 +11,8 @@ export interface Ajustos extends QueLlegeix {
   velocitat: number; to: number; volum: number;
   /** Mida dels botons de fora del plafó i quins es veuen. */
   mida: Mida; botons: Record<NomBoto, boolean>;
+  /** Avisos de l'inici que encara es poden ensenyar: instal·lar l'app i tenir una veu sense connexió. */
+  avisInstal: boolean; avisVeu: boolean;
   darrer: string | null;
 }
 export const MAX_PREMUDA = 3000;
@@ -36,6 +38,7 @@ function carrega(): Ajustos {
     diuLletres: r.diuLletres === true, diuParaules: r.diuParaules === true, diuFrases: r.diuFrases === true,
     mida: typeof r.mida === 'string' && Object.hasOwn(MIDES, r.mida) ? r.mida as Mida : d.mida,
     botons: Object.fromEntries(NOMS_BOTONS.map(n => [n, typeof b[n] === 'boolean' ? b[n] : BOTONS[n].visible])) as Record<NomBoto, boolean>,
+    avisInstal: r.avisInstal !== false, avisVeu: r.avisVeu !== false,
     darrer: typeof r.darrer === 'string' ? r.darrer : null,
   };
 }

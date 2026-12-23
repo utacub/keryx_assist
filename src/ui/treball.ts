@@ -3,10 +3,11 @@ import { ajustos, canvia, desaSessio, quanCanvii } from '../ajustos';
 import { BOTONS, NOMS_BOTONS, type NomBoto } from '../botons';
 import { teTecla, type Plafo } from '../plafons';
 import * as S from '../motor/sessio';
-import { calla, escalfaVeu, estatVeu, llegeix, parla, parlaMissatge, quanCanviiLaVeu } from '../motor/parla';
+import { calla, escalfaVeu, estatVeu, llegeix, parla, parlaMissatge, quanCanviiLaVeu, suplent } from '../motor/parla';
 import { lectures, LLENGUES, nomLletra } from '../motor/text-keryx';
 import { avisa, treuAvis } from './base';
 import { dialegAjuda, dialegAjustos, dialegLletres, mostraGran } from './dialegs';
+import { nomVeu } from '../motor/veu';
 import { textError } from './veus';
 import { Full, type Zona } from './full';
 import { apareix, vola } from '../moviment';
@@ -116,8 +117,11 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
     B.parla.toggleAttribute('data-prepara', parla && estat === 'prepara');
     if ((estat === 'error' || estat === 'temps') && !avisat && !document.querySelector('dialog[open]')) avisa(textError(), { text: 'Ajustos', fes: () => { dialegAjustos('veu'); } });
     avisat = estat === 'error' || estat === 'temps';
+    // Una sola vegada cada cop que cau la connexió: qui escolta ha de saber per què ha canviat la veu.
+    const s = suplent();
+    if (!s) dita = false; else if (!dita && (estat === 'prepara' || estat === 'parla')) { dita = true; avisa(`Sense connexió, mentrestant parla ${nomVeu(s)}.`); }
   }
-  let avisat = false;
+  let avisat = false, dita = false;
 
   /* ── Teclat físic: escriu directament al missatge ── */
   const tecla = (ev: KeyboardEvent): void => {

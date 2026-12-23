@@ -7,7 +7,8 @@ export const esPiper = (v: Veu | null | undefined): v is VeuPiper => !!v && 'mot
 
 /** `temps`: la veu no ha respost a temps. `cap`: no n'hi ha cap per a aquesta llengua. */
 export type EstatVeu = 'quiet' | 'prepara' | 'parla' | 'fet' | 'error' | 'temps' | 'cap';
-export interface Opcions { velocitat: number; to: number; volum: number }
+/** `espera`: mil·lisegons que es dona a la veu per començar. */
+export interface Opcions { velocitat: number; to: number; volum: number; espera?: number }
 
 export const clauVeu = (v: Veu): string => (v.voiceURI || v.name) + '|' + v.lang;
 /** El nom curt: «Joana», en lloc de «Microsoft Joana Online (Natural) - Catalan». */
@@ -68,7 +69,7 @@ export class CuaSistema {
       const u = new this.Frase!(p);
       Object.assign(u, { voice: v, lang: v.lang, rate: o.velocitat, pitch: o.to, volume: o.volum });
       this.estat('prepara');
-      this.rellotge = setTimeout(() => { if (torn === this.torn) acaba('temps'); }, v.localService ? 8000 : 25_000);
+      this.rellotge = setTimeout(() => { if (torn === this.torn) acaba('temps'); }, o.espera ?? (v.localService ? 8000 : 25_000));
       // Cada tros només pot acabar una vegada: per l'avís del navegador o per la guarda.
       let fet = false; const passa = (): void => { if (!fet) { fet = true; seguent(); } };
       u.onstart = () => { if (torn === this.torn && !fet) { this.deixa(); this.estat('parla'); this.vigila(p, o.velocitat, passa, () => { if (torn === this.torn) acaba('temps'); }); } };

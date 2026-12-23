@@ -4,6 +4,7 @@ import { PLAFONS, PROPERS, SECCIONS, plafo } from '../plafons';
 import { imatge } from '../plafons/imatges';
 import conjunt from '../marca/utac-keryx-assist.png';
 import logo from '../marca/keryx-assist.svg';
+import { franja } from './instal';
 import { dialegAjustos, dialegInfo } from './dialegs';
 
 /** Logotip del kit de marca. El conjunt amb la UTAC demana 260 px o més; per sota, el logotip sol. */
@@ -25,6 +26,7 @@ export function inici(text: string, obre: (id: string, des: DOMRect) => void): H
         miniatura(darrer.pagines[0]!.full),
         h('span', { class: 'que' }, h('small', {}, text.trim() ? 'Continua el missatge' : 'L’últim que has fet servir'), h('strong', {}, text.trim() ? `«${text.trim()}»` : darrer.fitxa.nom), text.trim() ? h('span', {}, darrer.fitxa.nom) : null),
         icona('chevron-right')),
+      franja(),
       ...SECCIONS.map(s => h('section', {}, h('h2', {}, s.titol), h('ul', { class: 'graella-plafons' }, ...s.ids.map(targeta)))),
       h('section', { class: 'propers' }, h('h2', {}, 'Frases i Speakbook'), h('p', { class: 'nota' }, 'Aquests plafons encara no es poden fer servir a l’app.'),
         h('ul', { class: 'graella-plafons' }, ...PROPERS.map(p => h('li', { class: 'targeta inactiva' }, miniatura(p.full), h('span', { class: 'peu' }, h('strong', {}, p.fitxa.nom), h('small', {}, 'Més endavant'))))))));

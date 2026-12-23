@@ -1,7 +1,7 @@
 /* Ajustos de veu: les mateixes opcions i explicacions d'UTAC Keryx 0.7.4 i UTAC LECAA Docs. GPL-3.0-or-later. */
 import { boto, h, icona, type NomIcona } from '../dom';
 import { ajustos, canvia } from '../ajustos';
-import { calla, estatVeu, parla, parlaMissatge, piper, quanCanviiLaVeu, refrescaVeus, totes, veuTriada } from '../motor/parla';
+import { calla, estatVeu, parla, parlaMissatge, piper, quanCanviiLaVeu, refrescaVeus, suplent, totes, veuTriada } from '../motor/parla';
 import { clauVeu, esPiper, nomVeu, propia, type Veu } from '../motor/veu';
 import { MODELS, type Model } from '../motor/piper/cataleg';
 import { Bloquejada } from '../motor/piper/piper';
@@ -20,7 +20,7 @@ type Grup = 'piper' | 'dispositiu' | 'linia';
 const grupDe = (v: Veu): Grup => (esPiper(v) ? 'piper' : v.localService ? 'dispositiu' : 'linia');
 const GRUPS: Record<Grup, string> = { piper: 'Veus Piper (dins l’app)', dispositiu: 'Veus del dispositiu', linia: 'Veus en línia · necessiten Internet' };
 
-export const textError = (): string => (veuTriada()?.localService === false ? 'No s’ha pogut reproduir la veu en línia. Comprova la connexió o tria’n una altra.' : 'No s’ha pogut reproduir la veu. Prova’n una altra.');
+export const textError = (): string => (veuTriada()?.localService === false && !suplent() ? 'No s’ha pogut reproduir la veu en línia. Comprova la connexió o tria’n una altra.' : 'No s’ha pogut reproduir la veu. Prova’n una altra.');
 
 /** Quina veu parlarà i en quin estat és. */
 function textEstat(): { text: string; malament: boolean } {
@@ -28,9 +28,11 @@ function textEstat(): { text: string; malament: boolean } {
   const t = (text: string, malament = false) => ({ text, malament });
   if (e === 'prepara') return t('Preparant la veu…');
   if (e === 'parla') return t('Parlant…');
+  if (e === 'error' || e === 'temps') return t(textError(), true);
+  const s = suplent();
+  if (s) return t(`Sense connexió, mentrestant parla ${nomVeu(s)}. La veu en línia tornarà amb la connexió.`);
   if (v && !v.localService && !navigator.onLine) return t('Sense connexió: la veu en línia que has triat necessita Internet.', true);
   if (!v && triada) return l.some(x => clauVeu(x) === triada) ? t('Veu en línia desactivada. Activa-la a «Més veus».', true) : t('La veu que havies triat no està disponible. Tria’n una altra.', true);
-  if (e === 'error' || e === 'temps') return t(textError(), true);
   if (v) return t(`${nomVeu(v)}${!v.localService && v.name.startsWith('Microsoft ') ? ' (Microsoft)' : ''} · ${v.lang} · ${esPiper(v) ? 'descarregada, sense connexió' : v.localService ? 'veu del dispositiu' : 'en línia, necessita Internet'}`);
   if (l.length) return t('Hi ha veus en línia disponibles. Tria’n una a la llista.', true);
   return t('No hi ha cap veu disponible en aquesta llengua. A «Més veus» en pots afegir.', true);
@@ -120,6 +122,9 @@ export function seccionsVeu(): { els: HTMLElement[]; deixa: () => void } {
 
 /* ── Veus per descarregar ─────────────────────────────────────────────────────────────────── */
 
+/** El que hi ha per parlar sense connexió en la llengua triada: veus per descarregar o, si no n'hi ha, les del sistema. */
+export const obreMesVeus = (): void => { if (piper.disponible() && MODELS.some(m => m.per.includes(ajustos.llengua))) dialegDescarregues(() => {}); else dialegSistema(); };
+
 function dialegDescarregues(canviada: () => void): void {
   const ll = ajustos.llengua, models = MODELS.filter(m => m.per.includes(ll));
   const targetes = models.map(m => targetaModel(m, ll, () => { canviada(); pinta(); }));
@@ -190,5 +195,5 @@ const dialegEnLinia = (): HTMLDialogElement => dialeg('Veus en línia', 'veus',
     h('p', {}, 'Obre Keryx Assist amb Microsoft Edge a Windows o macOS. A Ajustos → Veu, tria Català, actualitza la llista i selecciona una veu de «Veus en línia». Si hi apareixen Joana o Enric, les pots seleccionar. Prem «Prova la veu» abans de tornar al plafó.'),
     h('p', {}, 'Microsoft documenta l’accés a les veus en línia des de les aplicacions web d’Edge. La llista depèn del navegador i de la seva configuració; una política del centre pot desactivar-les (Microsoft, 2026).')),
   seccio('Si no apareixen', h('p', {}, 'Comprova la connexió, prem «Actualitza les veus» i espera uns segons. Només es mostren les veus que realment ofereix el navegador: no es poden traslladar les veus d’Edge a un altre. Si l’equip està gestionat, el suport tècnic pot comprovar la disponibilitat del servei.')),
-  seccio('Si falla la connexió', h('p', {}, 'S’atura la lectura i es conserva el missatge. Keryx Assist no canvia automàticament la veu que has triat. Algunes veus en línia no admeten canvis de to.')),
+  seccio('Si falla la connexió', h('p', {}, 'Si tens una veu descarregada o del dispositiu en la mateixa llengua, parla aquesta mentre no hi ha connexió. La veu en línia que has triat no canvia i torna sola quan hi ha Internet. Si no en tens cap, s’atura la lectura i es conserva el missatge.')),
   nota('Microsoft. (2026, 22 de maig). ', h('em', {}, 'ConfigureOnlineTextToSpeech'), '. Microsoft Learn. ', enllac('https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/configureonlinetexttospeech', 'learn.microsoft.com/deployedge')));

@@ -6,6 +6,7 @@ import { Premuda } from '../motor/premuda';
 import { BOTONS, MIDES, NOMS_BOTONS, type Mida } from '../botons';
 import { teTecla, type Plafo } from '../plafons';
 import { dialeg, seccio, treu } from './base';
+import { seccioInstal } from './instal';
 import { seccionsVeu } from './veus';
 
 /* ── Temps de premuda ─────────────────────────────────────────────────────────────────────── */
@@ -73,12 +74,13 @@ function controlBotons(): HTMLElement {
 
 /** `on`: l'apartat que s'ha de veure en obrir-los. */
 export function dialegAjustos(on?: 'veu'): HTMLDialogElement {
-  const veu = seccionsVeu(), d = dialeg('Ajustos', '',
+  const veu = seccionsVeu(), app = seccioInstal(), d = dialeg('Ajustos', '',
   seccio('Temps de premuda', h('p', { class: 'nota' }, 'Quant de temps s’ha de mantenir premuda una tecla del plafó perquè s’escrigui. Si fas l’encercament amb el dit sobre la pantalla, evita escriure per accident.'), controlPremuda()),
   seccio('Botons', controlBotons()),
   ...veu.els,
+  app.el,
   seccio('Privacitat', h('p', { class: 'nota' }, 'El missatge s’esborra en tancar l’app. En aquest dispositiu només es guarden els ajustos i les veus que descarreguis. El text només en surt si tries una veu en línia: llavors el navegador l’envia al proveïdor de la veu.')));
-  d.addEventListener('close', veu.deixa);
+  d.addEventListener('close', () => { veu.deixa(); app.deixa(); });
   if (on) veu.els[0]!.scrollIntoView({ block: 'start' });
   return d;
 }
@@ -102,9 +104,10 @@ export function dialegAjuda(p: Plafo): HTMLDialogElement {
 export const dialegInfo = (): HTMLDialogElement => dialeg('Sobre Keryx Assist', 'estret',
   h('p', {}, 'Els plafons alfabètics de la UTAC com a teclat per a l’interlocutor: la persona mira el plafó i tu escrius les lletres que indica.'),
   h('p', {}, 'Cada plafó és el mateix full que es pot imprimir des del web de la UTAC, sense les marques que només serveixen per retallar el paper.'),
-  h('p', { class: 'nota' }, 'Versió 0.4.1 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx i d’UTAC LECAA Docs. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
+  h('p', { class: 'nota' }, `Versió ${__VERSIO__} (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx i d’UTAC LECAA Docs. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).`),
   h('p', { class: 'nota' }, 'Veus per descarregar: Piper, de Rhasspy (Open Home Foundation), amb ONNX Runtime Web 1.18.0 (Microsoft, MIT), piper-wasm 1.0.0 (Diffusion Studio, MIT) i eSpeak NG (GPL-3.0). La llicència de cada veu és a la seva fitxa.'),
-  h('p', {}, h('a', { href: 'https://www.utac.cat/descarregues/plafons-alfabetics/', target: '_blank', rel: 'noopener' }, 'Plafons per imprimir a utac.cat')));
+  h('p', {}, h('a', { href: 'https://www.utac.cat/descarregues/plafons-alfabetics/', target: '_blank', rel: 'noopener' }, 'Plafons per imprimir a utac.cat')),
+  h('p', {}, h('a', { href: 'https://github.com/utacub/keryx_assist', target: '_blank', rel: 'noopener' }, 'Codi font a GitHub')));
 
 /* ── Més lletres ──────────────────────────────────────────────────────────────────────────── */
 

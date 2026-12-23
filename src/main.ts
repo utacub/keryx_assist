@@ -4,12 +4,13 @@ import iconaApple from './marca/icona-apple.png';
 import { desaSessio, sessio, sessioActual, type Sessio } from './ajustos';
 import { desbloquejaAudio } from './motor/audio';
 import { desbloquejaVeu } from './motor/parla';
+import { esWeb } from './pwa';
 import { plafo } from './plafons';
 import { apareix, canviaPantalla, vola } from './moviment';
 import { inici } from './ui/inici';
 import { treball, type Pantalla } from './ui/treball';
 
-for (const [rel, href] of [['icon', icona], ['apple-touch-icon', iconaApple]] as const) document.head.append(Object.assign(document.createElement('link'), { rel, href }));
+if (!esWeb) for (const [rel, href] of [['icon', icona], ['apple-touch-icon', iconaApple]] as const) document.head.append(Object.assign(document.createElement('link'), { rel, href }));
 desbloquejaAudio(); desbloquejaVeu();
 const arrel = document.getElementById('app')!;
 let ara: Pantalla | null = null;

@@ -56,7 +56,7 @@ async function ajustosDeVeu() {
   await p.evaluate(() => { triga = 1e6; }); await p.getByRole('button', { name: 'Prova la veu' }).click(); await p.getByText('Parlant…').waitFor();
   await p.getByRole('button', { name: 'Atura' }).click(); await p.getByRole('button', { name: 'Prova la veu' }).waitFor();
   await p.evaluate(() => { falla = true; }); await p.getByRole('button', { name: 'Prova la veu' }).click(); await p.getByText('No s’ha pogut reproduir la veu.').waitFor();
-  await veu(p).selectOption('Joana|ca-ES'); await p.getByRole('button', { name: 'Prova la veu' }).click(); await p.getByText('No s’ha pogut reproduir la veu en línia. Comprova la connexió').waitFor(); await veu(p).selectOption('');
+  await veu(p).selectOption('Joana|ca-ES'); await p.getByRole('button', { name: 'Prova la veu' }).click(); await p.waitForFunction(() => dites.slice(-2).map(d => d.v).join() === 'Joana,Montse'); await p.getByText('No s’ha pogut reproduir la veu.').waitFor(); await veu(p).selectOption('');   // ni l'en línia ni la suplent
   await p.evaluate(() => { falla = false; });
   await llengua(p).selectOption('gl'); cal(await p.getByText('no pronuncien el gallec com una veu gallega').isVisible(), 'en gallec no surt l’avís');
   await llengua(p).selectOption('eu'); cal(/No hi ha cap veu/.test(await estat(p)), 'en basc no diu que no hi ha cap veu');
