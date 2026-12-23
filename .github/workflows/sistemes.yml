@@ -1,0 +1,32 @@
+name: Quins sistemes hi ha
+on: { push: { branches: [proves-sistemes] } }
+permissions: { contents: read }
+jobs:
+  windows:
+    strategy: { fail-fast: false, matrix: { os: [windows-2025, windows-2022, windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - shell: pwsh
+        run: |
+          (Get-CimInstance Win32_OperatingSystem).Caption + " " + [Environment]::OSVersion.Version
+          foreach ($p in "C:\Program Files\Google\Chrome\Application\chrome.exe","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe","C:\Program Files\Mozilla Firefox\firefox.exe") { if (Test-Path $p) { "$p " + (Get-Item $p).VersionInfo.ProductVersion } }
+          Get-ChildItem env: | Where-Object Name -match 'driver' | Format-Table -AutoSize | Out-String -Width 200
+          node --version
+          Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | % { $_.VoiceInfo.Name + " " + $_.VoiceInfo.Culture }
+          Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens' -ErrorAction SilentlyContinue | % { $_.PSChildName }
+  mac:
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-14] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: |
+          sw_vers; uname -m; safaridriver --version; node --version
+          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version; /Applications/Firefox.app/Contents/MacOS/firefox --version; "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --version
+          env | grep -i driver; ls -d /Applications/Xcode*.app | head -20
+          xcrun simctl list runtimes; xcrun simctl list devices available | grep -E '^--|iPad|iPhone (SE|1[5-9])' | head -80
+          say -v '?' | grep -E 'ca_|es_|eu_|gl_' | head -40
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          google-chrome --version; microsoft-edge --version; firefox --version; env | grep -iE 'driver|android'; node --version; ls -l /dev/kvm; nproc; free -g | head -2
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -E 'system-images;android-[0-9.]+;google_(apis|apis_playstore|atd)[a-z0-9_]*;x86_64' | cut -c1-110 | tail -40
