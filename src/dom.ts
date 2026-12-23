@@ -15,12 +15,12 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = 
 }
 
 const ICONES = Object.fromEntries(Object.entries({
-  ...import.meta.glob<string>('/node_modules/lucide-static/icons/{volume-2,square,settings,circle-question-mark,chevron-left,chevron-right,x,delete,undo-2,redo-2,space,copy,plus,minus,rotate-cw,info,trash-2,case-upper,corner-up-left,eye,maximize,minimize,download,refresh-cw}.svg', { query: '?raw', import: 'default', eager: true }),
+  ...import.meta.glob<string>('/node_modules/lucide-static/icons/{volume-2,square,settings,circle-question-mark,chevron-left,chevron-right,x,delete,undo-2,redo-2,space,copy,plus,minus,rotate-cw,info,trash-2,case-upper,corner-up-left,eye,maximize,minimize,download,refresh-cw,cloud,tablet,check}.svg', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob<string>('/src/icones/*.svg', { query: '?raw', import: 'default', eager: true }),
 }).map(([cami, svg]) => [cami.slice(cami.lastIndexOf('/') + 1, -4), svg]));
 
 export type NomIcona = 'volume-2' | 'square' | 'settings' | 'circle-question-mark' | 'chevron-left' | 'chevron-right' | 'x' | 'delete' | 'undo-2' | 'redo-2' | 'space'
-  | 'copy' | 'plus' | 'minus' | 'rotate-cw' | 'info' | 'trash-2' | 'case-upper' | 'corner-up-left' | 'eye' | 'maximize' | 'minimize' | 'download' | 'refresh-cw' | 'esborra-paraula';
+  | 'copy' | 'plus' | 'minus' | 'rotate-cw' | 'info' | 'trash-2' | 'case-upper' | 'corner-up-left' | 'eye' | 'maximize' | 'minimize' | 'download' | 'refresh-cw' | 'cloud' | 'tablet' | 'check' | 'esborra-paraula';
 
 /** Icona de Lucide (llicència ISC), o una de pròpia feta amb el mateix traç. */
 export function icona(nom: NomIcona): SVGElement {

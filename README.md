@@ -6,7 +6,7 @@ l'interlocutor toca la tauleta i el missatge s'escriu a dalt, en lloc d'apuntar-
 
 L'app no té cap mètode d'accés: tot ho toca sempre l'interlocutor, que no té dificultats motrius.
 
-Prototip 0.3: 11 plafons de lletres. Els tres de frases i el Speakbook es veuen a l'inici però encara no escriuen. El plafó
+Prototip 0.4: 11 plafons de lletres. Els tres de frases i el Speakbook es veuen a l'inici però encara no escriuen. El plafó
 QWERTY no hi és perquè és d'indicació directa.
 
 ## Què fa tocar el plafó
@@ -57,6 +57,23 @@ npm run test:pantalla  # l'app en un navegador real, a 13 mides de pantalla
 # per parts, i a la vegada: node tests/pantalla.mjs escriu | aspecte | moviment | completa | mides
 ```
 
+## Veus
+
+Les mateixes opcions que UTAC Keryx 0.7.4, en sis llengües (català, castellà, basc, gallec, anglès i francès):
+
+- **Piper**, dins l'app (`src/motor/piper/`). Es descarreguen una vegada, només quan es demana, es desen a IndexedDB
+  (`assist-veus`) i després funcionen sense connexió. El motor ve de jsDelivr i les veus, de Hugging Face.
+- **Del dispositiu** i **en línia**, amb la síntesi de veu del navegador (`src/motor/veu.ts`). Una veu en línia només es fa
+  servir si es tria: el navegador envia el text al seu proveïdor.
+
+Tot el que sona passa per `src/motor/parla.ts`. Les explicacions són a `src/ui/veus.ts`. Per descarregar veus, la pàgina on
+s'obre l'app ha de deixar connectar amb aquests servidors: des d'un fitxer local es pot, i des del prototip de claude.ai, no.
+
+```sh
+npm run test:veus                   # veus simulades
+VEUS=<carpeta> npm run test:veus    # també les de debò, amb els fitxers ja baixats
+```
+
 Les claus d'emmagatzematge comencen per `assist.`. Si s'hi afegeix una memòria cau fora de línia, el nom no pot començar
 per `keryx-`: el service worker de Keryx esborra les que comencen així al mateix domini.
 
@@ -64,4 +81,6 @@ per `keryx-`: el service worker de Keryx esborra les que comencen així al matei
 
 Codi: GPL-3.0-or-later, amb parts adaptades d'UTAC Keryx i UTAC LECAA Docs. Plafons i fitxes (`src/plafons/`): CC BY-NC-SA 4.0,
 © Unitat de Tècniques Augmentatives de Comunicació (UTAC). El full del Speakbook: CC BY-SA 4.0, basat en l'obra de Patrick Joyce.
+Veus: Piper (Rhasspy, Open Home Foundation), ONNX Runtime Web 1.18.0 (MIT), piper-wasm 1.0.0 (Diffusion Studio, MIT) i eSpeak NG
+(GPL-3.0); la llicència de cada veu és a `src/motor/piper/cataleg.ts`.
 Logotip i icona (`src/marca/`): kit de marca de Keryx Assist 1.0, UTAC. Icones: Lucide (ISC). Lletra: Atkinson Hyperlegible (OFL).

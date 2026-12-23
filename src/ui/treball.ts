@@ -3,9 +3,10 @@ import { ajustos, canvia, desaSessio, quanCanvii } from '../ajustos';
 import { BOTONS, NOMS_BOTONS, type NomBoto } from '../botons';
 import { teTecla, type Plafo } from '../plafons';
 import * as S from '../motor/sessio';
-import { calla, digues, triaVeu } from '../motor/veu';
-import { darreraParaula, nomLletra, perParlar } from '../motor/text-keryx';
-import { avisa, dialegAjuda, dialegAjustos, dialegLletres, mostraGran, treuAvis } from './dialegs';
+import { calla, escalfaVeu, estatVeu, llegeix, parla, parlaMissatge, quanCanviiLaVeu } from '../motor/parla';
+import { lectures, LLENGUES, nomLletra } from '../motor/text-keryx';
+import { avisa, treuAvis } from './base';
+import { dialegAjuda, dialegAjustos, dialegLletres, mostraGran } from './dialegs';
 import { Full, type Zona } from './full';
 import { apareix, vola } from '../moviment';
 import { Missatge } from './missatge';
@@ -14,21 +15,21 @@ export interface Pantalla { el: HTMLElement; llest(): Promise<void>; tanca(): vo
 
 export function treball(p: Plafo, text: string, surt: (text: string) => void): Pantalla {
   let e = S.inicial({ text, ini: text.length, fi: text.length });
-  let parla = false;
   const ambBlocs = p.pagines.length > 1;
 
   /* ── Accions ── */
   const posa = (n: S.Estat, lletra?: string): void => { e = n; pinta(lletra); };
-  const veu = (): SpeechSynthesisVoice | null => triaVeu(ajustos.llengua, ajustos.veu);
+  /** Llegeix el que s'afegeix, si als ajustos es demana. `tecla`: la del plafó. */
+  const llegeixNou = (abans: string, nou: string, tecla?: string): void => llegeix(lectures(abans, nou, ajustos, ajustos.llengua, tecla));
+  const insereix = (t: string): void => { const abans = e.text.slice(0, e.ini); posa(S.insereix(e, t)); llegeixNou(abans, t); };
 
   function tria(z: Zona): void {
-    const { estat, escrit } = 'codi' in z ? S.triaCodi(e, p, z.codi) : S.tria(e, p, z.casella);
+    const abans = e.text.slice(0, e.ini), { estat, escrit } = 'codi' in z ? S.triaCodi(e, p, z.codi) : S.tria(e, p, z.casella);
     posa(estat, escrit?.casella.t);
     if (!escrit) return;
     treuAvis();
     anunci.textContent = nomLletra(escrit.casella.t, ajustos.llengua);
-    if (escrit.casella.t === 'ESPAI' && ajustos.diuParaules) { const w = darreraParaula(escrit.text); if (w) digues(perParlar(w), veu(), ajustos.velocitat); }
-    else if (ajustos.diuLletres) digues(nomLletra(escrit.casella.t, ajustos.llengua), veu(), ajustos.velocitat);
+    llegeixNou(abans, escrit.casella.t === 'ESPAI' ? ' ' : escrit.casella.t, escrit.casella.t);
   }
 
   const full = new Full(p, {
@@ -42,10 +43,11 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
 
   const ambMissatge = (f: () => void) => (): void => { if (e.text.trim()) f(); else avisa('Encara no hi ha cap missatge.'); };
   const diuMissatge = (): void => {
-    if (parla) { calla(); parla = false; pinta(); return; }
-    if (!digues(perParlar(e.text), veu(), ajustos.velocitat, x => { parla = x; pinta(); })) {
-      avisa(`Aquest dispositiu no té cap veu en ${ajustos.llengua === 'es' ? 'castellà' : 'català'}.`, { text: 'Ajustos', fes: () => { dialegAjustos(); } });
-    }
+    if (parlaMissatge()) { calla(); return; }
+    const r = parla(e.text), ajuda = { text: 'Ajustos', fes: () => { dialegAjustos('veu'); } };
+    if (r === 'cap') avisa(`No hi ha cap veu en ${LLENGUES[ajustos.llengua].nom.toLowerCase()}. En pots descarregar una als ajustos.`, ajuda);
+    else if (r === 'tria') avisa('Tria o activa una veu en línia als ajustos.', ajuda);
+    else if (r === 'sense-connexio') avisa('Aquesta veu necessita connexió. Tria’n una de descarregada o del dispositiu.', ajuda);
   };
   const copia = (): void => { navigator.clipboard.writeText(e.text).then(() => avisa('Missatge copiat.'), () => avisa('No s’ha pogut copiar.')); };
   const esborraTot = (): void => { calla(); posa(S.buida(e)); avisa('Missatge esborrat.', { text: 'Desfés', fes: () => posa(S.desfes(e)) }); };
@@ -65,12 +67,12 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
   /* ── Peces de la pantalla ── */
   const FES: Record<NomBoto, () => void> = {
     parla: ambMissatge(diuMissatge),
-    espai: () => posa(S.principi(S.insereix(e, ' '))),
+    espai: () => { insereix(' '); posa(S.principi(e)); },
     lletra: () => posa(S.esborra(e)),
     paraula: () => posa(S.esborra(e, true)),
     desfes: () => posa(S.desfes(e)),
     refes: () => posa(S.refes(e)),
-    mes: () => { dialegLletres(p, { text: () => e.text, variants: () => S.variants(e), accentua: l => posa(S.accentua(e, l)), escriu: s => posa(S.insereix(e, s)) }); },
+    mes: () => { dialegLletres(p, { text: () => e.text, variants: () => S.variants(e, ajustos.llengua === 'fr'), accentua: l => { posa(S.accentua(e, l)); llegeixNou('', l); }, escriu: insereix }); },
     mostra: ambMissatge(() => { mostraGran(e.text.trim()); }),
     copia: ambMissatge(copia),
     tot: esborraTot,
@@ -102,16 +104,25 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
     bBlocs.disabled = e.pagina === 0;
     B.desfes.disabled = !e.desfer.length; B.refes.disabled = !e.refer.length;
     B.lletra.disabled = B.paraula.disabled = !e.text.slice(0, e.fi); B.tot.disabled = !e.text;
-    B.parla.replaceChildren(icona(parla ? 'square' : 'volume-2'), h('span', { class: 'text' }, parla ? 'Atura' : 'Parla'));
-    B.parla.setAttribute('aria-label', parla ? 'Atura la veu' : 'Parla'); B.parla.title = parla ? 'Atura la veu' : 'Parla';
     desaSessio({ text: e.text, plafo: p.id });
   }
+
+  /** El botó de parlar, segons què fa la veu. */
+  let deia = '';
+  function pintaVeu(): void {
+    const parla = parlaMissatge(), estat = estatVeu(), nom = parla ? 'Atura la veu' : 'Parla';
+    if (deia !== nom) { B.parla.replaceChildren(icona(parla ? 'square' : 'volume-2'), h('span', { class: 'text' }, parla ? 'Atura' : 'Parla')); B.parla.title = deia = nom; B.parla.setAttribute('aria-label', nom); }
+    B.parla.toggleAttribute('data-prepara', parla && estat === 'prepara');
+    if ((estat === 'error' || estat === 'temps') && !avisat && !document.querySelector('dialog[open]')) avisa('No s’ha pogut reproduir la veu. Prova’n una altra.', { text: 'Ajustos', fes: () => { dialegAjustos('veu'); } });
+    avisat = estat === 'error' || estat === 'temps';
+  }
+  let avisat = false;
 
   /* ── Teclat físic: escriu directament al missatge ── */
   const tecla = (ev: KeyboardEvent): void => {
     if (document.querySelector('dialog[open]') || ev.altKey) return;
     const control = ev.ctrlKey || ev.metaKey, k = ev.key;
-    if (k === 'Escape' && 'ple' in quadre.dataset) { ple(false); return; }
+    if (k === 'Escape') { if ('ple' in quadre.dataset) ple(false); else calla(); return; }
     if (control) {
       if (k.toLowerCase() === 'z') { ev.preventDefault(); posa(ev.shiftKey ? S.refes(e) : S.desfes(e)); }
       return;
@@ -122,12 +133,12 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
     else if (k === 'ArrowLeft') mou(Math.max(0, e.ini - 1));
     else if (k === 'ArrowRight') mou(Math.min(e.text.length, e.fi + 1));
     else if (k === 'Home') mou(0); else if (k === 'End') mou(e.text.length);
-    else if ([...k].length === 1) posa(S.insereix(e, k.toLocaleUpperCase('ca')));
+    else if ([...k].length === 1) insereix(k.toLocaleUpperCase('ca'));
     else return;
     ev.preventDefault();
   };
   document.addEventListener('keydown', tecla); document.addEventListener('fullscreenchange', surtPle);
-  const deixa = quanCanvii(() => pinta());
+  const deixa = quanCanvii(() => pinta()), deixaVeu = quanCanviiLaVeu(pintaVeu);
 
   // La pantalla no s'ha d'apagar mentre la persona mira el plafó.
   let desperta: WakeLockSentinel | null = null;
@@ -135,12 +146,13 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
   manteDesperta(); document.addEventListener('visibilitychange', manteDesperta);
 
   canvia({ darrer: p.id });
-  pinta();
+  const escalfa = setTimeout(escalfaVeu, 900); // quan el plafó ja s'ha obert i no s'hi mou res
+  pinta(); pintaVeu();
   return {
     el,
     llest: () => full.llest(),
     tanca() {
-      calla(); treuAvis(); deixa(); full.atura(); document.removeEventListener('keydown', tecla); document.removeEventListener('fullscreenchange', surtPle);
+      clearTimeout(escalfa); deixaVeu(); calla(); treuAvis(); deixa(); full.atura(); document.removeEventListener('keydown', tecla); document.removeEventListener('fullscreenchange', surtPle);
       document.removeEventListener('visibilitychange', manteDesperta); void desperta?.release().catch(() => {});
     },
   };

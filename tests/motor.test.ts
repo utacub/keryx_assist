@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ALT, AMPLE, PLAFONS, plafo, type Plafo, type Rect } from '../src/plafons';
 import * as S from '../src/motor/sessio';
 import { Premuda } from '../src/motor/premuda';
-import { darreraParaula, nomLletra, perParlar } from '../src/motor/text-keryx';
-import { triaVeu, trossos, veus } from '../src/motor/veu';
+import { lectures, nomLletra, perParlar } from '../src/motor/text-keryx';
+import { CuaSistema, triaVeu, trossos, veus, type EstatVeu } from '../src/motor/veu';
 
 const P = (id: string): Plafo => plafo(id)!;
 const idx = (p: Plafo, pag: number, t: string): number => p.pagines[pag]!.caselles.findIndex(c => c.t === t);
@@ -111,7 +111,7 @@ describe('text', () => {
   });
   it('per parlar passa les majúscules a minúscules', () => {
     expect(perParlar('BON DIA')).toBe('bon dia'); expect(perParlar('PERE I MARIA')).toBe('pere i maria');
-    expect(nomLletra('Ç', 'ca')).toBe('ce trencada'); expect(darreraParaula('HOLA NOI ')).toBe('NOI');
+    expect(nomLletra('Ç', 'ca')).toBe('ce trencada'); expect(nomLletra('H', 'eu')).toBe('hatxe'); expect(nomLletra('B', 'fr')).toBe('B');
   });
 });
 
@@ -119,10 +119,41 @@ describe('veus', () => {
   const v = (name: string, lang: string, localService = true) => ({ name, lang, localService, voiceURI: name, default: false }) as SpeechSynthesisVoice;
   it('no fa servir una veu en línia si no s’ha triat', () => {
     const l = [v('Remota', 'ca-ES', false), v('Montse', 'ca-ES'), v('Mónica', 'es-ES'), v('Paulina', 'es-MX')];
-    expect(triaVeu('ca', '', l)?.name).toBe('Montse'); expect(veus('es', l).map(x => x.name)).toEqual(['Mónica']);
-    expect(triaVeu('ca', '', [l[0]!])).toBeNull(); expect(triaVeu('ca', 'Remota|ca-ES', l)?.name).toBe('Remota');
+    expect(triaVeu('ca', '', true, l)?.name).toBe('Montse'); expect(veus('es', l).map(x => x.name)).toEqual(['Mónica']);
+    expect(triaVeu('ca', '', true, [l[0]!])).toBeNull();
+    expect(triaVeu('ca', 'Remota|ca-ES', true, l)?.name).toBe('Remota'); expect(triaVeu('ca', 'Remota|ca-ES', false, l)).toBeNull();
+  });
+  it('no canvia per una altra la veu que s’ha triat', () => expect(triaVeu('ca', 'Esborrada|ca-ES', true, [v('Montse', 'ca-ES')])).toBeNull());
+  it('en gallec ofereix castellà i portuguès, però només si es trien', () => {
+    const l = [v('Mónica', 'es-ES'), v('Joana', 'pt-PT'), v('Luciana', 'pt-BR'), v('Carmela', 'gl-ES')];
+    expect(veus('gl', l).map(x => x.name)).toEqual(['Carmela', 'Joana', 'Mónica']); expect(triaVeu('gl', '', false, l)?.name).toBe('Carmela');
+    expect(triaVeu('gl', '', false, l.slice(0, 2))).toBeNull(); expect(triaVeu('gl', 'Joana|pt-PT', false, l)?.name).toBe('Joana');
+  });
+  it('la cua del sistema llegeix tots els trossos i ignora el que arriba després d’aturar-la', () => {
+    const dites: SpeechSynthesisUtterance[] = [], estats: EstatVeu[] = [];
+    class Frase { constructor(public text: string) {} }
+    const c = new CuaSistema({ speak: u => { dites.push(u); }, cancel: () => {} }, e => estats.push(e), Frase as unknown as typeof SpeechSynthesisUtterance);
+    c.parla('PARAULA '.repeat(40), v('Montse', 'ca-ES'), { velocitat: 1.2, to: 0.9, volum: 0.5 });
+    expect(dites[0]).toMatchObject({ rate: 1.2, pitch: 0.9, volume: 0.5, lang: 'ca-ES' });
+    const passa = (u: SpeechSynthesisUtterance): void => { u.onstart?.({} as never); u.onend?.({} as never); };
+    passa(dites[0]!); passa(dites[1]!); expect(dites).toHaveLength(2); expect(estats).toEqual(['prepara', 'parla', 'prepara', 'parla', 'fet']);
+    c.parla('hola', v('Montse', 'ca-ES'), { velocitat: 1, to: 1, volum: 1 }); c.calla(); estats.length = 0; passa(dites[2]!); expect(estats).toEqual([]);
   });
   it('parteix els textos llargs per paraules', () => { const t = trossos('PARAULA '.repeat(60)); expect(t.every(x => x.length <= 200)).toBe(true); expect(t.join(' ')).toBe('PARAULA '.repeat(60).trim()); });
+});
+
+describe('llegir mentre s’escriu', () => {
+  const tot = { diuLletres: true, diuParaules: true, diuFrases: true }, res = { diuLletres: false, diuParaules: false, diuFrases: false };
+  const t = (...a: Parameters<typeof lectures>): string[] => lectures(...a).map(x => x.text);
+  it('lletra, paraula i frase', () => {
+    expect(t('BON ', 'D', tot, 'ca')).toEqual(['de']); expect(t('BON DIA', ' ', tot, 'ca')).toEqual(['DIA']);
+    expect(t('HOLA. BON DIA', '.', { ...tot, diuLletres: false }, 'ca')).toEqual(['BON DIA.']);
+    expect(t('BON DIA', ' ', { ...res, diuLletres: true }, 'ca')).toEqual(['espai']); expect(t('BON DIA', '!', res, 'ca')).toEqual([]);
+  });
+  it('les tecles de paraula sencera i ERROR', () => {
+    expect(t('', 'SÍ', tot, 'ca', 'SÍ')).toEqual(['SÍ']); expect(t('A', 'ERROR', { ...res, diuParaules: true }, 'ca', 'ERROR')).toEqual([]);
+    expect(t('A', 'ERROR', tot, 'ca', 'ERROR')).toEqual(['error']);
+  });
 });
 
 describe('temps de premuda', () => {

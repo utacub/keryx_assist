@@ -1,6 +1,6 @@
 {
   "name": "keryx-assist",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Plafons alfabètics de la UTAC com a teclat per a l'interlocutor",
   "license": "GPL-3.0-or-later",
@@ -9,11 +9,13 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "test:pantalla": "node tests/pantalla.mjs"
+    "test:pantalla": "node tests/pantalla.mjs",
+    "test:veus": "node tests/veus.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
-    "lucide-static": "^1.96.0"
+    "lucide-static": "^1.96.0",
+    "onnxruntime-web": "1.18.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

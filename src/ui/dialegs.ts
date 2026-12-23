@@ -1,24 +1,12 @@
 import { boto, h, icona, segons } from '../dom';
 import { ajustos, canvia, MAX_PREMUDA } from '../ajustos';
-import { clauVeu, digues, quanCanviinLesVeus, triaVeu, veus } from '../motor/veu';
+import { parla } from '../motor/parla';
+import type { Llengua } from '../motor/text-keryx';
 import { Premuda } from '../motor/premuda';
-import { perParlar, type Llengua } from '../motor/text-keryx';
 import { BOTONS, MIDES, NOMS_BOTONS, type Mida } from '../botons';
-import { PAS, quiet } from '../moviment';
 import { teTecla, type Plafo } from '../plafons';
-
-/** Treu un element quan ha acabat de marxar (l'animació és a l'estil). */
-const treu = (e: Element): void => { setTimeout(() => e.remove(), quiet() ? 0 : PAS); };
-
-export function dialeg(titol: string, classe: string, ...cos: (Node | string | false | null)[]): HTMLDialogElement {
-  const d = h('dialog', { class: `dialeg ${classe}`, 'aria-label': titol },
-    h('header', {}, h('h2', { tabindex: -1, autofocus: true }, titol), boto('x', 'Tanca', () => d.close(), { class: 'nomes-icona' })),
-    h('div', { class: 'interior' }, ...cos));
-  d.addEventListener('click', ev => { if (ev.target === d) d.close(); });
-  d.addEventListener('close', () => treu(d));
-  document.body.append(d); d.showModal();
-  return d;
-}
+import { dialeg, seccio, treu } from './base';
+import { seccionsVeu } from './veus';
 
 /* ── Temps de premuda ─────────────────────────────────────────────────────────────────────── */
 
@@ -69,35 +57,6 @@ function controlPremuda(): HTMLElement {
 
 /* ── Ajustos ──────────────────────────────────────────────────────────────────────────────── */
 
-function interruptor(text: string, nota: string, valor: boolean, posa: (v: boolean) => void): HTMLElement {
-  const i = h('input', { type: 'checkbox', role: 'switch', checked: valor });
-  i.addEventListener('change', () => posa(i.checked));
-  return h('label', { class: 'interruptor' }, h('span', {}, h('strong', {}, text), h('small', {}, nota)), i);
-}
-
-function controlVeu(): HTMLElement {
-  const NOM: Record<Llengua, string> = { ca: 'Català', es: 'Castellà' };
-  const llengua = h('select', { 'aria-label': 'Llengua de la veu' }, ...(['ca', 'es'] as Llengua[]).map(l => h('option', { value: l, selected: ajustos.llengua === l }, NOM[l])));
-  const veu = h('select', { 'aria-label': 'Veu' });
-  const velocitat = h('select', { 'aria-label': 'Velocitat' }, ...([[0.7, 'Lenta'], [0.85, 'Una mica lenta'], [1, 'Normal'], [1.2, 'Ràpida']] as const).map(([v, t]) => h('option', { value: v, selected: ajustos.velocitat === v }, t)));
-  const nota = h('p', { class: 'nota' });
-  const omple = (): void => {
-    const l = veus(ajustos.llengua), t = triaVeu(ajustos.llengua, ajustos.veu);
-    veu.replaceChildren(...l.map(v => h('option', { value: clauVeu(v), selected: v === t }, v.name + (v.localService ? '' : ' (en línia)'))));
-    veu.disabled = !l.length;
-    if (!l.length) veu.append(h('option', {}, 'Cap veu disponible'));
-    nota.textContent = !l.length ? `Aquest dispositiu no té cap veu en ${NOM[ajustos.llengua].toLowerCase()}. En pots instal·lar una als ajustos del sistema, a l’apartat de síntesi de veu.`
-      : t && !t.localService ? 'Una veu en línia envia el text del missatge al servei que la proporciona.' : 'La veu és del dispositiu: el missatge no surt de la tauleta.';
-  };
-  llengua.addEventListener('change', () => { canvia({ llengua: llengua.value as Llengua, veu: '' }); omple(); });
-  veu.addEventListener('change', () => { canvia({ veu: veu.value }); omple(); });
-  velocitat.addEventListener('change', () => canvia({ velocitat: Number(velocitat.value) }));
-  quanCanviinLesVeus(omple); omple();
-  const camp = (t: string, c: HTMLElement): HTMLElement => h('label', { class: 'camp' }, h('span', {}, t), c);
-  return h('div', {}, h('div', { class: 'camps' }, camp('Llengua', llengua), camp('Veu', veu), camp('Velocitat', velocitat)), nota,
-    boto('volume-2', 'Prova la veu', () => { digues(ajustos.llengua === 'es' ? 'Hola, esta es la voz elegida.' : 'Hola, aquesta és la veu triada.', triaVeu(ajustos.llengua, ajustos.veu), ajustos.velocitat); }));
-}
-
 function controlBotons(): HTMLElement {
   const mides = (Object.keys(MIDES) as Mida[]).map(m => h('button', { type: 'button', 'aria-pressed': String(ajustos.mida === m), onclick: () => {
     canvia({ mida: m });
@@ -112,15 +71,17 @@ function controlBotons(): HTMLElement {
     })));
 }
 
-const seccio = (titol: string, ...c: (Node | string)[]): HTMLElement => h('section', {}, h('h3', {}, titol), ...c);
-
-export const dialegAjustos = (): HTMLDialogElement => dialeg('Ajustos', '',
+/** `on`: l'apartat que s'ha de veure en obrir-los. */
+export function dialegAjustos(on?: 'veu'): HTMLDialogElement {
+  const veu = seccionsVeu(), d = dialeg('Ajustos', '',
   seccio('Temps de premuda', h('p', { class: 'nota' }, 'Quant de temps s’ha de mantenir premuda una tecla del plafó perquè s’escrigui. Si fas l’encercament amb el dit sobre la pantalla, evita escriure per accident.'), controlPremuda()),
   seccio('Botons', controlBotons()),
-  seccio('Veu', controlVeu(),
-    interruptor('Digues cada lletra', 'En escriure-la, en diu el nom en veu alta.', ajustos.diuLletres, v => canvia({ diuLletres: v })),
-    interruptor('Digues cada paraula', 'La llegeix quan escrius un espai.', ajustos.diuParaules, v => canvia({ diuParaules: v }))),
-  seccio('Privacitat', h('p', { class: 'nota' }, 'El missatge no s’envia enlloc i s’esborra en tancar l’app. En aquest dispositiu només es guarden els ajustos.')));
+  ...veu.els,
+  seccio('Privacitat', h('p', { class: 'nota' }, 'El missatge s’esborra en tancar l’app. En aquest dispositiu només es guarden els ajustos i les veus que descarreguis. El text només en surt si tries una veu en línia: llavors el navegador l’envia al proveïdor de la veu.')));
+  d.addEventListener('close', veu.deixa);
+  if (on) veu.els[0]!.scrollIntoView({ block: 'start' });
+  return d;
+}
 
 /* ── Ajuda del plafó ──────────────────────────────────────────────────────────────────────── */
 
@@ -141,10 +102,13 @@ export function dialegAjuda(p: Plafo): HTMLDialogElement {
 export const dialegInfo = (): HTMLDialogElement => dialeg('Sobre Keryx Assist', 'estret',
   h('p', {}, 'Els plafons alfabètics de la UTAC com a teclat per a l’interlocutor: la persona mira el plafó i tu escrius les lletres que indica.'),
   h('p', {}, 'Cada plafó és el mateix full que es pot imprimir des del web de la UTAC, sense les marques que només serveixen per retallar el paper.'),
-  h('p', { class: 'nota' }, 'Versió 0.3.0 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
+  h('p', { class: 'nota' }, 'Versió 0.4.0 (prototip). Codi amb llicència GPL-3.0-or-later, a partir d’UTAC Keryx i d’UTAC LECAA Docs. Plafons amb llicència CC BY-NC-SA 4.0, © Unitat de Tècniques Augmentatives de Comunicació (UTAC). Icones de Lucide (ISC). Lletra Atkinson Hyperlegible (OFL).'),
+  h('p', { class: 'nota' }, 'Veus per descarregar: Piper, de Rhasspy (Open Home Foundation), amb ONNX Runtime Web 1.18.0 (Microsoft, MIT), piper-wasm 1.0.0 (Diffusion Studio, MIT) i eSpeak NG (GPL-3.0). La llicència de cada veu és a la seva fitxa.'),
   h('p', {}, h('a', { href: 'https://www.utac.cat/descarregues/plafons-alfabetics/', target: '_blank', rel: 'noopener' }, 'Plafons per imprimir a utac.cat')));
 
 /* ── Més lletres ──────────────────────────────────────────────────────────────────────────── */
+
+const ACCENTS: Record<Llengua, string> = { ca: 'ÀÈÉÍÏÒÓÚÜ', es: 'ÁÉÍÓÚÜ', eu: '', gl: 'ÁÉÍÓÚÜ', en: '', fr: 'ÀÂÆÉÈÊËÎÏÔŒÙÛÜŸ' };
 
 export function dialegLletres(p: Plafo, o: { text(): string; variants(): string[]; accentua(l: string): void; escriu(s: string): void }): HTMLDialogElement {
   const hiHa = new Set(p.pagines.flatMap(x => x.caselles.map(c => c.t)));
@@ -159,8 +123,8 @@ export function dialegLletres(p: Plafo, o: { text(): string; variants(): string[
   const grup = (titol: string, l: string[]): HTMLElement | null => (l.length ? h('section', {}, h('h3', {}, titol), h('div', { class: 'graella' }, ...l.map(x => tecla(x, () => o.escriu(x))))) : null);
   const d = dialeg('Més lletres', 'lletres', vista, filaCanvis,
     grup('No són al plafó', [...falten, ...xifres]),
-    grup('Amb accent', [...'ÀÈÉÍÏÒÓÚÜ', ...(ajustos.llengua === 'es' ? ['Á'] : [])]),
-    grup('Signes', ['’', '·', '-', '.', ',', '?', '!', ':', ...(ajustos.llengua === 'es' ? ['¿', '¡'] : [])]));
+    grup('Amb accent', [...ACCENTS[ajustos.llengua]]),
+    grup('Signes', [...(ajustos.llengua === 'ca' ? '’·-.,?!:' : ajustos.llengua === 'es' ? '-.,¿?¡!:' : '’-.,?!:')]));
   pinta();
   return d;
 }
@@ -172,7 +136,7 @@ export function mostraGran(text: string): HTMLDialogElement {
   const d = h('dialog', { class: 'gran-dialeg', 'aria-label': 'Missatge en gran' }, full,
     h('footer', {},
       boto('rotate-cw', 'Gira', () => { d.classList.toggle('girat'); }),
-      boto('volume-2', 'Parla', () => { digues(perParlar(text), triaVeu(ajustos.llengua, ajustos.veu), ajustos.velocitat); }),
+      boto('volume-2', 'Parla', () => { parla(text); }),
       boto('x', 'Tanca', () => d.close())));
   const ajusta = (): void => {
     let a = 20, b = 400;
@@ -185,17 +149,3 @@ export function mostraGran(text: string): HTMLDialogElement {
   return d;
 }
 
-/* ── Avís breu ────────────────────────────────────────────────────────────────────────────── */
-
-let rellotge = 0;
-export function treuAvis(): void {
-  clearTimeout(rellotge);
-  const a = document.querySelector('.avis:not(.surt)');
-  if (a) { a.classList.add('surt'); treu(a); }
-}
-export function avisa(text: string, accio?: { text: string; fes: () => void }): void {
-  treuAvis();
-  const el = h('div', { class: 'avis', role: 'status' }, icona('info'), h('span', {}, text), accio && h('button', { type: 'button', onclick: () => { treuAvis(); accio.fes(); } }, accio.text));
-  document.body.append(el);
-  rellotge = window.setTimeout(treuAvis, 6000);
-}

@@ -61,12 +61,13 @@ export function refes(e: Estat): Estat {
 export const buida = (e: Estat): Estat => principi(posa(e, { text: '', ini: 0, fi: 0 }));
 
 const VARIANTS: Record<string, string> = { A: 'ÀÁ', E: 'ÈÉ', I: 'ÍÏ', O: 'ÒÓ', U: 'ÚÜ', C: 'Ç', N: 'Ñ' };
+const FRANCES: Record<string, string> = { A: 'ÀÂÆ', E: 'ÉÈÊË', I: 'ÎÏ', O: 'ÔŒ', U: 'ÙÛÜ', C: 'Ç', Y: 'Ÿ' };
 
 /** Lletres accentuades que poden substituir la que hi ha just abans del cursor. */
-export function variants(e: Text): string[] {
+export function variants(e: Text, frances = false): string[] {
   const c = e.ini === e.fi ? ([...e.text.slice(0, e.ini)].at(-1) ?? '') : '';
   const base = c.normalize('NFD')[0]?.toUpperCase() ?? '';
-  return [...(VARIANTS[base] ?? '')].filter(v => v !== c.toUpperCase());
+  return [...((frances ? FRANCES : VARIANTS)[base] ?? '')].filter(v => v !== c.toUpperCase());
 }
 
 export const accentua = (e: Estat, lletra: string): Estat =>

@@ -1,0 +1,27 @@
+/* Un sol context d'àudio per a les veus de dins l'app. Adaptat d'UTAC LECAA Docs (src/speech/audio.ts). GPL-3.0-or-later.
+   Safari, a l'iPad i a l'iPhone, només deixa sonar una pàgina després d'un toc, i silencia Web Audio amb l'interruptor de
+   silenci si la pàgina no declara que reprodueix contingut. Per això el context es desbloqueja amb el primer toc. */
+let ctx: AudioContext | null = null;
+
+export function audio(): AudioContext | null {
+  if (ctx) return ctx;
+  try {
+    const s = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (s) s.type = 'playback';
+    ctx = new AudioContext();
+  } catch { ctx = null; }
+  return ctx;
+}
+
+/** Safari també l'atura després d'una trucada o en segon pla. */
+export async function audioLlest(): Promise<AudioContext | null> {
+  const c = audio();
+  if (c && c.state !== 'running') await c.resume().catch(() => {});
+  return c;
+}
+
+export function desbloquejaAudio(): void {
+  const repren = (): void => { if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {}); };
+  for (const t of ['pointerup', 'touchend', 'keydown']) addEventListener(t, repren, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) repren(); });
+}
