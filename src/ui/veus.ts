@@ -22,7 +22,7 @@ const GRUPS: Grup[] = ['piper', 'dispositiu', 'linia'];
 const nomGrup = (g: Grup): string => ({ piper: tr('Veus Piper (dins l’app)', 'Voces Piper (dentro de la app)'), dispositiu: tr('Veus del dispositiu', 'Voces del dispositivo'), linia: tr('Veus en línia · necessiten Internet', 'Voces en línea · necesitan Internet') })[g];
 const nomCurt = (g: Grup): string => ({ piper: tr('Veus Piper', 'Voces Piper'), dispositiu: tr('Del dispositiu', 'Del dispositivo'), linia: tr('En línia', 'En línea') })[g];
 
-export const textError = (): string => (veuTriada()?.localService === false && !suplent() ? tr('No s’ha pogut reproduir la veu en línia. Comprova la connexió o tria’n una altra.', 'No se ha podido reproducir la voz en línea. Comprueba la conexión o elige otra.') : tr('No s’ha pogut reproduir la veu. Prova’n una altra.', 'No se ha podido reproducir la voz. Prueba otra.'));
+export const textError = (): string => (veuTriada()?.localService === false && !suplent() ? tr('No s’ha pogut reproduir la veu en línia. Comprova la connexió o tria’n una altra.', 'No se ha podido reproducir la voz en línea. Comprueba la conexión o elige otra.') : tr('No s’ha pogut reproduir la veu. Torna-ho a provar o tria’n una altra.', 'No se ha podido reproducir la voz. Vuelve a probarlo o elige otra.'));
 
 /** Quina veu parlarà i en quin estat és. */
 function textEstat(): { text: string; malament: boolean } {

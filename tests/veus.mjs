@@ -118,13 +118,20 @@ async function bloquejada() {
   await tanca(p);
 }
 
+/** El primer context d'àudio de la pàgina no s'engega mai i no ho diu, com passa de vegades a l'iPad. */
+const encalla = () => { const D = AudioContext; let n = 0; window.AudioContext = class extends D { constructor(...a) { super(...a); if (n++) return; Object.defineProperty(this, 'state', { get: () => 'suspended' }); this.resume = () => new Promise(() => {}); } }; };
+
 /* Les veus de debò, una llengua cada vegada: descarregar, triar i parlar. */
 const real = ll => async () => {
-  const p = await obre({ prepara: p => p.route(/^https:/, r => { const f = `${CARPETA}/${decodeURIComponent(r.request().url().split('/').pop())}`; return existsSync(f) ? r.fulfill({ path: f, headers: PERMES }) : r.fulfill({ status: 404, headers: PERMES }); }) });
+  const p = await obre({ prepara: async p => { if (ll === 'ca') await p.addInitScript(encalla); await p.route(/^https:/, r => { const f = `${CARPETA}/${decodeURIComponent(r.request().url().split('/').pop())}`; return existsSync(f) ? r.fulfill({ path: f, headers: PERMES }) : r.fulfill({ status: 404, headers: PERMES }); }); } });
   await llengua(p).selectOption(ll); await p.getByRole('button', { name: /^Veus per descarregar/ }).click();
   for (const t of await p.locator('dialog.veus section').all()) { await t.getByRole('button', { name: /^Descarrega \(/ }).click(); await t.getByText('Descarregada · funciona').waitFor({ timeout: 30000 }); }
   await p.locator('dialog.veus').getByRole('button', { name: 'Tanca' }).click(); await p.locator('dialog.veus').waitFor({ state: 'detached' });
   const veus = (await veu(p).locator('option').evaluateAll(o => o.map(x => x.value))).filter(v => v.startsWith('piper:')); cal(veus.length > 0, `${ll}: cap veu Piper`);
+  if (ll === 'ca') {
+    await veu(p).selectOption(veus[0]); await p.getByRole('button', { name: 'Prova la veu' }).click(); await p.getByText('No s’ha pogut reproduir la veu.').first().waitFor({ timeout: 9000 });
+    cal(await p.evaluate(() => sons.length) === 0, 'el context encallat ha sonat');   // el toc següent, dins del bucle, ja ha de sonar
+  }
   for (const v of veus) {
     await veu(p).selectOption(v); await p.evaluate(() => { sons.length = 0; }); await p.getByRole('button', { name: 'Prova la veu' }).click();
     await p.waitForFunction(() => sons.length, null, { timeout: 40000 }); const [s] = await p.evaluate(() => sons);
