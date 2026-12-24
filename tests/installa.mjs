@@ -32,16 +32,15 @@ const meus = acaba => process.platform !== 'win32' ? '' : execFileSync('powershe
 { const m = meus(true); if (m) console.log(`encara en marxa després de tancar:\n${m}`); await espera(1500); }
 
 viu = false; s.closeAllConnections();
-const proces = spawn(navegador, [`--user-data-dir=${perfil}`, `--app-id=${app}`, `--remote-debugging-port=${PORT}`, '--no-sandbox', '--no-first-run', '--no-default-browser-check'], { stdio: 'ignore' });
-let b, f; for (let i = 0; i < 60 && !f; i++) { await espera(500); b ??= await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => null); f = b?.contexts().flatMap(x => x.pages()).find(x => x.url().startsWith(url)); }
-// En alguns Windows, Edge torna a obrir l'app ell mateix per la seva icona, sense el port de proves: allà es mira la finestra i se'n desa una foto de la pantalla.
-let sola = '';
-if (!f && process.platform === 'win32') {
-  sola = execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $m = [System.Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object System.Drawing.Bitmap $m.Width, $m.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($m.Location, [System.Drawing.Point]::Empty, $m.Size); $i.Save('${join(process.cwd(), captures, 'installada-pantalla.png')}'); Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "$($_.Name): $($_.MainWindowTitle)" }`], { encoding: 'utf8' }).trim();
-  console.log(`finestres obertes: ${sola}\n${meus(false)}`);
+let proces, b, f;
+async function obre(...extra) {
+  proces = spawn(navegador, [`--user-data-dir=${perfil}`, `--app-id=${app}`, ...extra, `--remote-debugging-port=${PORT}`, '--no-sandbox', '--no-first-run', '--no-default-browser-check'], { stdio: 'ignore' });
+  for (let i = 0; i < 50 && !f; i++) { await espera(500); b ??= await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => null); f = b?.contexts().flatMap(x => x.pages()).find(x => x.url().startsWith(url)); }
 }
-if (sola.includes('Keryx Assist')) { fets++; console.log('oberta per la seva icona, sense connexió: cal mirar-ne la foto'); meus(true); }
-else if (cal(f, 'l’app instal·lada no s’obre sense connexió')) {
+await obre();
+// Al Windows 11, Edge es torna a obrir ell mateix per la icona de l'app, sense el port de proves: s'obre directament com ho fa ell.
+if (!f && process.platform === 'win32') { console.log(`l'ha reobert el navegador:\n${meus(true)}`); b = null; await espera(2000); await obre('--profile-directory=Default', '--restart-shortcut'); }
+if (cal(f, 'l’app instal·lada no s’obre sense connexió')) {
   f.setDefaultTimeout(10_000); f.on('pageerror', e => errors.push(e.message)); await f.locator('.titular').waitFor(); await espera(2500);
   const v = await f.evaluate(() => ({ app: matchMedia('(display-mode: standalone)').matches, finestra: `${innerWidth}x${innerHeight}`, boto: document.querySelector('.pas:not([hidden])')?.textContent.trim() ?? 'cap', plafons: document.querySelectorAll('.graella-plafons [data-plafo]').length }));
   console.log(await f.evaluate(() => navigator.userAgent), JSON.stringify(v)); cal(v.app, 'no s’obre en una finestra pròpia'); cal(v.plafons === 11, `${v.plafons} plafons`); cal(v.boto !== 'Instal·la', 'encara demana instal·lar-la');
