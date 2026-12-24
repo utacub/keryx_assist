@@ -121,7 +121,11 @@ async function prem(sel, nom, ms) {
 }
 const boto = (nom, ms) => prem('button', nom, ms);
 const text = () => executa(() => T.text());
-const quieta = () => fins(() => T.quieta(), [], 6000, 'que s’aturi el moviment');
+const quieta = () => fins(() => T.quieta(), [], 6000, 'que s’aturi el moviment').catch(async e => {
+  // Diu si és l'app o és que l'aparell virtual ha deixat de dibuixar: quantes imatges fa en mig segon i per on va cada moviment.
+  const que = await executaAsync(async () => { let n = 0, seguim = true; const f = () => { n++; if (seguim) requestAnimationFrame(f); }; requestAnimationFrame(f); await new Promise(r => setTimeout(r, 500)); seguim = false; return { imatges: n, visible: document.visibilityState, moviments: document.getAnimations().map(a => [a.effect?.target?.className?.baseVal ?? a.effect?.target?.className, a.animationName, a.playState, a.pending, Math.round(a.currentTime)].join(' ')) }; }).catch(x => x.message);
+  throw new Error(`${e.message} ${JSON.stringify(que)}`);
+});
 /** Al mòbil, la pantalla sencera de l'aparell, amb les barres del sistema i del navegador: el que veu la persona. */
 async function foto(nom) {
   await espera(MOBIL ? 400 : 120); const f = `${CAPTURES}/${nom.replace(/[^\w.-]+/g, '-')}.png`;
