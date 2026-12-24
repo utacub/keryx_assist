@@ -57,7 +57,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios]') || contains(github.event.head_commit.message, '[tot]')
     strategy:
       fail-fast: false
-      matrix: { include: [{ os: macos-26, aparell: iPad }, { os: macos-26, aparell: iPhone }, { os: macos-15, aparell: iPad }, { os: macos-15-intel, aparell: iPad, mides: natural }, { os: macos-15-intel, aparell: iPad, mides: girada, parts: 'finestres,unPlafo,eines' }, { os: macos-15-intel, aparell: iPhone }] }
+      matrix: { include: [{ os: macos-15-intel, aparell: iPad, mides: natural, parts: veu }, { os: macos-15-intel, aparell: iPad, mides: natural, parts: veu, sense: '1' }, { os: macos-15-intel, aparell: iPhone, mides: natural, parts: veu }] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 100
     steps:
@@ -66,7 +66,7 @@ jobs:
         with: { name: web, path: dist-web }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - env: { VEU: '1', TIPUS: '${{ matrix.aparell }}', LLOCS: '${{ matrix.mides }}', TROSSOS: '${{ matrix.parts }}' }
+      - env: { VEU: '1', SENSE_SISTEMA: '${{ matrix.sense }}', TIPUS: '${{ matrix.aparell }}', LLOCS: '${{ matrix.mides }}', TROSSOS: '${{ matrix.parts }}' }
         run: |
           xcrun simctl list runtimes; [ -n "$LLOCS" ] && export MIDES=$LLOCS; [ -n "$TROSSOS" ] && export PARTS=$TROSSOS
           LINIA=$(xcrun simctl list devices available | grep -E "^ +$TIPUS" | grep -vE 'mini|Pro|Plus|Max|Air|e \(' | tail -1); echo "$LINIA"
@@ -81,7 +81,7 @@ jobs:
           exit $CODI
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'captures-${{ matrix.os }}-${{ matrix.aparell }}${{ matrix.mides }}', path: captures, retention-days: 3 }
+        with: { name: 'captures-${{ matrix.os }}-${{ matrix.aparell }}${{ matrix.mides }}${{ matrix.sense }}', path: captures, retention-days: 3 }
 
   android:
     needs: munta

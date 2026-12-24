@@ -270,7 +270,7 @@ async function veu() {
   on = 'veu'; await neteja(); await espera(1500);
   notes.veus = await executa(() => { const v = globalThis.speechSynthesis?.getVoices() ?? []; return { total: v.length, nostres: v.filter(x => /^(ca|es|eu|gl)/i.test(x.lang)).map(x => `${x.name} (${x.lang})${x.localService ? '' : ' en línia'}`).slice(0, 40) }; });
   const una = notes.veus.nostres.find(v => !/en línia/.test(v)), ll = una?.match(/\((\w\w)/)?.[1];
-  if (una) {
+  if (una && !E.SENSE_SISTEMA) {
     await neteja({ llengua: ll }); await plafo('plafo-aeiou'); for (const t of 'HOLA') await prem('.tecla', t); await boto('Parla');
     try { await fins(() => document.querySelector('.dalt .principal').getAttribute('aria-label') === 'Atura la veu', [], 4000, 'començar a parlar'); await fins(() => document.querySelector('.dalt .principal').getAttribute('aria-label') === 'Parla', [], 15_000, 'acabar de parlar'); notes.veuSistema = `parla: ${una}`; }
     catch (e) { notes.veuSistema = `${una}: ${e.message}; ${await executa(() => document.querySelector('.avis')?.textContent ?? '')}`; await boto('Atura la veu').catch(() => {}); }
@@ -292,6 +292,13 @@ async function veu() {
     const r = await fins(() => window.sons.length ? 'sona' : document.querySelector('.avis')?.textContent, [], 90_000, 'sentir la veu descarregada');
     // Una màquina de proves pot no tenir cap sortida de so. Firefox ho nota, i l'app ho ha de dir.
     if (NAV === 'firefox' && process.platform === 'win32' && r.includes('No s’ha pogut reproduir')) { notes.so = `sense sortida de so: «${r}»`; return; }
+    if (r !== 'sona') {   // PROVA TEMPORAL
+      const mira2 = async que => console.log(`  ${que}: ${JSON.stringify(await executa(() => ({ sons: window.sons.length, motors: window.motors, sessio: [navigator.audioSession?.type, navigator.audioSession?.state], parla: speechSynthesis.speaking, altre: window.altre })))}`);
+      await mira2('després de fallar'); await boto('Parla'); await espera(12_000); await mira2('segon toc');
+      await executa(() => { const b = document.createElement('button'); b.id = 'altre'; b.textContent = 'altre'; b.style.cssText = 'position:fixed;left:200px;top:300px;width:300px;height:200px;z-index:99;font-size:40px;background:orange'; b.onclick = () => { const c = new AudioContext(), x = window.altre = [c.state]; c.onstatechange = () => x.push('canvi ' + c.state); c.resume().then(() => x.push('sí ' + c.state), e => x.push('no ' + e)); const m = document.createElement('audio'); x.push('toc'); }; document.body.append(b); });
+      await prem('button', 'altre'); await espera(8000); await mira2('context nou'); await executa(() => document.getElementById('altre').remove());
+      await espera(3000); await boto('Parla'); await espera(12_000); await mira2('tercer toc');
+    }
     cal(r === 'sona', `en lloc de sonar, avisa: ${r.trim()} · represes del so: ${JSON.stringify(await executa(() => window.motors))}`); notes.primeraVeu = `${((Date.now() - t1) / 1000).toFixed(1)} s`;
     await fins(() => window.sons[0].acabat, [], 20_000, 'acabar de sentir la veu descarregada').catch(e => cal(false, e.message));
     const [s] = await executa(() => window.sons); notes.so = s; cal(s.seg > .3 && s.fort > .01, `el so no és bo: ${JSON.stringify(s)}`);
