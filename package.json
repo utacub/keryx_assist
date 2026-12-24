@@ -1,7 +1,7 @@
 {
   "name": "keryx-assist",
-  "version": "0.7.0",
-  "data": "2026-12-23",
+  "version": "0.8.0",
+  "data": "2026-12-24",
   "private": true,
   "description": "Plafons alfabètics de la UTAC com a teclat per a l'interlocutor",
   "license": "GPL-3.0-or-later",
