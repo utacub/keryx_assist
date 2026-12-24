@@ -187,9 +187,10 @@ async function eines() {
     await wd('POST', '/actions', { actions: [{ type: 'key', id: 'teclat', actions: [...' si'].flatMap(k => [{ type: 'keyDown', value: k }, { type: 'keyUp', value: k }]) }] });
     cal(/HOLA +SI/.test(await text()), `el teclat físic escriu «${await text()}»`); for (let i = 0; i < 3; i++) await boto('Desfés');
   }
-  on = 'pantalla completa'; await boto('Pantalla completa'); await espera(1200); await mira('completa');
+  on = 'pantalla completa'; const mida = await executa(() => [innerWidth, innerHeight].join()); await boto('Pantalla completa'); await espera(1200); await mira('completa');
   notes[`pantalla completa ${prefix}`] = await executa(() => ({ navegador: !!document.fullscreenElement, full: Math.round(document.querySelector('.full').getBoundingClientRect().width), finestra: [innerWidth, innerHeight] }));
-  await prem('.tecla', 'B'); cal(/B$/.test(await text()), 'a pantalla completa no escriu'); await boto('Surt de la pantalla completa'); await espera(900); await fins(() => !document.fullscreenElement, [], 5000).catch(() => {}); await mira('de-tornada', false);
+  await prem('.tecla', 'B'); cal(/B$/.test(await text()), 'a pantalla completa no escriu'); await boto('Surt de la pantalla completa'); await espera(900); await fins(() => !document.fullscreenElement, [], 5000).catch(() => {});
+  await fins(m => [innerWidth, innerHeight].join() === m, [mida], 8000).catch(() => {}); await espera(300);   // les barres del navegador tornen a poc a poc i ho mouen tot await mira('de-tornada', false);
   // El Safari 16.4 de Playwright no surt de la pantalla completa ni amb una pàgina de tres línies: allà només es mira què fa l'app.
   const queda = await executa(sol => [!sol && document.fullscreenElement && 'el navegador', 'ple' in document.querySelector('.quadre').dataset && 'l’app'].filter(Boolean).join(' i '), NAV === 'playwright'); cal(!queda, `no surt de la pantalla completa: hi queda ${queda}`);
   await inici();
