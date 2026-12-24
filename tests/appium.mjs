@@ -1,0 +1,50 @@
+// Perquè `sistemes.mjs` pugui tocar l'iPad i l'iPhone: el conductor de Safari no sap fer tocs als simuladors, i Appium sí (els fa el mateix sistema, amb XCTest).
+// Cal tenir engegat el simulador i `npm i -g appium && appium driver install xcuitest`. UDID=<identificador del simulador>
+import { spawn } from 'node:child_process';
+import { request } from 'node:http';
+import { setTimeout as espera } from 'node:timers/promises';
+
+const PORT = 4723; let sessio = '', origen = null;
+const proces = spawn('appium', ['--port', String(PORT), '--log-level', 'error:warn'], { stdio: ['ignore', 'inherit', 'inherit'] });
+/** Amb `fetch` no es pot esperar més de cinc minuts, i el primer cop triga més. */
+const crida = (metode, cami, cos) => new Promise((be, mal) => {
+  const d = metode === 'POST' ? JSON.stringify(cos ?? {}) : '', q = request({ host: '127.0.0.1', port: PORT, path: `${sessio}${cami}`, method: metode, headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(d) } }, r => {
+    let t = ''; r.on('data', x => { t += x; }).on('end', () => { let j; try { j = JSON.parse(t); } catch { j = { value: { error: t.slice(0, 200) } }; } if (r.statusCode < 300) be(j.value); else mal(Object.assign(new Error(`${cami}: ${j.value?.error} ${String(j.value?.message).split('\n')[0]}`), { tot: j.value?.message })); });
+  });
+  q.on('error', mal).end(d);
+});
+const executa = (f, ...a) => crida('POST', '/execute/sync', { script: `return (${f}).apply(null, arguments)`, args: a });
+const mobil = (nom, args) => crida('POST', '/execute/sync', { script: `mobile: ${nom}`, args: [args] });
+/** On comença la pàgina dins de la pantalla: es toca un punt conegut i es mira on ha arribat. */
+async function calibra() {
+  const [w, h] = await executa(() => {
+    const d = document.createElement('div'); d.id = 'calibra'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;touch-action:none'; window.punt = null;
+    d.addEventListener('pointerdown', e => { window.punt = [e.clientX, e.clientY]; }); d.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); (document.querySelector('dialog[open]') ?? document.body).append(d); return [innerWidth, innerHeight];
+  });
+  try {
+    for (let i = 0; i < 6; i++) { await espera(1000); await mobil('tap', { x: Math.round(w / 2), y: Math.round(h / 2) }); await espera(700); const p = await executa(() => window.punt); if (p) { origen = [Math.round(w / 2) - p[0], Math.round(h / 2) - p[1]]; console.log(`la pàgina comença a ${origen.map(Math.round)}`); return; } }
+    throw new Error('els tocs no arriben a la pàgina');
+  } finally { await executa(() => document.getElementById('calibra')?.remove()); }
+}
+const fes = {
+  'GET /status': () => crida('GET', '/status'),
+  'POST /session': async () => {
+    const r = await crida('POST', '/session', { capabilities: { alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': process.env.UDID, 'appium:noReset': true, 'appium:newCommandTimeout': 900, 'appium:wdaLaunchTimeout': 900_000, 'appium:wdaConnectionTimeout': 900_000, 'appium:simulatorStartupTimeout': 600_000, 'appium:webviewConnectTimeout': 120_000, 'appium:webviewConnectRetries': 30 }, firstMatch: [{}] } });
+    sessio = `/session/${r.sessionId}`; return { sessionId: r.sessionId, capabilities: { browserName: 'Safari', browserVersion: '', platformName: 'iOS', 'safari:platformVersion': r.capabilities.platformVersion ?? r.capabilities.sdkVersion } };
+  },
+  'DELETE ': async () => { await crida('DELETE', ''); proces.kill(); },
+  'POST /timeouts': c => crida('POST', '/timeouts', c),
+  'POST /url': c => crida('POST', '/url', c),
+  'POST /orientation': async c => { await crida('POST', '/orientation', c); await espera(3000); origen = null; },
+  'POST /execute/sync': c => crida('POST', '/execute/sync', c),
+  'POST /execute/async': c => crida('POST', '/execute/async', c),
+  'POST /actions': async c => {
+    if (!origen) await calibra();
+    let x = 0, y = 0, baixat = false, ms = 0;
+    for (const a of c.actions[0].actions) {
+      if (a.type === 'pointerMove') { ({ x, y } = a); } else if (a.type === 'pointerDown') { baixat = true; ms = 0; } else if (a.type === 'pause' && baixat) ms += a.duration;
+      else if (a.type === 'pointerUp') { baixat = false; const p = { x: x + origen[0], y: y + origen[1] }; await (ms > 100 ? mobil('touchAndHold', { ...p, duration: ms / 1000 }) : mobil('tap', p)); }
+    }
+  },
+};
+export async function ordre(metode, cami, cos) { const f = fes[`${metode} ${cami}`]; if (!f) throw new Error(`no hi ha ${metode} ${cami}`); return f(cos ?? {}); }

@@ -86,12 +86,12 @@ const servidor = createServer((q, r) => {
 await new Promise(be => servidor.listen(PORT, be));
 
 /* ── WebDriver ── */
-const base = PORT + 1000, conductor = { chrome: 'chromedriver', android: 'chromedriver', edge: 'msedgedriver', firefox: 'geckodriver', safari: 'safaridriver', ios: 'safaridriver', webkit: 'WebKitWebDriver' }[NAV];
-const antic = NAV === 'playwright' ? (await import('./playwright.mjs')).ordre : null;
-const proces = antic ? null : spawn(E.CONDUCTOR ?? conductor, conductor === 'safaridriver' ? ['-p', base] : [`--port=${base}`], { stdio: ['ignore', 'ignore', 'inherit'] }); proces?.on('error', e => { console.error(e.message); process.exit(1); });
+const base = PORT + 1000, conductor = { chrome: 'chromedriver', android: 'chromedriver', edge: 'msedgedriver', firefox: 'geckodriver', safari: 'safaridriver', webkit: 'WebKitWebDriver' }[NAV];
+const pont = NAV === 'playwright' ? (await import('./playwright.mjs')).ordre : NAV === 'ios' ? (await import('./appium.mjs')).ordre : null;
+const proces = pont ? null : spawn(E.CONDUCTOR ?? conductor, conductor === 'safaridriver' ? ['-p', base] : [`--port=${base}`], { stdio: ['ignore', 'ignore', 'inherit'] }); proces?.on('error', e => { console.error(e.message); process.exit(1); });
 let sessio = '', amfitrio = '127.0.0.1';
 async function wd(metode, cami, cos, massa = 120_000) {
-  if (antic) return antic(metode, cami, cos);
+  if (pont) return pont(metode, cami, cos);
   const r = await fetch(`http://${amfitrio}:${base}${sessio}${cami}`, { method: metode, signal: AbortSignal.timeout(massa), ...(metode === 'POST' && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(cos ?? {}) }) });
   const j = await r.json(); if (!r.ok) throw Object.assign(new Error(`${cami}: ${j.value?.error} ${String(j.value?.message).split('\n')[0]}`), { tot: j.value?.message }); return j.value;
 }
@@ -189,7 +189,7 @@ async function eines() {
   }
   on = 'pantalla completa'; await boto('Pantalla completa'); await espera(1200); await mira('completa');
   notes[`pantalla completa ${prefix}`] = await executa(() => ({ navegador: !!document.fullscreenElement, full: Math.round(document.querySelector('.full').getBoundingClientRect().width), finestra: [innerWidth, innerHeight] }));
-  await prem('.tecla', 'B'); cal(/B$/.test(await text()), 'a pantalla completa no escriu'); await boto('Surt de la pantalla completa'); await espera(900); await mira('de-tornada', false);
+  await prem('.tecla', 'B'); cal(/B$/.test(await text()), 'a pantalla completa no escriu'); await boto('Surt de la pantalla completa'); await espera(900); await fins(() => !document.fullscreenElement, [], 5000).catch(() => {}); await mira('de-tornada', false);
   const queda = await executa(() => [document.fullscreenElement && 'el navegador', 'ple' in document.querySelector('.quadre').dataset && 'l’app'].filter(Boolean).join(' i ')); cal(!queda, `no surt de la pantalla completa: hi queda ${queda}`);
   await inici();
 }
@@ -269,7 +269,7 @@ const CAPACITATS = {
   chrome: () => ({ browserName: 'chrome', 'goog:chromeOptions': chromium() }), edge: () => ({ browserName: 'MicrosoftEdge', 'ms:edgeOptions': chromium() }),
   android: () => ({ browserName: 'chrome', 'goog:chromeOptions': { androidPackage: 'com.android.chrome', androidKeepAppDataDir: true, args: ['--no-first-run', '--disable-fre'] } }),
   firefox: () => ({ browserName: 'firefox', 'moz:firefoxOptions': { ...(E.NAVEGADOR && { binary: E.NAVEGADOR }), prefs: { 'intl.accept_languages': 'ca' } } }),
-  safari: () => ({ browserName: 'safari' }), ios: () => ({ browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceName': E.APARELL, ...(E.UDID && { 'safari:deviceUDID': E.UDID }) }),
+  safari: () => ({ browserName: 'safari' }), ios: () => ({}),
   playwright: () => ({}),
   webkit: () => ({ browserName: 'MiniBrowser', 'webkitgtk:browserOptions': { binary: E.NAVEGADOR ?? '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation'] } }),
 };
@@ -290,7 +290,7 @@ try {
   for (const m of mides) {
     prefix = `${m}-`;
     if (!MOBIL) { const [width, height] = m.split('x').map(Number); await wd('POST', '/window/rect', { x: 0, y: 0, width, height }); if (m !== mides[0]) tactil = false; }   // primer amb el dit i després amb el ratolí
-    else if (m === 'girada') { if (!E.GIRA) break; execSync(E.GIRA, { stdio: 'inherit' }); await espera(4000); }
+    else if (m === 'girada') { if (NAV === 'ios') await wd('POST', '/orientation', { orientation: 'LANDSCAPE' }); else if (!E.GIRA) break; else execSync(E.GIRA, { stdio: 'inherit' }); await espera(4000); }
     await obreApp(); if (m === mides[0]) { notes.agent = await executa(() => navigator.userAgent); }
     notes[`finestra ${m}`] = await executa(() => `${innerWidth}x${innerHeight} · ${devicePixelRatio}x · tocs ${navigator.maxTouchPoints}`);
     await neteja(); if (pertoca(finestres)) await prova(finestres);
