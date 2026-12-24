@@ -63,10 +63,10 @@ const fes = {
     // Les barres del Safari s'amaguen i tornen, i a pantalla completa no n'hi ha: per cada mida de la pàgina es mira un cop on comença.
     const clau = await executa(() => `${innerWidth}x${innerHeight} ${!!document.fullscreenElement}`);
     if (!origens[clau]) { await calibra(); origens[clau] = origen; } origen = origens[clau];
-    let x = 0, y = 0, baixat = false, ms = 0;
+    let x = 0, y = 0, baixat = false, ms = 0, inici = [0, 0];
     for (const a of c.actions[0].actions) {
-      if (a.type === 'pointerMove') { ({ x, y } = a); } else if (a.type === 'pointerDown') { baixat = true; ms = 0; } else if (a.type === 'pause' && baixat) ms += a.duration;
-      else if (a.type === 'pointerUp') { baixat = false; const p = { x: x + origen[0], y: y + origen[1] }; await (ms > 100 ? mobil('touchAndHold', { ...p, duration: ms / 1000 }) : mobil('tap', p)); }
+      if (a.type === 'pointerMove') { ({ x, y } = a); } else if (a.type === 'pointerDown') { baixat = true; ms = 0; inici = [x, y]; } else if (a.type === 'pause' && baixat) ms += a.duration;
+      else if (a.type === 'pointerUp') { baixat = false; const p = { x: x + origen[0], y: y + origen[1] }; await (x !== inici[0] || y !== inici[1] ? mobil('dragFromToForDuration', { fromX: inici[0] + origen[0], fromY: inici[1] + origen[1], toX: p.x, toY: p.y, duration: 0.1 }) : ms > 100 ? mobil('touchAndHold', { ...p, duration: ms / 1000 }) : mobil('tap', p)); }
     }
   },
 };

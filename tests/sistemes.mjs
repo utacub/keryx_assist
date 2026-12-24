@@ -2,7 +2,7 @@
 // Un sol guió per a tots els navegadors, amb el protocol WebDriver i sense cap biblioteca. El fa córrer `.github/workflows/sistemes.yml`.
 // Ús: npm run build:web && node tests/sistemes.mjs <chrome | edge | firefox | safari | ios | android | webkit | playwright>
 //   CONDUCTOR=<programa>  NAVEGADOR=<programa>  APARELL=<nom del simulador>  CAPTURES=<carpeta>  VEU=1 (baixa una veu i la fa parlar)
-//   PARTS=finestres,unPlafo,eines,premuda,senseConnexio,veu  MIDES=1180x820,820x1180  UA=<agent d'usuari>  ADB=<programa>  GIRA=<ordre que gira l'aparell>
+//   PARTS=finestres,unPlafo,eines,premuda,senseConnexio,veu  MIDES=1180x820,820x1180 (al mòbil, natural,girada)  UA=<agent d'usuari>  ADB=<programa>  GIRA=<ordre que gira l'aparell>
 import { spawn, execSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -108,6 +108,11 @@ async function toca(...punts) {
   const actions = punts.flatMap(([x, y, ms = 40]) => [{ type: 'pointerMove', duration: 0, origin: 'viewport', x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: ms }, { type: 'pointerUp', button: 0 }, { type: 'pause', duration: 40 }]);
   await wd('POST', '/actions', { actions: [{ type: 'pointer', id: tactil ? 'dit' : 'ratoli', parameters: { pointerType: tactil ? 'touch' : 'mouse' }, actions }] }); if (NAV === 'ios') await espera(250);   // l'iPad fa el clic una mica després d'aixecar el dit
 }
+/** Un dit que llisca pel plafó, com en un encercament. */
+async function llisca(x, y, dx, dy) {
+  const passos = Array.from({ length: 6 }, (_, i) => ({ type: 'pointerMove', duration: 50, origin: 'viewport', x: Math.round(x + dx * (i + 1) / 6), y: Math.round(y + dy * (i + 1) / 6) }));
+  await wd('POST', '/actions', { actions: [{ type: 'pointer', id: 'dit', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', duration: 0, origin: 'viewport', x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, ...passos, { type: 'pointerUp', button: 0 }] }] }); await espera(NAV === 'ios' ? 1200 : 300);
+}
 async function prem(sel, nom, ms) {
   let l = await fins((s, n) => T.quieta() && T.lloc(s, n), [sel, nom ?? undefined], 8000, `trobar ${sel} «${nom ?? ''}»`);
   // En desplaçar la pàgina, les barres del Safari del mòbil s'encongeixen i ho mouen tot: es toca quan ja és quiet.
@@ -197,6 +202,11 @@ async function eines() {
   }
   on = 'pantalla completa'; const mida = await executa(() => [innerWidth, innerHeight].join()); await boto('Pantalla completa'); await espera(1200); await mira('completa');
   notes[`pantalla completa ${prefix}`] = await executa(() => ({ navegador: !!document.fullscreenElement, full: Math.round(document.querySelector('.full').getBoundingClientRect().width), finestra: [innerWidth, innerHeight] }));
+  if (NAV === 'ios') cal(await executa(() => !document.fullscreenElement), 'demana la pantalla completa del Safari, que s’acaba en lliscar el dit avall');
+  if (tactil) {
+    const f = await executa(() => { const r = document.querySelector('.full').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 4, 0, r.height / 2]; }); await llisca(...f);
+    cal(await executa(() => 'ple' in document.querySelector('.quadre').dataset), 'lliscar el dit avall pel plafó fa sortir de la pantalla completa');
+  }
   await prem('.tecla', 'B'); cal(/B$/.test(await text()), 'a pantalla completa no escriu'); await boto('Surt de la pantalla completa'); await espera(900); await fins(() => !document.fullscreenElement, [], 5000).catch(() => {});
   await fins(m => [innerWidth, innerHeight].join() === m, [mida], 8000).catch(() => {}); await espera(300);   // les barres del navegador tornen a poc a poc i ho mouen tot
   await mira('de-tornada', false);
@@ -305,7 +315,7 @@ try {
   let r; for (let i = 0; ; i++) { try { r = await wd('POST', '/session', { capabilities: { alwaysMatch: CAPACITATS[NAV]() } }, 300_000); break; } catch (e) { console.log('sessió:', e.tot ?? e.message); if (i > 2) throw e; await espera(5000); } }
   sessio = `/session/${r.sessionId}`; notes.sistema = `${r.capabilities.browserName} ${r.capabilities.browserVersion} · ${r.capabilities.platformName ?? ''} ${r.capabilities['safari:platformVersion'] ?? ''} ${E.APARELL ?? ''}`; console.log(notes.sistema);
   await wd('POST', '/timeouts', { script: 60_000, pageLoad: 90_000 });
-  const mides = MOBIL ? ['natural', 'girada'] : (E.MIDES ?? '1180x820,820x1180').split(',');
+  const mides = (E.MIDES ?? (MOBIL ? 'natural,girada' : '1180x820,820x1180')).split(',');
   for (const m of mides) {
     prefix = `${m}-`;
     if (!MOBIL) { const [width, height] = m.split('x').map(Number); await wd('POST', '/window/rect', { x: 0, y: 0, width, height }); if (m !== mides[0]) tactil = false; }   // primer amb el dit i després amb el ratolí

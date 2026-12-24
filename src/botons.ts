@@ -1,5 +1,9 @@
 import type { NomIcona } from './dom';
+import { esApple } from './aparell';
 import { tr } from './idioma';
+
+/** A l'iPad i a l'iPhone, l'app no pot amagar les barres del navegador; instal·lada, no n'hi ha. */
+const ambBarres = (): boolean => esApple() && matchMedia('(display-mode: browser)').matches;
 
 /** Botons de fora del plafó que es poden mostrar o amagar. «Plafons» i «Ajustos» hi són sempre. */
 export type NomBoto = 'parla' | 'espai' | 'lletra' | 'paraula' | 'desfes' | 'refes' | 'mes' | 'mostra' | 'copia' | 'tot' | 'ple' | 'ajuda';
@@ -23,7 +27,7 @@ export const BOTONS: Record<NomBoto, Boto> = {
   mostra: { icona: 'eye', get nom() { return tr('Mostra el missatge en gran', 'Mostrar el mensaje en grande'); }, get curt() { return tr('Mostra', 'Mostrar'); }, visible: false },
   copia: { icona: 'copy', get nom() { return tr('Copia el missatge', 'Copiar el mensaje'); }, get curt() { return tr('Copia', 'Copiar'); }, visible: false },
   tot: { icona: 'trash-2', get nom() { return tr('Esborra-ho tot', 'Borrarlo todo'); }, get curt() { return tr('Tot', 'Todo'); }, visible: true },
-  ple: { icona: 'maximize', nom: 'Pantalla completa', curt: 'Pantalla', get nota() { return tr('Només es veu el plafó', 'Solo se ve el tablero'); }, visible: true },
+  ple: { icona: 'maximize', nom: 'Pantalla completa', curt: 'Pantalla', get nota() { return ambBarres() ? tr('Només es veu el plafó. Si instal·les l’app, tampoc no es veuen les barres del Safari', 'Solo se ve el tablero. Si instalas la app, tampoco se ven las barras de Safari') : tr('Només es veu el plafó', 'Solo se ve el tablero'); }, visible: true },
   ajuda: { icona: 'circle-question-mark', get nom() { return tr('Ajuda d’aquest plafó', 'Ayuda de este tablero'); }, get curt() { return tr('Ajuda', 'Ayuda'); }, visible: true },
 };
 export const NOMS_BOTONS = Object.keys(BOTONS) as NomBoto[];

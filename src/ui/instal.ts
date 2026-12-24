@@ -1,6 +1,7 @@
 /* Instal·lar l'app i saber què hi funciona sense connexió. Només surt a la versió web. */
 import { boto, h, icona, type NomIcona } from '../dom';
 import { ajustos } from '../ajustos';
+import { esApple } from '../aparell';
 import { actualitza, esWeb, instal, instala, quanCanviiInstal } from '../pwa';
 import { piper, quanCanviiLaVeu, refrescaVeus, veuLocal } from '../motor/parla';
 import { esPiper, nomVeu } from '../motor/veu';
@@ -16,7 +17,7 @@ const llengua = (): string => LLENGUES[ajustos.llengua].nom.toLowerCase();
 type Sistema = 'apple' | 'android' | 'windows' | 'mac' | 'chromebook';
 function sistema(): Sistema {
   const u = navigator.userAgent;
-  if (/iPhone|iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'apple';   // l'iPad es presenta com un Mac
+  if (esApple()) return 'apple';
   return /Android/.test(u) ? 'android' : /Macintosh/.test(u) ? 'mac' : /CrOS|Linux/.test(u) ? 'chromebook' : 'windows';
 }
 const PASSOS: Record<Sistema, () => HTMLElement> = {

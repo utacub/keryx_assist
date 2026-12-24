@@ -57,18 +57,18 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios]') || contains(github.event.head_commit.message, '[tot]')
     strategy:
       fail-fast: false
-      matrix: { include: [{ os: macos-26, aparell: iPad }, { os: macos-26, aparell: iPhone }, { os: macos-15, aparell: iPad }, { os: macos-15-intel, aparell: iPad }, { os: macos-15-intel, aparell: iPhone }] }
+      matrix: { include: [{ os: macos-26, aparell: iPad }, { os: macos-26, aparell: iPhone }, { os: macos-15, aparell: iPad }, { os: macos-15-intel, aparell: iPad, mides: natural }, { os: macos-15-intel, aparell: iPad, mides: girada, parts: 'finestres,unPlafo,eines' }, { os: macos-15-intel, aparell: iPhone }] }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: web, path: dist-web }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - env: { VEU: '1', TIPUS: '${{ matrix.aparell }}' }
+      - env: { VEU: '1', TIPUS: '${{ matrix.aparell }}', LLOCS: '${{ matrix.mides }}', TROSSOS: '${{ matrix.parts }}' }
         run: |
-          xcrun simctl list runtimes
+          xcrun simctl list runtimes; [ -n "$LLOCS" ] && export MIDES=$LLOCS; [ -n "$TROSSOS" ] && export PARTS=$TROSSOS
           LINIA=$(xcrun simctl list devices available | grep -E "^ +$TIPUS" | grep -vE 'mini|Pro|Plus|Max|Air|e \(' | tail -1); echo "$LINIA"
           ID=$(echo "$LINIA" | grep -oE '[0-9A-F-]{36}'); export UDID=$ID APARELL=$(echo "$LINIA" | sed -E 's/^ +//; s/ \([0-9A-F-]{36}\).*//')
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null; open -a Simulator; sleep 10
@@ -81,7 +81,7 @@ jobs:
           exit $CODI
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'captures-${{ matrix.os }}-${{ matrix.aparell }}', path: captures, retention-days: 3 }
+        with: { name: 'captures-${{ matrix.os }}-${{ matrix.aparell }}${{ matrix.mides }}', path: captures, retention-days: 3 }
 
   android:
     needs: munta
@@ -177,27 +177,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'captures-antics-${{ matrix.playwright }}', path: captures, retention-days: 3 }
-
-  diagipad:
-    needs: munta
-    if: contains(github.event.head_commit.message, '[diagipad]')
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26, macos-15-intel] } }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: web, path: dist-web }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: |
-          LINIA=$(xcrun simctl list devices available | grep -E "^ +iPad" | grep -vE 'mini|Pro|Plus|Max|Air' | tail -1); echo "$LINIA"
-          export UDID=$(echo "$LINIA" | grep -oE '[0-9A-F-]{36}') APARELL=iPad URL_INICI=http://localhost:4173/keryx_assist/
-          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null; open -a Simulator; sleep 10
-          npm install -g appium > /dev/null; appium driver install xcuitest
-          appium driver run xcuitest download-wda -- --outdir="$PWD/wda" --kind=sim --platform=ios
-          export WDA=$(find "$PWD/wda" -maxdepth 2 -name '*Runner.app' | head -1)
-          node tests/tmp/ipad2.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'captures-diagipad-${{ matrix.os }}', path: captures, retention-days: 3 }

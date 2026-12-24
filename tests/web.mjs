@@ -112,7 +112,12 @@ async function informacio() {
 }
 async function passosIpad() {
   const s = await servidor(), p = await obre(s, { mida: { width: 820, height: 1180 }, prepara: [() => Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 })], ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15' });
-  await pas(p, 'Instal·la').click(); cal((await p.locator('dialog h3').first().innerText()) === 'iPad i iPhone', 'a l’iPad no explica primer els passos de l’iPad');
+  await pas(p, 'Instal·la').click(); cal((await p.locator('dialog h3').first().innerText()) === 'iPad i iPhone', 'a l’iPad no explica primer els passos de l’iPad'); await p.keyboard.press('Escape');
+  // A l'iPad, la pantalla completa del Safari s'acaba en lliscar el dit avall i tapa la A: l'app no la demana i omple la finestra.
+  await p.evaluate(() => { window.demanada = 0; document.documentElement.requestFullscreen = () => { window.demanada++; return Promise.resolve(); }; });
+  await p.locator('.graella-plafons [data-plafo="plafo-aeiou"]').click(); await p.getByRole('button', { name: 'Pantalla completa', exact: true }).click(); await escriu(p, 'A');
+  const v = await p.evaluate(() => [window.demanada, 'ple' in document.querySelector('.quadre').dataset, document.querySelector('.full').getBoundingClientRect().width]); cal(v[0] === 0 && v[1] && v[2] === 820, `la pantalla completa a l’iPad: ${v}`);
+  await p.getByRole('button', { name: 'Surt de la pantalla completa' }).click(); await p.getByRole('button', { name: 'Ajustos' }).click(); cal((await p.locator('dialog').innerText()).includes('barres del Safari'), 'a l’iPad no explica com amagar les barres del Safari');
   await tancaTot(p, s);
 }
 
