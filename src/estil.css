@@ -181,9 +181,10 @@ button, select, input { font: inherit; color: inherit; }
 @container treball (min-aspect-ratio: 1/1) and (max-height: 500px) {
   .quadre:not([data-ple]) { --cols: 1; --gap: 6px; --banda: 44px; --w: min(.62 * var(--cw), (var(--ch) - 2 * var(--gap) - var(--dalt) - var(--baix)) * var(--rao));
     grid-template: 'taula dalt' minmax(var(--banda), 1fr) 'taula eines' auto / var(--w) minmax(0, 1fr); }
-  .quadre[data-mida='grans'] { --b: 64px; --ba: 52px; --icona: 22px; } .quadre[data-mida='grans'] .eina { font-size: 12.5px; gap: 1px; }
+  .quadre[data-mida='grans'] { --b: 58px; --ba: 52px; --icona: 22px; } .quadre[data-mida='grans'] .eina { font-size: 12px; gap: 1px; }
   .taula { align-self: center; }
-  .eines { flex-direction: row; } .eines .grup + .grup { flex: none; align-content: flex-end; max-width: calc(2 * var(--b) + var(--sep)); }
+  .eines { flex-flow: wrap; justify-content: center; gap: 0; background: var(--paper); border-radius: 14px; box-shadow: var(--ombra-1); }
+  .eines .grup { display: contents; }
   .missatge { padding: 3px 10px; } .missatge .buit { font-size: 15px; left: 14px; }
 }
 
@@ -318,6 +319,7 @@ progress::-webkit-progress-bar { background: var(--linia); } progress::-webkit-p
 @keyframes puja-avis { to { opacity: 0; translate: -50% -14px; scale: .97; } }
 .avis span { padding-right: 12px; } .avis button { min-height: 42px; padding: 0 20px; border: 0; border-radius: 21px; background: var(--llima); color: var(--fosc); font-weight: 700; cursor: pointer; transition: scale .35s var(--molla); } .avis button:active { scale: .95; }
 .avis.estret { flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 20px; font-size: 16px; line-height: 1.25; text-align: center; } .avis.estret .icona { display: none; } .avis.estret span { padding: 0; }
+.avis.baix { gap: 4px; padding: 6px 8px; border-radius: 14px; font-size: 14px; min-height: 0; } .avis.baix button { min-height: 38px; }
 
 /* La pantalla que marxa, mentre s'esvaeix. */
 #app { position: relative; z-index: 1; }

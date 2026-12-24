@@ -73,7 +73,12 @@ jobs:
           ID=$(echo "$LINIA" | grep -oE '[0-9A-F-]{36}'); export UDID=$ID APARELL=$(echo "$LINIA" | sed -E 's/^ +//; s/ \([0-9A-F-]{36}\).*//')
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null; open -a Simulator; sleep 10
           npm install -g appium > /dev/null; appium driver install xcuitest
-          node tests/sistemes.mjs ios
+          appium driver run xcuitest download-wda -- --outdir="$PWD/wda" --kind=sim --platform=ios || true
+          WDA=$(find "$PWD/wda" -maxdepth 2 -name '*Runner.app' | head -1); [ -n "$WDA" ] && export WDA; echo "agent ja muntat: ${WDA:-cap}"
+          CODI=0; URL_INICI=http://localhost:4173/keryx_assist/ node tests/sistemes.mjs ios || CODI=$?
+          # Si Safari s'ha tancat sol, aquí hi ha el perquè.
+          for f in $(find ~/Library/Logs/DiagnosticReports -name '*.ips' -newer tests/sistemes.mjs 2> /dev/null | head -8); do echo "== $f"; cp "$f" captures/; tail -n +2 "$f" | python3 -c 'import json, sys; d = json.load(sys.stdin); print(d.get("procName"), d.get("exception"), d.get("termination")); t = next((x for x in d.get("threads", []) if x.get("triggered")), {}); print([x.get("symbol") for x in t.get("frames", [])[:12]])' || true; done
+          exit $CODI
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'captures-${{ matrix.os }}-${{ matrix.aparell }}', path: captures, retention-days: 3 }
