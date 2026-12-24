@@ -23,7 +23,7 @@ El bloc obert és un 50 % més gran (`AUGMENT`, a `src/plafons/blocs.ts`). Tocar
 Als plafons amb codi només s'activen els codis, com en paper. Amb un temps de premuda (Ajustos), tocar només assenyala i cal
 mantenir premut: serveix per fer l'encercament amb el dit sobre la pantalla.
 
-Els botons de fora del plafó són petits i es poden triar, i fer més grans, als ajustos (`src/botons.ts`). La **pantalla completa** només deixa el plafó i una tecla per sortir-ne, que no tapa cap lletra.
+Els botons de fora del plafó són petits i es poden triar, i fer més grans, als ajustos (`src/botons.ts`). La **pantalla completa** només deixa el plafó i una tecla per sortir-ne, que no tapa cap lletra. A l'iPad i a l'iPhone omple la finestra però no demana la pantalla completa del Safari, perquè s'acaba en lliscar el dit avall i posa una creu a sobre de la A; amb l'app instal·lada no hi ha barres.
 
 ## Moviment
 

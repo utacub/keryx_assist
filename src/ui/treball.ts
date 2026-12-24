@@ -1,5 +1,6 @@
 import { boto, h, icona } from '../dom';
 import { ajustos, canvia, desaSessio, quanCanvii } from '../ajustos';
+import { esApple } from '../aparell';
 import { BOTONS, NOMS_BOTONS, type NomBoto } from '../botons';
 import { teTecla, type Plafo } from '../plafons';
 import * as S from '../motor/sessio';
@@ -59,8 +60,9 @@ export function treball(p: Plafo, text: string, surt: (text: string) => void): P
   function ple(si: boolean): void {
     if (si === 'ple' in quadre.dataset) return;
     // El navegador també amaga les seves barres, si pot. Si no pot, el plafó ocupa igualment tota la finestra.
-    if (si) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
-    else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    // A l'iPad no se li demana: el Safari hi posa una creu a sobre de la A, i lliscar el dit avall pel plafó, com en un encercament, en fa sortir.
+    if (si && !esApple()) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+    else if (!si && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     const abans = full.el.getBoundingClientRect();
     if (si) quadre.dataset.ple = ''; else delete quadre.dataset.ple;
     vola(full.el, abans); apareix(quadre.querySelectorAll(si ? '.surt-ple' : '.dalt, .eines'), 120);
