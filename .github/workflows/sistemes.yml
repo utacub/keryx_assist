@@ -91,8 +91,6 @@ jobs:
       matrix:
         include:
           - { nom: tauleta-14, imatge: 'system-images;android-34;google_apis;x86_64', aparell: pixel_tablet }
-          - { nom: tauleta-14b, imatge: 'system-images;android-34;google_apis;x86_64', aparell: pixel_tablet }
-          - { nom: tauleta-14c, imatge: 'system-images;android-34;google_apis;x86_64', aparell: pixel_tablet }
           - { nom: tauleta-16, imatge: 'system-images;android-36;google_apis_tablet;x86_64', aparell: pixel_tablet }
           - { nom: mobil-15, imatge: 'system-images;android-35;google_apis;x86_64', aparell: pixel_7 }
           - { nom: mobil-17, imatge: 'system-images;android-37.0;google_apis;x86_64', aparell: pixel_7 }

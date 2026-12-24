@@ -143,7 +143,9 @@ const obreApp = async () => { await wd('POST', '/url', { url: URL_APP }); await 
 async function neteja(ajustos = {}) { await executa(a => { localStorage.setItem('assist.ajustos', JSON.stringify(a)); sessionStorage.clear(); localStorage.removeItem('assist.sessio'); }, ajustos); await obreApp(); if (await executa(() => !!document.querySelector('.full'))) { await boto('Canvia de plafó'); await quieta(); } }
 async function plafo(id) {
   const nom = await executa(i => document.querySelector(`.graella-plafons [data-plafo="${i}"] strong`)?.textContent, id);
-  await prem(`.graella-plafons [data-plafo="${id}"]`); await fins(() => !!document.querySelector('.full'), [], 8000, `obrir ${id}`); await quieta();
+  // Si no s'obre, diu què n'ha arribat a la pàgina: així se sap si el toc s'ha perdut abans.
+  await executa(() => { window.tocs = []; window.escolta ??= (() => { for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'scroll']) addEventListener(t, e => window.tocs.push(`${t} ${Math.round(e.clientX ?? scrollX)},${Math.round(e.clientY ?? scrollY)} ${e.target?.closest?.('[data-plafo]')?.dataset.plafo ?? e.target?.nodeName}`), true); return true; })(); });
+  await prem(`.graella-plafons [data-plafo="${id}"]`); await fins(() => !!document.querySelector('.full'), [], 8000, `obrir ${id}`).catch(async e => { throw new Error(`${e.message} ${JSON.stringify(await executa(() => window.tocs))}`); }); await quieta();
   const titol = await executa(() => document.title); cal(titol.startsWith(`${nom} · `), `en tocar «${nom}» s’obre «${titol}»`);
 }
 const inici = async () => { await boto('Canvia de plafó'); await fins(() => !!document.querySelector('.titular'), [], 5000, 'tornar a l’inici'); await quieta(); };
@@ -237,6 +239,8 @@ async function premuda() {
 }
 async function finestres() {
   on = 'inici'; await mira('inici'); cal(await executa(() => document.querySelectorAll('.graella-plafons [data-plafo]').length === 11), 'no hi ha els onze plafons');
+  // La primera vegada, el Safari de l'iPhone ensenya un consell propi, i el primer toc només el tanca: es toca un lloc que no fa res.
+  if (NAV === 'ios') { await espera(2000); await prem('.titular'); await espera(1000); }
   await boto('Castellano'); await fins(() => document.documentElement.lang === 'es', [], 3000).catch(() => {}); cal(await executa(() => document.documentElement.lang === 'es' && document.querySelector('.idiomes [aria-pressed=true]').textContent.includes('ES')), 'no canvia al castellà'); await mira('inici-es'); await boto('Català');
   on = 'dit mantingut'; await prem('.graella-plafons [data-plafo="plafo-aeiou"]', null, 900); await espera(400);
   cal(await executa(() => String(getSelection()) === ''), 'mantenir el dit sobre una fitxa en selecciona el text'); if (await executa(() => !!document.querySelector('.full'))) await inici();
