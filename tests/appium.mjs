@@ -1,7 +1,7 @@
 // Perquè `sistemes.mjs` pugui tocar l'iPad i l'iPhone: el conductor de Safari no sap fer tocs als simuladors, i Appium sí (els fa el mateix sistema, amb XCTest).
 // Cal tenir engegat el simulador i `npm i -g appium && appium driver install xcuitest`. UDID=<identificador del simulador>
 // WDA=<WebDriverAgentRunner-Runner.app ja muntat> estalvia compilar-lo, que en una màquina lenta són vint minuts.
-import { spawn } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import { request } from 'node:http';
 import { setTimeout as espera } from 'node:timers/promises';
 
@@ -17,21 +17,33 @@ const crida = (metode, cami, cos) => new Promise((be, mal) => {
 const executa = (f, ...a) => crida('POST', '/execute/sync', { script: `return (${f}).apply(null, arguments)`, args: a });
 const mobil = (nom, args) => crida('POST', '/execute/sync', { script: `mobile: ${nom}`, args: [args] });
 /** On comença la pàgina dins de la pantalla: es toca un punt conegut i es mira on ha arribat. */
-async function calibra() {
+async function calibra(cops = 6) {
   const [w, h] = await executa(() => {
     const d = document.createElement('div'); d.id = 'calibra'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;touch-action:none'; window.punt = null;
     d.addEventListener('pointerdown', e => { window.punt = [e.clientX, e.clientY]; }); d.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); (document.querySelector('dialog[open]') ?? document.body).append(d); return [innerWidth, innerHeight];
   });
   try {
-    for (let i = 0; i < 6; i++) { await espera(1000); await mobil('tap', { x: Math.round(w / 2), y: Math.round(h / 2) }); await espera(700); const p = await executa(() => window.punt); if (p) { origen = [Math.round(w / 2) - p[0], Math.round(h / 2) - p[1]]; console.log(`la pàgina comença a ${origen.map(Math.round)}`); return; } }
+    for (let i = 0; i < cops; i++) { await espera(1000); await mobil('tap', { x: Math.round(w / 2), y: Math.round(h / 2) }); await espera(700); const p = await executa(() => window.punt); if (p) { origen = [Math.round(w / 2) - p[0], Math.round(h / 2) - p[1]]; console.log(`la pàgina comença a ${origen.map(Math.round)}`); return; } }
     throw new Error('els tocs no arriben a la pàgina');
   } finally { await executa(() => document.getElementById('calibra')?.remove()); }
+}
+/** A l'iPad virtual, Appium carrega la pàgina en una pestanya i Safari continua ensenyant la d'inici: els tocs hi anirien a parar. S'obre com ho fa el sistema, en una pestanya que sí que es veu, i s'hi canvia. */
+async function ensenya() {
+  for (let i = 1; i < 5; i++) {
+    execSync(`xcrun simctl openurl ${process.env.UDID} '${process.env.URL_INICI}?${i}'`); await espera(10_000);
+    for (const handle of (await crida('GET', '/window/handles')).reverse()) {
+      await crida('POST', '/window', { handle }); if (await executa(() => location.search) !== `?${i}`) continue;
+      try { await calibra(2); vista = true; return; } catch (e) { console.log(`  pestanya ${i}: ${e.message}`); }
+    }
+  }
+  throw new Error('la pàgina no es veu a la pantalla');
 }
 const fes = {
   'GET /status': () => crida('GET', '/status'),
   'POST /session': async () => {
     const r = await crida('POST', '/session', { capabilities: { alwaysMatch: { platformName: 'iOS', browserName: 'Safari', 'appium:automationName': 'XCUITest', 'appium:udid': process.env.UDID, ...(process.env.URL_INICI && { 'appium:safariInitialUrl': process.env.URL_INICI }), ...(process.env.WDA && { 'appium:usePreinstalledWDA': true, 'appium:prebuiltWDAPath': process.env.WDA }), 'appium:noReset': true, 'appium:newCommandTimeout': 900, 'appium:wdaLaunchTimeout': 900_000, 'appium:wdaConnectionTimeout': 900_000, 'appium:simulatorStartupTimeout': 600_000, 'appium:webviewConnectTimeout': 120_000, 'appium:webviewConnectRetries': 30 }, firstMatch: [{}] } });
-    sessio = `/session/${r.sessionId}`; console.log('contextos:', JSON.stringify(await mobil('getContexts', {}).catch(e => e.message)), '· finestres:', JSON.stringify(await crida('GET', '/window/handles').catch(e => e.message))); return { sessionId: r.sessionId, capabilities: { browserName: 'Safari', browserVersion: '', platformName: 'iOS', 'safari:platformVersion': r.capabilities.platformVersion ?? r.capabilities.sdkVersion } };
+    sessio = `/session/${r.sessionId}`; console.log('contextos:', JSON.stringify(await mobil('getContexts', {}).catch(e => e.message)), '· finestres:', JSON.stringify(await crida('GET', '/window/handles').catch(e => e.message))); if (/^iPad/.test(process.env.APARELL)) await ensenya();
+    return { sessionId: r.sessionId, capabilities: { browserName: 'Safari', browserVersion: '', platformName: 'iOS', 'safari:platformVersion': r.capabilities.platformVersion ?? r.capabilities.sdkVersion } };
   },
   'DELETE ': async () => { await crida('DELETE', ''); proces.kill(); },
   'POST /timeouts': c => crida('POST', '/timeouts', c),
@@ -42,7 +54,6 @@ const fes = {
       console.log('  el Safari del simulador s’ha tancat; es torna a obrir'); await crida('POST', '/context', { name: 'NATIVE_APP' }); await mobil('activateApp', { bundleId: 'com.apple.mobilesafari' }); await espera(8000);
       const web = (await crida('GET', '/contexts')).filter(x => x !== 'NATIVE_APP').at(-1); if (!web) throw e; await crida('POST', '/context', { name: web }); origen = null; await crida('POST', '/url', c);
     }
-    // En un iPad virtual, Safari pot carregar la pàgina i continuar ensenyant la d'inici fins que algú toca la pantalla.
     if (!vista) { await espera(3000); await calibra(); vista = true; }
   },
   'POST /orientation': async c => { await crida('POST', '/orientation', c); await espera(3000); origen = null; },
