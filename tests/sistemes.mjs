@@ -177,7 +177,9 @@ async function eines() {
   await prem('.tecla', 'Espai'); for (const t of 'SOL') await prem('.tecla', t); await boto('Esborra l’última paraula'); cal((await text()).trim() === 'HOLA', `en esborrar la paraula queda «${await text()}»`);
   // Tocar entremig del text hi porta el cursor.
   const lloc = await executa(() => { const n = document.querySelector('.missatge .cos').firstChild, r = document.createRange(); r.setStart(n, 1); r.setEnd(n, 2); const c = r.getBoundingClientRect(); return [c.left + 2, c.top + c.height / 2]; });
-  await toca(lloc); await prem('.tecla', 'X'); cal((await text()).trim() === 'HXOLA', `tocar el missatge no hi porta el cursor: «${await text()}»`); await boto('Desfés');
+  await executa(() => { window.clics = []; for (const t of ['pointerdown', 'pointercancel', 'click']) addEventListener(t, e => { const c = document.caretRangeFromPoint?.(e.clientX, e.clientY); window.clics.push([t, e.clientX, e.clientY, e.target.className, c?.startContainer.data ?? c?.startContainer.className, c?.startOffset]); }, true); });
+  await toca(lloc); await fins(() => window.clics.some(c => c[0] === 'click'), [], 3000).catch(() => {}); const clics = await executa(() => window.clics.splice(0));
+  await prem('.tecla', 'X'); cal((await text()).trim() === 'HXOLA', `tocar el missatge a ${lloc.map(Math.round)} no hi porta el cursor: «${await text()}» ${JSON.stringify(clics)}`); await boto('Desfés');
   await boto('Més lletres i signes'); await mira('lletres'); await tanca();
   await boto('Ajuda d’aquest plafó'); await mira('ajuda'); await tanca();
   await boto('Esborra-ho tot'); cal(await text() === '', 'la paperera no ho esborra tot'); await boto('Desfés', 40); cal((await text()).trim() === 'HOLA', 'la paperera no es pot desfer');
@@ -190,7 +192,8 @@ async function eines() {
   on = 'pantalla completa'; const mida = await executa(() => [innerWidth, innerHeight].join()); await boto('Pantalla completa'); await espera(1200); await mira('completa');
   notes[`pantalla completa ${prefix}`] = await executa(() => ({ navegador: !!document.fullscreenElement, full: Math.round(document.querySelector('.full').getBoundingClientRect().width), finestra: [innerWidth, innerHeight] }));
   await prem('.tecla', 'B'); cal(/B$/.test(await text()), 'a pantalla completa no escriu'); await boto('Surt de la pantalla completa'); await espera(900); await fins(() => !document.fullscreenElement, [], 5000).catch(() => {});
-  await fins(m => [innerWidth, innerHeight].join() === m, [mida], 8000).catch(() => {}); await espera(300);   // les barres del navegador tornen a poc a poc i ho mouen tot await mira('de-tornada', false);
+  await fins(m => [innerWidth, innerHeight].join() === m, [mida], 8000).catch(() => {}); await espera(300);   // les barres del navegador tornen a poc a poc i ho mouen tot
+  await mira('de-tornada', false);
   // El Safari 16.4 de Playwright no surt de la pantalla completa ni amb una pàgina de tres línies: allà només es mira què fa l'app.
   const queda = await executa(sol => [!sol && document.fullscreenElement && 'el navegador', 'ple' in document.querySelector('.quadre').dataset && 'l’app'].filter(Boolean).join(' i '), NAV === 'playwright'); cal(!queda, `no surt de la pantalla completa: hi queda ${queda}`);
   await inici();
@@ -199,10 +202,12 @@ async function premuda() {
   on = 'temps de premuda'; await neteja({ premuda: 600 }); await plafo('plafo-aeiou');
   const l = await executa(() => T.lloc('.tecla', 'B'));
   // Una màquina molt carregada pot allargar un toc de 150 ms més enllà dels 600: es mira quant ha durat de debò i, si no ha estat curt, es repeteix.
-  await executa(() => { window.dits = []; let d = 0; addEventListener('pointerdown', e => { d = e.timeStamp; }, true); addEventListener('pointerup', e => { window.dits.push(Math.round(e.timeStamp - d)); }, true); });
-  let dura = 0; for (let i = 0; i < 6; i++) {
-    await toca([l.x, l.y, 150]); await espera(150); dura = await fins(() => window.dits.pop(), [], 3000, 'aixecar el dit'); if (dura < 550) break;
-    console.log(`  un toc de 150 ms n'ha durat ${dura}`); if (await text()) await boto('Desfés');
+  await executa(() => { window.dits = []; for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'contextmenu']) addEventListener(t, e => { window.dits.push([t, Math.round(performance.now()), Math.round(e.timeStamp)]); }, true); });
+  let dura = Infinity; for (let i = 0; i < 6; i++) {
+    await toca([l.x, l.y, 150]); await fins(() => /up|cancel/.test(window.dits.at(-1)), [], 3000, 'aixecar el dit').catch(() => {});
+    const d = await executa(() => window.dits.splice(0)); dura = d.at(-1)?.[0] === 'pointerup' ? d.at(-1)[1] - d[0][1] : Infinity; console.log(`  toc curt: ${JSON.stringify(d)}`);
+    if (dura < 550) break;
+    if (await text()) { await boto('Desfés'); await executa(() => { window.dits = []; }); }
   }
   cal(dura < 550 && await text() === '', `un toc curt, de ${dura} ms, ha escrit «${await text()}»`);
   await toca([l.x, l.y, 1100]); cal(await text() === 'B', `mantenir premut escriu «${await text()}»`);
