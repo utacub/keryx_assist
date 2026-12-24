@@ -275,7 +275,8 @@ async function veu() {
   if (!E.VEU) return;
   on = 'veu descarregada'; await neteja({ llengua: 'ca' });
   await executa(() => {
-    window.sons = []; const f = AudioBufferSourceNode.prototype.start;
+    window.sons = []; window.motors = []; const f = AudioBufferSourceNode.prototype.start, g = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = function () { const t = performance.now(), x = [this.state]; window.motors.push(x); const fi = c => () => x.push(`${c} ${this.state} ${Math.round(performance.now() - t)} ms`), r = g.apply(this); r.then(fi('sí'), fi('no')); return r; };
     AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer.getChannelData(0); let n = 0; for (const x of d) n += x * x; const s = { seg: this.buffer.duration, fort: Math.sqrt(n / d.length), acabat: false, estat: this.context.state }; window.sons.push(s); this.addEventListener('ended', () => { s.acabat = true; }); return f.apply(this, a); };
   });
   await boto('Ajustos'); await prem('.fila', 'Veus per descarregar…').catch(async () => { notes.files = await executa(() => [...document.querySelectorAll('dialog .fila')].map(e => T.nom(e))); throw new Error('no hi ha la fila de les veus per descarregar'); });
@@ -287,7 +288,7 @@ async function veu() {
     const r = await fins(() => window.sons.length ? 'sona' : document.querySelector('.avis')?.textContent, [], 90_000, 'sentir la veu descarregada');
     // Una màquina de proves pot no tenir cap sortida de so. Firefox ho nota, i l'app ho ha de dir.
     if (NAV === 'firefox' && process.platform === 'win32' && r.includes('No s’ha pogut reproduir')) { notes.so = `sense sortida de so: «${r}»`; return; }
-    cal(r === 'sona', `en lloc de sonar, avisa: ${r}`); notes.primeraVeu = `${((Date.now() - t1) / 1000).toFixed(1)} s`;
+    cal(r === 'sona', `en lloc de sonar, avisa: ${r.trim()} · represes del so: ${JSON.stringify(await executa(() => window.motors))}`); notes.primeraVeu = `${((Date.now() - t1) / 1000).toFixed(1)} s`;
     await fins(() => window.sons[0].acabat, [], 20_000, 'acabar de sentir la veu descarregada').catch(e => cal(false, e.message));
     const [s] = await executa(() => window.sons); notes.so = s; cal(s.seg > .3 && s.fort > .01, `el so no és bo: ${JSON.stringify(s)}`);
   } finally { viu = true; }
