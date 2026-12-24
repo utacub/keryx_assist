@@ -172,3 +172,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'captures-antics-${{ matrix.playwright }}', path: captures, retention-days: 3 }
+
+  diagmac:
+    needs: munta
+    if: contains(github.event.head_commit.message, '[diagmac]')
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: dist-web }
+      - run: sudo safaridriver --enable; node tests/tmp/mac.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'captures-diag-${{ matrix.os }}', path: captures, retention-days: 3 }
