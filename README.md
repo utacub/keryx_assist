@@ -6,7 +6,7 @@ l'interlocutor toca la tauleta i el missatge s'escriu a dalt, en lloc d'apuntar-
 
 L'app no té cap mètode d'accés: tot ho toca sempre l'interlocutor, que no té dificultats motrius.
 
-Prototip 0.7, en català i en castellà: els 11 plafons de lletres pensats per a l'encercament o per a la mirada. El plafó QWERTY no hi és perquè és
+Prototip 0.8, en català i en castellà: els 11 plafons de lletres pensats per a l'encercament o per a la mirada. El plafó QWERTY no hi és perquè és
 d'indicació directa, i els de frases i el Speakbook s'han descartat.
 
 ## Què fa tocar el plafó
@@ -101,6 +101,29 @@ sh tools/publica.sh                                        # munta la versió we
 
 La web surt de la branca `web`: a GitHub, Settings → Pages → Deploy from a branch → `web`, `/ (root)`. L'adreça és
 https://utacub.github.io/keryx_assist/. Treballar a `main` no la canvia.
+
+## Sistemes i navegadors
+
+`tests/sistemes.mjs` obre la versió web i toca tota l'app (els 11 plafons, els botons, les finestres, el temps de premuda, sense
+connexió, l'actualització i les veus) als navegadors de debò, en horitzontal i en vertical. Un sol guió parla amb tots amb el protocol
+WebDriver, sense cap biblioteca; `tests/appium.mjs` i `tests/playwright.mjs` hi fan de pont on cal. `tests/installa.mjs` instal·la l'app
+al sistema, la tanca i l'obre sense connexió.
+
+Es fa córrer a mà, a GitHub: Actions → «Prova als sistemes» → Run workflow (`.github/workflows/sistemes.yml`). Desa una imatge de cada
+pantalla. No es fa sola en cada canvi: triga i ocupa moltes màquines.
+
+| Sistema | Navegadors | Com es prova |
+|---|---|---|
+| Windows 11 i Server 2022 | Edge, Chrome, Firefox; app instal·lada amb Edge i Chrome | Màquines Windows |
+| macOS | Safari | Màquines Mac |
+| iPadOS i iOS | Safari | Simuladors d'Apple, amb els tocs del sistema (Appium) |
+| Android 14, 15 i 16 | Chrome | Tauletes i mòbils virtuals |
+| ChromeOS | Chrome | El Chrome de Linux amb la pantalla tàctil, l'agent i les mides d'un Chromebook: no n'hi ha cap de virtual |
+| Linux | Chrome, Edge, Firefox, WebKitGTK; app instal·lada amb Chrome i Edge | Ubuntu |
+
+Navegadors més antics amb què s'ha provat: Chrome 104 (2022) i el motor de Safari 15.4 (2022), el dels iPads que ja no s'actualitzen. Els que no
+entenen les consultes de contenidor (`@container`) reben les mateixes regles com a consultes de pantalla: les afegeix `vite.config.ts` en
+muntar l'app. Si el navegador és encara més antic i l'app no arrenca, `index.html` ho diu en lloc de deixar la pantalla en blanc.
 
 ## Català i castellà
 

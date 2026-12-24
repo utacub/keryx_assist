@@ -13,10 +13,11 @@ export function audio(): AudioContext | null {
   return ctx;
 }
 
-/** Safari també l'atura després d'una trucada o en segon pla. */
+/** Safari també l'atura després d'una trucada o en segon pla. Si el dispositiu no té cap sortida de so, Firefox no l'engega
+    mai ni ho diu: passats uns segons, es deixa córrer. */
 export async function audioLlest(): Promise<AudioContext | null> {
   const c = audio();
-  if (c && c.state !== 'running') await c.resume().catch(() => {});
+  if (c && c.state !== 'running') await Promise.race([c.resume().catch(() => {}), new Promise(fi => setTimeout(fi, 5000))]);
   return c;
 }
 

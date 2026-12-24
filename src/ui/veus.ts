@@ -187,6 +187,7 @@ const dialegSistema = (): HTMLDialogElement => dialeg(tr(`Veus del sistema · ${
   seccio(tr('iPad, iPhone i Mac', 'iPad, iPhone y Mac'), h('p', {}, tr('Configuració → Accessibilitat → Contingut llegit / Lectura i veu → Veus.', 'Ajustes → Accesibilidad → Contenido leído / Lectura y voz → Voces.'))),
   seccio('Android', h('p', {}, tr('Configuració → Accessibilitat → Sortida de text a veu. Tria el motor, l’idioma i les dades de veu disponibles.', 'Ajustes → Accesibilidad → Salida de texto a voz. Elige el motor, el idioma y los datos de voz disponibles.'))),
   seccio('Windows', h('p', {}, tr('Configuració → Hora i idioma → Veu → Afegeix veus.', 'Configuración → Hora e idioma → Voz → Agregar voces.'))),
+  seccio('Chromebook', h('p', {}, tr('Configuració → Accessibilitat → Text a parla → Configuració de la veu de text a parla.', 'Configuración → Accesibilidad → Conversión de texto a voz → Ajustes de voz de conversión de texto a voz.'))),
   nota(tr('Els noms dels menús i les veus disponibles poden variar segons la versió del sistema i el navegador. No tots els sistemes ofereixen les sis llengües.', 'Los nombres de los menús y las voces disponibles pueden variar según la versión del sistema y el navegador. No todos los sistemas ofrecen los seis idiomas.')),
   ajustos.llengua === 'gl' && notaGallec());
 

@@ -11,6 +11,7 @@ import { inici } from './ui/inici';
 import { treball, type Pantalla } from './ui/treball';
 
 if (!esWeb) for (const [rel, href] of [['icon', icona], ['apple-touch-icon', iconaApple]] as const) document.head.append(Object.assign(document.createElement('link'), { rel, href }));
+document.getElementById('antic')?.remove(); // l'app s'ha engegat: no cal l'avís de navegador massa antic
 desbloquejaAudio(); desbloquejaVeu();
 const arrel = document.getElementById('app')!;
 let ara: Pantalla | null = null;

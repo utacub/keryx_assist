@@ -224,6 +224,10 @@ async function mida([w, h], [id, aj]) {
   const xoc = []; r.v.forEach((a, i) => r.v.slice(i + 1).forEach(c => { if (Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 1 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 1) xoc.push(`${a.n} / ${c.n}`); })); cal(!xoc.length, `${nom}: se sobreposen: ${xoc}`);
   const f = r.v.find(c => c.n === 'plafó'), possible = Math.min(w, h * 841.89 / 595.28);
   const minim = aj.mida === 'grans' ? 0.7 : Math.max(w, h) < 900 ? 0.88 : 0.86; cal(f.w / possible > minim, `${nom}: el plafó només fa el ${(f.w / possible * 100).toFixed(0)} % del que hi cabria`);
+  // L'avís no tapa ni el plafó ni cap botó.
+  await p.getByRole('button', { name: 'Esborra-ho tot' }).click(); await p.waitForTimeout(500);
+  const tapa = await p.evaluate(() => { const q = document.querySelector('.avis'), a = q.getBoundingClientRect(); return [...document.querySelectorAll('.treball button:not(.tecla), .full')].filter(e => { const c = e.getBoundingClientRect(); return Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1; }).map(e => e.getAttribute('aria-label') ?? e.className).concat(q.scrollWidth > q.clientWidth + 1 ? 'el seu text' : []); });
+  cal(!tapa.length, `${nom}: l’avís tapa ${tapa}`);
   await p.context().close();
 }
 

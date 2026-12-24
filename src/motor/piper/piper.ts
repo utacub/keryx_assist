@@ -140,7 +140,9 @@ export class Piper {
     const llest = audioLlest();                // dins del toc: si no, Safari no el deixa sonar
     this.estat('prepara');
     void (async () => {
-      const ctx = (await llest)!, prepara = (i: number): Promise<AudioBuffer | null> | null => { const p = parts[i] === undefined ? null : this.so(parts[i]!, v, o.velocitat); p?.catch(() => {}); return p; };
+      const ctx = (await llest)!; if (!viu()) return;
+      if (ctx.state !== 'running') throw new Error('el dispositiu no deixa sonar res');
+      const prepara = (i: number): Promise<AudioBuffer | null> | null => { const p = parts[i] === undefined ? null : this.so(parts[i]!, v, o.velocitat); p?.catch(() => {}); return p; };
       for (let i = 0, ara = prepara(0); ara && viu(); i++) {
         const b = await ara; if (!viu()) return;
         ara = prepara(i + 1);                  // el tros següent es prepara mentre sona aquest
