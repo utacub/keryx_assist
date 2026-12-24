@@ -198,7 +198,13 @@ async function eines() {
 async function premuda() {
   on = 'temps de premuda'; await neteja({ premuda: 600 }); await plafo('plafo-aeiou');
   const l = await executa(() => T.lloc('.tecla', 'B'));
-  await toca([l.x, l.y, 150]); await espera(150); cal(await text() === '', 'un toc curt ha escrit');
+  // Una màquina molt carregada pot allargar un toc de 150 ms més enllà dels 600: es mira quant ha durat de debò i, si no ha estat curt, es repeteix.
+  await executa(() => { window.dits = []; let d = 0; addEventListener('pointerdown', e => { d = e.timeStamp; }, true); addEventListener('pointerup', e => { window.dits.push(Math.round(e.timeStamp - d)); }, true); });
+  let dura = 0; for (let i = 0; i < 6; i++) {
+    await toca([l.x, l.y, 150]); await espera(150); dura = await fins(() => window.dits.pop(), [], 3000, 'aixecar el dit'); if (dura < 550) break;
+    console.log(`  un toc de 150 ms n'ha durat ${dura}`); if (await text()) await boto('Desfés');
+  }
+  cal(dura < 550 && await text() === '', `un toc curt, de ${dura} ms, ha escrit «${await text()}»`);
   await toca([l.x, l.y, 1100]); cal(await text() === 'B', `mantenir premut escriu «${await text()}»`);
   await toca([l.x, l.y, 1900]); cal(await text() === 'BB', `mantenir més temps escriu «${await text()}»`);
   cal(await executa(() => String(getSelection()) === '' && !!document.querySelector('.full')), 'mantenir premut selecciona text'); await foto(`${prefix}premuda`);
