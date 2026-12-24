@@ -190,3 +190,22 @@ describe('temps de premuda', () => {
   });
   it('un segon dit anul·la el toc', () => { const b = banc(800); b.pr.baixa(1, 5); b.pr.baixa(2, 9); b.passaElTemps(); b.pr.puja(1); b.pr.puja(2); expect(b.fets).toEqual(['assenyala 5', 'compta 5', 'atura']); });
 });
+
+describe('context d’àudio', () => {
+  it('si no engega mai, el llença i el toc següent en fa un de nou', async () => {
+    vi.useFakeTimers();
+    const fets: { state: string; tancat: boolean }[] = [], oients: Record<string, () => void> = {};
+    vi.stubGlobal('AudioContext', class {
+      state = 'suspended'; tancat = false; n = fets.push(this);
+      resume(): Promise<void> { return this.n === 1 ? new Promise(() => {}) : Promise.resolve().then(() => { this.state = 'running'; }); }
+      close(): Promise<void> { this.tancat = true; return Promise.resolve(); }
+    });
+    vi.stubGlobal('addEventListener', (t: string, f: () => void) => { oients[t] = f; }); vi.stubGlobal('document', { addEventListener() {} });
+    const { audioLlest, desbloquejaAudio } = await import('../src/motor/audio'); desbloquejaAudio();
+    const primer = audioLlest(); await vi.advanceTimersByTimeAsync(5000);
+    expect((await primer)?.state).toBe('suspended'); expect(fets).toHaveLength(1); expect(fets[0]!.tancat).toBe(true);
+    oients['pointerup']!(); expect(fets).toHaveLength(2);
+    expect((await audioLlest())?.state).toBe('running'); expect(fets).toHaveLength(2);
+    vi.unstubAllGlobals(); vi.useRealTimers();
+  });
+});
