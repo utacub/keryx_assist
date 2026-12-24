@@ -1,4 +1,5 @@
-# Obre i toca tota l'app als sistemes de debò. Es fa córrer a mà: Actions → «Prova als sistemes» → Run workflow.
+# Obre i toca tota l'app als sistemes de debò. Es fa córrer a mà (Actions → «Prova als sistemes» → Run workflow) o pujant un canvi a la branca
+# `proves-sistemes`, amb els sistemes que calguin al missatge: [windows] [mac] [ios] [android] [linux] [installa] [antics] o [tot].
 name: Prova als sistemes
 on:
   workflow_dispatch:
