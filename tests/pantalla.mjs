@@ -207,7 +207,7 @@ async function eines() {
 }
 
 /* Mides: tot hi cap, res no se sobreposa, els botons es poden tocar i el plafó és gran. */
-const MIDES = [[1180, 820], [1366, 1024], [1024, 768], [1280, 800], [1180, 700], [1024, 600], [820, 1180], [768, 1024], [800, 1280], [720, 900], [390, 844], [360, 740], [844, 390]];
+const MIDES = [[1180, 820], [1366, 1024], [1024, 768], [1280, 800], [1180, 700], [1024, 600], [820, 1180], [768, 1024], [800, 1280], [720, 900], [390, 844], [360, 740], [844, 390], /* iPhone SE i iPhone 17, amb les barres del Safari */ [375, 549], [667, 311], [750, 338]];
 const TOTS = Object.fromEntries(['parla', 'espai', 'lletra', 'paraula', 'desfes', 'refes', 'mes', 'mostra', 'copia', 'tot', 'ajuda'].map(n => [n, true]));
 const CASOS = [['plafo-aeiou', {}], ['etran-codi-color', { mida: 'petits', botons: TOTS }], ['etran-codi-numeric', { mida: 'mitjans', botons: TOTS }], ['etran-per-passos', { mida: 'grans', botons: TOTS }]];
 async function mida([w, h], [id, aj]) {

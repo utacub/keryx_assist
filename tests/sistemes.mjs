@@ -109,7 +109,9 @@ async function toca(...punts) {
   await wd('POST', '/actions', { actions: [{ type: 'pointer', id: tactil ? 'dit' : 'ratoli', parameters: { pointerType: tactil ? 'touch' : 'mouse' }, actions }] }); if (NAV === 'ios') await espera(250);   // l'iPad fa el clic una mica després d'aixecar el dit
 }
 async function prem(sel, nom, ms) {
-  const l = await fins((s, n) => T.quieta() && T.lloc(s, n), [sel, nom ?? undefined], 8000, `trobar ${sel} «${nom ?? ''}»`);
+  let l = await fins((s, n) => T.quieta() && T.lloc(s, n), [sel, nom ?? undefined], 8000, `trobar ${sel} «${nom ?? ''}»`);
+  // En desplaçar la pàgina, les barres del Safari del mòbil s'encongeixen i ho mouen tot: es toca quan ja és quiet.
+  if (NAV === 'ios') for (let i = 0; i < 12; i++) { const abans = l; await espera(250); l = await executa((s, n) => T.lloc(s, n), sel, nom ?? undefined) ?? l; if (Math.abs(l.x - abans.x) + Math.abs(l.y - abans.y) < 1) break; }
   cal(!l.tapat, `«${nom ?? sel}» és tapat per ${l.tapat}`); await toca([l.x, l.y, ms]);
 }
 const boto = (nom, ms) => prem('button', nom, ms);
@@ -130,7 +132,11 @@ async function tanca() { await boto('Tanca'); await fins(() => !document.querySe
 async function recarrega(f, a, massa, que) { await executa(() => { window.vella = true; setTimeout(() => location.reload(), 30); }); await fins(() => !!window.T && !window.vella, [], massa, que); await fins(f, a, massa, que); }
 const obreApp = async () => { await wd('POST', '/url', { url: URL_APP }); await fins(() => !!window.T && !!document.querySelector('.titular, .full'), [], 40_000, 'que s’obri l’app'); };
 async function neteja(ajustos = {}) { await executa(a => { localStorage.setItem('assist.ajustos', JSON.stringify(a)); sessionStorage.clear(); localStorage.removeItem('assist.sessio'); }, ajustos); await obreApp(); if (await executa(() => !!document.querySelector('.full'))) { await boto('Canvia de plafó'); await quieta(); } }
-async function plafo(id) { await prem(`.graella-plafons [data-plafo="${id}"]`); await fins(() => !!document.querySelector('.full'), [], 8000, `obrir ${id}`); await quieta(); }
+async function plafo(id) {
+  const nom = await executa(i => document.querySelector(`.graella-plafons [data-plafo="${i}"] strong`)?.textContent, id);
+  await prem(`.graella-plafons [data-plafo="${id}"]`); await fins(() => !!document.querySelector('.full'), [], 8000, `obrir ${id}`); await quieta();
+  const titol = await executa(() => document.title); cal(titol.startsWith(`${nom} · `), `en tocar «${nom}» s’obre «${titol}»`);
+}
 const inici = async () => { await boto('Canvia de plafó'); await fins(() => !!document.querySelector('.titular'), [], 5000, 'tornar a l’inici'); await quieta(); };
 const NOM = { ESPAI: 'Espai', ERROR: 'Error, esborra l’última lletra' };
 
@@ -217,7 +223,7 @@ async function premuda() {
 }
 async function finestres() {
   on = 'inici'; await mira('inici'); cal(await executa(() => document.querySelectorAll('.graella-plafons [data-plafo]').length === 11), 'no hi ha els onze plafons');
-  await boto('Castellano'); cal(await executa(() => document.documentElement.lang === 'es' && document.querySelector('.idiomes [aria-pressed=true]').textContent.includes('ES')), 'no canvia al castellà'); await mira('inici-es'); await boto('Català');
+  await boto('Castellano'); await fins(() => document.documentElement.lang === 'es', [], 3000).catch(() => {}); cal(await executa(() => document.documentElement.lang === 'es' && document.querySelector('.idiomes [aria-pressed=true]').textContent.includes('ES')), 'no canvia al castellà'); await mira('inici-es'); await boto('Català');
   on = 'dit mantingut'; await prem('.graella-plafons [data-plafo="plafo-aeiou"]', null, 900); await espera(400);
   cal(await executa(() => String(getSelection()) === ''), 'mantenir el dit sobre una fitxa en selecciona el text'); if (await executa(() => !!document.querySelector('.full'))) await inici();
   on = 'informació'; await boto('Informació de Keryx Assist'); await mira('informacio'); await executa(() => document.querySelector('.institucions').scrollIntoView({ block: 'center' })); await foto(`${prefix}informacio-logos`); await tanca();
