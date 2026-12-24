@@ -5,7 +5,7 @@ import { execSync, spawn } from 'node:child_process';
 import { request } from 'node:http';
 import { setTimeout as espera } from 'node:timers/promises';
 
-const PORT = 4723; let sessio = '', origen = null, vista = false;
+const PORT = 4723; let sessio = '', origen = null, vista = false; const origens = {};
 const proces = spawn('appium', ['--port', String(PORT), '--log-level', 'error:warn'], { stdio: ['ignore', 'inherit', 'inherit'] });
 /** Amb `fetch` no es pot esperar més de cinc minuts, i el primer cop triga més. */
 const crida = (metode, cami, cos) => new Promise((be, mal) => {
@@ -52,15 +52,17 @@ const fes = {
     try { await crida('POST', '/url', c); } catch (e) {
       if (!/appIdKey|not running|not connected/i.test(e.message)) throw e;
       console.log('  el Safari del simulador s’ha tancat; es torna a obrir'); await crida('POST', '/context', { name: 'NATIVE_APP' }); await mobil('activateApp', { bundleId: 'com.apple.mobilesafari' }); await espera(8000);
-      const web = (await crida('GET', '/contexts')).filter(x => x !== 'NATIVE_APP').at(-1); if (!web) throw e; await crida('POST', '/context', { name: web }); origen = null; await crida('POST', '/url', c);
+      const web = (await crida('GET', '/contexts')).filter(x => x !== 'NATIVE_APP').at(-1); if (!web) throw e; await crida('POST', '/context', { name: web }); await crida('POST', '/url', c);
     }
     if (!vista) { await espera(3000); await calibra(); vista = true; }
   },
-  'POST /orientation': async c => { await crida('POST', '/orientation', c); await espera(3000); origen = null; },
+  'POST /orientation': async c => { await crida('POST', '/orientation', c); await espera(3000); },
   'POST /execute/sync': c => crida('POST', '/execute/sync', c),
   'POST /execute/async': c => crida('POST', '/execute/async', c),
   'POST /actions': async c => {
-    if (!origen) await calibra();
+    // Les barres del Safari s'amaguen i tornen, i a pantalla completa no n'hi ha: per cada mida de la pàgina es mira un cop on comença.
+    const clau = await executa(() => `${innerWidth}x${innerHeight} ${!!document.fullscreenElement}`);
+    if (!origens[clau]) { await calibra(); origens[clau] = origen; } origen = origens[clau];
     let x = 0, y = 0, baixat = false, ms = 0;
     for (const a of c.actions[0].actions) {
       if (a.type === 'pointerMove') { ({ x, y } = a); } else if (a.type === 'pointerDown') { baixat = true; ms = 0; } else if (a.type === 'pause' && baixat) ms += a.duration;

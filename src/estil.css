@@ -84,7 +84,8 @@ button, select, input { font: inherit; color: inherit; }
 /* ── Pantalla de treball ──
    El plafó té tot l'espai que hi cap. Els botons són només per a l'interlocutor: per defecte, petits i a un costat.
    --b: mida del botó; --cols: columnes de botons; --w: amplada del full A4. */
-.treball { height: 100%; container: treball / size; }
+/* Fixa a la finestra: a l'iPad ajagut, si la pàgina venia desplaçada de l'inici, el Safari la deixava 20 punts amunt i tallava el missatge. */
+.treball { position: fixed; inset: 0; container: treball / size; }
 /* Mida de l'espai que hi ha. Els navegadors d'abans del 2023 no saben mesurar un contenidor: allà es mesura la finestra, que ocupa el mateix.
    Les regles `@container` d'aquest full les repeteix per a ells vite.config.ts. */
 .quadre { --cw: 100vw; --ch: 100vh; }
