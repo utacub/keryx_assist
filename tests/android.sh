@@ -7,6 +7,8 @@ yes | "$EINES/sdkmanager" --install "$IMATGE" emulator platform-tools > /dev/nul
 echo no | "$EINES/avdmanager" create avd -n prova -k "$IMATGE" -d "$APARELL" --force > /dev/null
 emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 6144 -cores 4 > /tmp/emulador.log 2>&1 &
 timeout 420 adb wait-for-device; for _ in $(seq 200); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+# A l'Android 17 virtual, el sistema gràfic peta en mirar els colors de sota la barra de gestos: amb els tres botons de sempre, no.
+[[ "$IMATGE" != *android-37* ]] || { for _ in $(seq 40); do adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton 2>/dev/null && break; sleep 2; done; }
 # Un Android nou encara engega (i de vegades reinicia) serveis una estona: no se segueix fins que tots responen deu vegades seguides.
 BE=0; for _ in $(seq 100); do
   if [ "$(for s in package window input activity; do adb shell service check $s 2>/dev/null; done | grep -c ': found')" = 4 ] && adb shell pm path com.android.chrome 2>/dev/null | grep -q package; then BE=$((BE + 1)); else BE=0; fi

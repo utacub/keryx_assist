@@ -1,7 +1,7 @@
 // Instal·la la versió web de debò, tanca el navegador i obre l'app per la seva icona amb el servidor aturat. Chrome o Edge, a Windows, Mac i Linux.
 // Ús: npm run build:web && node tests/installa.mjs <programa del navegador> [carpeta de captures]
 import { chromium } from 'playwright-core';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
@@ -27,10 +27,14 @@ const c = await chromium.launchPersistentContext(perfil, { executablePath: naveg
 const p = c.pages()[0]; await p.goto(url); await p.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated');
 const cdp = await c.newCDPSession(p); await cdp.send('PWA.install', { manifestId: url }); await cdp.send('PWA.changeAppUserSettings', { manifestId: url, displayMode: 'standalone' }); await espera(3000);
 await Promise.race([cdp.send('Browser.close').catch(() => {}), espera(5000)]); await espera(2500);
+// A Windows, Edge pot quedar engegat al fons, i llavors l'app s'obriria dins d'aquell procés, on no es pot mirar: s'acaba de tancar el d'aquest perfil.
+const meus = acaba => process.platform !== 'win32' ? '' : execFileSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*${perfil.split(/[\\/]/).pop()}*' -and $_.Name -ne 'powershell.exe' } | ForEach-Object { "$($_.Name) $($_.ProcessId) $("$($_.CommandLine)".Substring(0, [Math]::Min(160, "$($_.CommandLine)".Length)))"; ${acaba ? 'Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue' : ''} }`], { encoding: 'utf8' }).trim();
+{ const m = meus(true); if (m) console.log(`encara en marxa després de tancar:\n${m}`); await espera(1500); }
 
 viu = false; s.closeAllConnections();
 const proces = spawn(navegador, [`--user-data-dir=${perfil}`, `--app-id=${app}`, `--remote-debugging-port=${PORT}`, '--no-sandbox', '--no-first-run', '--no-default-browser-check'], { stdio: 'ignore' });
 let b, f; for (let i = 0; i < 60 && !f; i++) { await espera(500); b ??= await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => null); f = b?.contexts().flatMap(x => x.pages()).find(x => x.url().startsWith(url)); }
+if (!f) console.log(`processos:\n${meus(false)}\npàgines: ${b?.contexts().flatMap(x => x.pages()).map(x => x.url())}`);
 if (cal(f, 'l’app instal·lada no s’obre sense connexió')) {
   f.setDefaultTimeout(10_000); f.on('pageerror', e => errors.push(e.message)); await f.locator('.titular').waitFor(); await espera(2500);
   const v = await f.evaluate(() => ({ app: matchMedia('(display-mode: standalone)').matches, finestra: `${innerWidth}x${innerHeight}`, boto: document.querySelector('.pas:not([hidden])')?.textContent.trim() ?? 'cap', plafons: document.querySelectorAll('.graella-plafons [data-plafo]').length }));
