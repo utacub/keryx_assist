@@ -20,6 +20,7 @@ const pas = async (nom, f) => { let r; try { r = await f?.(); } catch (e) { r = 
 const lloc = sel => js(s => { const e = document.querySelector(s); let r = e.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) { e.scrollIntoView({ block: 'center' }); r = e.getBoundingClientRect(); } return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
 const tocaA = async sel => { let l = await lloc(sel); for (let i = 0; i < 8; i++) { await espera(300); const m = await lloc(sel); const igual = Math.abs(m[1] - l[1]) < 1; l = m; if (igual) break; } await toca(...l); await espera(1500); };
 const boto = nom => js(t => { [...document.querySelectorAll('button')].find(b => b.textContent.trim() === t || b.getAttribute('aria-label') === t).click(); }, nom);
+for (let i = 0; i < 60; i++) { try { await ordre('GET', '/status'); break; } catch { await espera(1000); } }
 const r = await ordre('POST', '/session'); console.log(JSON.stringify(r)); await ordre('POST', '/timeouts', { script: 60000 });
 const VARIANTS = { ara: '', fixa: '.treball{position:fixed;inset:0;height:auto}', dvh: 'html,body,#app{height:100dvh}', tancada: 'html:has(.treball),html:has(.treball) body{overflow:hidden}.treball{position:fixed;inset:0;height:auto}' };
 for (const o of ['LANDSCAPE', 'PORTRAIT']) {
