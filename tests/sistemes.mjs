@@ -190,7 +190,8 @@ async function eines() {
   on = 'pantalla completa'; await boto('Pantalla completa'); await espera(1200); await mira('completa');
   notes[`pantalla completa ${prefix}`] = await executa(() => ({ navegador: !!document.fullscreenElement, full: Math.round(document.querySelector('.full').getBoundingClientRect().width), finestra: [innerWidth, innerHeight] }));
   await prem('.tecla', 'B'); cal(/B$/.test(await text()), 'a pantalla completa no escriu'); await boto('Surt de la pantalla completa'); await espera(900); await fins(() => !document.fullscreenElement, [], 5000).catch(() => {}); await mira('de-tornada', false);
-  const queda = await executa(() => [document.fullscreenElement && 'el navegador', 'ple' in document.querySelector('.quadre').dataset && 'l’app'].filter(Boolean).join(' i ')); cal(!queda, `no surt de la pantalla completa: hi queda ${queda}`);
+  // El Safari 16.4 de Playwright no surt de la pantalla completa ni amb una pàgina de tres línies: allà només es mira què fa l'app.
+  const queda = await executa(sol => [!sol && document.fullscreenElement && 'el navegador', 'ple' in document.querySelector('.quadre').dataset && 'l’app'].filter(Boolean).join(' i '), NAV === 'playwright'); cal(!queda, `no surt de la pantalla completa: hi queda ${queda}`);
   await inici();
 }
 async function premuda() {

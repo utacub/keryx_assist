@@ -166,8 +166,6 @@ jobs:
         with: { node-version: 20 }
       - run: npm install --no-save --prefix /tmp/pw playwright@${{ matrix.playwright }}
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
-      - run: node tests/tmp/ple.mjs
-        env: { HOME: /root, PLAYWRIGHT: /tmp/pw/node_modules/playwright/index.js }
       - run: node tests/sistemes.mjs playwright
         env: { HOME: /root, PLAYWRIGHT: /tmp/pw/node_modules/playwright/index.js, MOTOR: webkit, PARTS: 'finestres,unPlafo,eines,premuda' }
       - uses: actions/upload-artifact@v4
